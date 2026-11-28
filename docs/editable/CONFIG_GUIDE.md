@@ -43,7 +43,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `res://tools/generate_input_guide.gd` | `GODOT --headless --path . -s tools/generate_input_guide.gd` | — (tidak menulis .tres) |
 | `res://tools/generate_player_light.gd` | `GODOT --headless --path . -s tools/generate_player_light.gd` | res://src/data/configs/player_light_config.tres |
 | `res://tools/generate_proficiency_data.gd` | `GODOT --headless --path . -s tools/generate_proficiency_data.gd` | res://src/data/configs/proficiency_config.tres |
-| `res://tools/generate_recipes.gd` | `GODOT --headless --path . -s tools/generate_recipes.gd` | res://src/data/recipes/boiled_water.tres, res://src/data/recipes/bone_broth.tres, res://src/data/recipes/bone_spear.tres, res://src/data/recipes/cooked_meat.tres, res://src/data/recipes/herbal_bandage.tres, res://src/data/recipes/leather_vest.tres, res://src/data/recipes/signal_flare.tres, res://src/data/recipes/stone_axe.tres, res://src/data/recipes/stone_pickaxe.tres, res://src/data/recipes/stone_spear.tres, res://src/data/recipes/torch.tres, res://src/data/recipes/waterskin.tres, res://src/data/recipes/wooden_spear.tres |
+| `res://tools/generate_recipes.gd` | `GODOT --headless --path . -s tools/generate_recipes.gd` | res://src/data/recipes/boiled_water.tres, res://src/data/recipes/bone_broth.tres, res://src/data/recipes/bone_spear.tres, res://src/data/recipes/cooked_meat.tres, res://src/data/recipes/herbal_bandage.tres, res://src/data/recipes/leather_vest.tres, res://src/data/recipes/signal_flare.tres, res://src/data/recipes/stone_axe.tres, res://src/data/recipes/stone_pickaxe.tres, res://src/data/recipes/stone_spear.tres, res://src/data/recipes/torch.tres, res://src/data/recipes/waterskin.tres, res://src/data/recipes/wood.tres, res://src/data/recipes/wooden_spear.tres |
 | `res://tools/generate_sample_world.gd` | `GODOT --headless --path . -s tools/generate_sample_world.gd` | res://src/data/gathering/bamboo_clump.tres, res://src/data/gathering/berry_bush.tres, res://src/data/gathering/big_rock.tres, res://src/data/gathering/coconut_palm.tres, res://src/data/gathering/fiber_bush.tres, res://src/data/gathering/small_rock.tres, res://src/data/gathering/small_tree.tres, res://src/data/gathering/tree.tres, res://src/data/gathering/twig.tres |
 | `res://tools/generate_splash_config.gd` | `GODOT --headless --path . -s tools/generate_splash_config.gd` | res://src/data/configs/ui/splash_config.tres |
 | `res://tools/generate_station_data.gd` | `GODOT --headless --path . -s tools/generate_station_data.gd` | res://src/data/configs/station_config.tres |
@@ -1714,7 +1714,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `resource_local_to_scene` | bool | false |
 | `id` | StringName | twig |
 | `display_name` | String | Ranting |
-| `item` | Resource | (res://src/data/items/wood.tres):<Resource#-9... |
+| `item` | Resource | (res://src/data/items/twig.tres):<Resource#-9... |
 | `yield_min` | int | 1 |
 | `yield_max` | int | 1 |
 | `required_tool` | int | 0 |
@@ -2441,6 +2441,34 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `armor_damage_reduction` | float | 0.00 |
 | `armor_max_hp_bonus` | float | 0.00 |
 
+### `res://src/data/items/twig.tres`
+
+- Kelas: `item_definition.gd` (`res://src/data/resources/items/item_definition.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `id` | StringName | twig |
+| `display_name` | String | Ranting |
+| `description` | String | Ranting kayu kering. Rakit 2 Ranting menjadi ... |
+| `category` | int | 0 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.25 |
+| `icon` | Resource | — |
+| `consume_effect` | Resource | — |
+| `use_result` | Resource | — |
+| `use_charges` | int | 1 |
+| `equipment_slot` | int | 0 |
+| `weapon_damage` | float | 0.00 |
+| `weapon_range` | float | 0.00 |
+| `armor_damage_reduction` | float | 0.00 |
+| `armor_max_hp_bonus` | float | 0.00 |
+
 ### `res://src/data/items/waterskin.tres`
 
 - Kelas: `item_definition.gd` (`res://src/data/resources/items/item_definition.gd`)
@@ -2795,6 +2823,26 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `ingredients` | Array | [2 item] |
 | `station` | int | 1 |
 | `craft_time` | float | 2.50 |
+
+### `res://src/data/recipes/wood.tres`
+
+- Kelas: `recipe_definition.gd` (`res://src/data/resources/crafting/recipe_definition.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: generator
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `id` | StringName | wood |
+| `display_name` | String | Kayu |
+| `result` | Resource | (res://src/data/items/wood.tres):<Resource#-9... |
+| `result_count` | int | 1 |
+| `ingredients` | Array | [1 item] |
+| `station` | int | 0 |
+| `craft_time` | float | 1.00 |
 
 ### `res://src/data/recipes/wooden_spear.tres`
 

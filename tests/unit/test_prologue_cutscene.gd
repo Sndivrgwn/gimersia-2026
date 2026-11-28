@@ -11,6 +11,7 @@ const GAMEOVER_CONFIG := preload("res://src/data/configs/ui/gameover_config.tres
 class FakeLoader extends RefCounted:
 	var requested: Array[String] = []
 	var state_value: int = ResourceLoader.THREAD_LOAD_LOADED
+	var progress_value: float = 1.0
 	var packed_result: PackedScene = null
 
 	func exists(_path: String) -> bool:
@@ -21,10 +22,35 @@ class FakeLoader extends RefCounted:
 		return OK
 
 	func status(_path: String) -> Dictionary:
-		return {"state": state_value, "progress": 1.0}
+		return {"state": state_value, "progress": progress_value}
 
 	func get_packed(_path: String) -> PackedScene:
 		return packed_result
+
+
+class TestPrologueCutscene extends PrologueCutscene:
+	var changed_packed: Array[PackedScene] = []
+	var changed_direct: Array[String] = []
+	var overlay_present_at_change: bool = false
+
+	func _change_scene(packed: PackedScene) -> void:
+		var tree := get_tree()
+		overlay_present_at_change = tree != null and tree.root.get_node_or_null("IrisOverlay") != null
+		changed_packed.append(packed)
+
+	func _change_scene_direct(path: String) -> int:
+		var tree := get_tree()
+		overlay_present_at_change = tree != null and tree.root.get_node_or_null("IrisOverlay") != null
+		changed_direct.append(path)
+		return OK
+
+
+func after_each() -> void:
+	var tree := get_tree()
+	if tree != null and tree.root != null:
+		for child in tree.root.get_children():
+			if child is IrisOverlay and is_instance_valid(child):
+				child.free()
 
 
 func _make_slide(id_name: StringName, text: String, dur: float = 4.0, blackout: float = 0.0) -> PrologueSlide:
@@ -210,3 +236,46 @@ func test_game_over_screen_plays_cutscene_then_reveals_panel() -> void:
 
 	assert_false(screen.is_gameover_cutscene_playing(), "Cutscene Game Over ditutup setelah selesai/skip")
 	assert_true(screen.is_showing(), "Panel Game Over tampil setelah cutscene selesai")
+
+
+func test_prologue_shows_loading_bar_while_preloading_and_mounts_iris_overlay() -> void:
+	var cfg := _make_config([_make_slide(&"storm", "Badai", 1.0)])
+	cfg.fade_to_game_seconds = 0.2
+	var dummy_packed := PackedScene.new()
+	var stub := FakeLoader.new()
+	stub.state_value = ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	stub.progress_value = 0.5
+	stub.packed_result = dummy_packed
+
+	var node := PROLOGUE_SCENE.instantiate()
+	node.set_script(TestPrologueCutscene)
+	var scene := node as TestPrologueCutscene
+	scene.config = cfg
+	scene.loader = stub
+	add_child_autofree(scene)
+
+	assert_eq(stub.requested, [cfg.next_scene_path], "preload main scene dimulai di _ready")
+
+	# Selesaikan slide 1 -> masuk fase keluar + tampilkan loading bar.
+	scene._process(1.1)
+	var loading_box := scene.get_node("LoadingBox") as Control
+	var loading_bar := scene.get_node("LoadingBox/LoadingBar") as ProgressBar
+	assert_true(loading_box.visible, "LoadingBox tampil saat menunggu preload selesai")
+
+	# Selama masih IN_PROGRESS, belum boleh pindah scene.
+	scene._process(0.3)
+	assert_eq(scene.changed_packed.size(), 0, "belum pindah scene selama THREAD_LOAD_IN_PROGRESS")
+	assert_gt(loading_bar.value, 10.0, "loading bar bergerak mengikuti progres preload")
+
+	# Preload selesai -> loading bar penuh lalu pasang IrisOverlay dan pindah scene.
+	stub.state_value = ResourceLoader.THREAD_LOAD_LOADED
+	stub.progress_value = 1.0
+	scene._process(0.5)
+
+	assert_eq(scene.changed_packed.size(), 1, "pindah scene tepat sekali setelah preload selesai")
+	assert_eq(scene.changed_packed[0], dummy_packed)
+	assert_true(scene.overlay_present_at_change, "IrisOverlay terpasang di root sebelum _change_scene")
+	var overlay := get_tree().root.get_node_or_null("IrisOverlay") as IrisOverlay
+	assert_not_null(overlay, "IrisOverlay aktif di root")
+	await get_tree().process_frame
+	assert_true(overlay.is_started(), "IrisOverlay mulai membuka setelah frame pertama scene baru")

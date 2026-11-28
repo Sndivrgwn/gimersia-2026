@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://cs7q4itojpjho" path="res://src/data/resources/items/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"twig"
+display_name = "Ranting"
+description = "Ranting kayu kering. Rakit 2 Ranting menjadi 1 Kayu."
+weight = 0.25

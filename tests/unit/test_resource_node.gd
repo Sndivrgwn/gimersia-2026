@@ -61,7 +61,7 @@ func after_each() -> void:
 
 func test_all_definitions_match_spec() -> void:
 	var expected := {
-		"twig": [&"wood", 1, 1, 0, 1.0, 0],
+		"twig": [&"twig", 1, 1, 0, 1.0, 0],
 		"tree": [&"wood", 3, 3, 1, 2.5, 0],
 		"small_rock": [&"stone", 1, 1, 0, 1.5, 0],
 		"big_rock": [&"stone", 3, 3, 2, 3.0, 0],
@@ -197,7 +197,7 @@ func test_overflow_drops_item_pickup() -> void:
 	var after := _pickup_count()
 
 	assert_eq(after, before + 1, "sisa tidak muat dijatuhkan sebagai ItemPickup")
-	assert_eq(inventory.count_of(ItemCatalog.WOOD), 0)
+	assert_eq(inventory.count_of(ItemCatalog.TWIG), 0)
 
 
 # --- Respawn ----------------------------------------------------------------

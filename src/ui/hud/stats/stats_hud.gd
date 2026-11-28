@@ -10,8 +10,8 @@ const PLAYER_GROUP := &"player"
 const NEEDS_NAME := "NeedsComponent"
 ## Urutan sama dengan enum NeedsComponent.Need.
 const NEED_NAMES: Array[String] = ["HUNGER", "THIRST", "FATIGUE"]
-const NORMAL_COLOR := Color(0.88, 0.93, 0.88, 1.0)
-const WARNING_COLOR := Color(1.0, 0.66, 0.52, 1.0)
+const NORMAL_COLOR := Color(0.243137, 0.152941, 0.101961, 1.0)
+const WARNING_COLOR := Color(0.78, 0.34, 0.24, 1.0)
 
 ## Opsional; bila kosong dicari lewat grup "player".
 @export var player: Player

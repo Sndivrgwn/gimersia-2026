@@ -113,7 +113,6 @@ func _on_rescue_ready() -> void:
 
 
 func _on_victory() -> void:
-<<<<<<< Updated upstream
 	if _banner != null:
 		_banner.visible = false
 	if _arrow != null:
@@ -133,14 +132,6 @@ func _on_victory() -> void:
 func _show_victory_panel() -> void:
 	_victory_visible = true
 	UiMotion.pop_in(_victory_panel)
-=======
-	_victory_visible = true
-	UiMotion.pop_in(_victory_panel)
-	_victory_text = VICTORY_TITLE
-	if _victory_detail != null:
-		_victory_detail.text = ""
-		_victory_detail.visible = false
->>>>>>> Stashed changes
 	if _restart_button != null:
 		_restart_button.grab_focus()
 

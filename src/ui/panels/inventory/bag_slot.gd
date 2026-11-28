@@ -9,6 +9,7 @@ extends PanelContainer
 ## Weapon/Tool/Armor tidak bisa di-drag dan tidak menerima drop.
 
 const DRAG_TYPE := &"bag_slot"
+const TOOL_DRAG_TYPE := &"tool_slot"
 const TOOLTIP_SCENE: PackedScene = preload("res://src/ui/panels/inventory/item_tooltip.tscn")
 
 ## Indeks slot tas (0..bag_size-1).
@@ -165,7 +166,11 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not is_available() or typeof(data) != TYPE_DICTIONARY:
 		return false
-	if data.get("type") != DRAG_TYPE:
+	var drag_type: Variant = data.get("type")
+	if drag_type == TOOL_DRAG_TYPE:
+		var tool_item := data.get("item") as ItemDefinition
+		return tool_item != null and inventory.is_slot_empty(slot_index) and inventory.has_tool(tool_item)
+	if drag_type != DRAG_TYPE:
 		return false
 
 	var source := int(data.get("index", -1))
@@ -176,6 +181,10 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	if not _can_drop_data(Vector2.ZERO, data):
+		return
+	if data.get("type") == TOOL_DRAG_TYPE:
+		var tool_item := data.get("item") as ItemDefinition
+		inventory.unequip_tool(tool_item, slot_index)
 		return
 	inventory.move_slot(int(data.get("index", -1)), slot_index)
 
@@ -241,6 +250,9 @@ func _activate_slot() -> void:
 		return
 	var item := get_item()
 	if item != null and not item.is_consumable() and item.equipment_slot != ItemDefinition.EquipmentSlot.NONE:
-		inventory.equip(item)
+		if item.equipment_slot == ItemDefinition.EquipmentSlot.TOOL:
+			inventory.equip_tool_from_slot(slot_index)
+		else:
+			inventory.equip(item)
 		return
 	inventory.use_slot(slot_index)

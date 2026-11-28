@@ -349,6 +349,93 @@ func remove_from_slot(index: int, count: int = 1) -> bool:
 	return true
 
 
+## Ambil hingga `count` item dari satu slot tas; mengembalikan ItemStack yang
+## diambil (atau null bila slot kosong).
+func take_from_slot(index: int, count: int) -> ItemStack:
+	if count <= 0 or not _is_valid_slot(index):
+		return null
+	var stack := _slots[index]
+	if stack == null or stack.is_empty():
+		return null
+
+	var taken := mini(count, stack.count)
+	var charges := stack.charges if taken == stack.count else -1
+	var result := ItemStack.new(stack.item, taken, charges)
+	stack.count -= taken
+	if stack.count <= 0:
+		_slots[index] = null
+	slot_changed.emit(index)
+	inventory_changed.emit()
+	return result
+
+
+## Taruh hingga `amount` item (`-1` = semua) dari `incoming` ke slot tas `index`,
+## dengan tetap menghormati batas berat tas. Mengembalikan sisa / stack yang ditukar.
+func place_in_slot(index: int, incoming: ItemStack, amount: int = -1) -> ItemStack:
+	if incoming == null or incoming.is_empty() or not _is_valid_slot(index):
+		return incoming
+	var to_place := incoming.count if amount < 0 else mini(amount, incoming.count)
+	if to_place <= 0:
+		return incoming
+
+	var stack_max := clampi(incoming.item.max_stack, 1, 99)
+	var unit_weight := incoming.item.get_weight()
+	var target := _slots[index]
+
+	if target == null or target.is_empty():
+		var placed := mini(to_place, stack_max)
+		if unit_weight > 0.0:
+			var can_fit := floori((get_remaining_weight() + 0.0001) / unit_weight)
+			placed = mini(placed, maxi(can_fit, 0))
+		if placed <= 0:
+			add_blocked.emit(incoming.item, to_place)
+			return incoming
+		var charges := incoming.charges if placed == incoming.count else -1
+		_slots[index] = ItemStack.new(incoming.item, placed, charges)
+		incoming.count -= placed
+		slot_changed.emit(index)
+		inventory_changed.emit()
+		if placed < to_place and unit_weight > 0.0:
+			add_blocked.emit(incoming.item, to_place - placed)
+		return null if incoming.count <= 0 else incoming
+
+	if target.item != null and target.item.id == incoming.item.id:
+		if incoming.item.use_charges > 1 or target.item.use_charges > 1:
+			return incoming
+		var space := stack_max - target.count
+		if space <= 0:
+			return incoming
+		var placed := mini(to_place, space)
+		if unit_weight > 0.0:
+			var can_fit := floori((get_remaining_weight() + 0.0001) / unit_weight)
+			placed = mini(placed, maxi(can_fit, 0))
+		if placed <= 0:
+			add_blocked.emit(incoming.item, to_place)
+			return incoming
+		target.count += placed
+		incoming.count -= placed
+		slot_changed.emit(index)
+		inventory_changed.emit()
+		if placed < to_place and placed < space and unit_weight > 0.0:
+			add_blocked.emit(incoming.item, mini(to_place, space) - placed)
+		return null if incoming.count <= 0 else incoming
+
+	# Item berbeda: tukar jika total berat setelah tukar masih muat.
+	if incoming.count > stack_max:
+		return incoming
+	var target_weight := float(target.count) * target.item.get_weight() if target.item != null else 0.0
+	var incoming_weight := float(incoming.count) * unit_weight
+	var new_total := get_total_weight() - target_weight + incoming_weight
+	if new_total > get_max_weight() + 0.0001:
+		add_blocked.emit(incoming.item, incoming.count)
+		return incoming
+
+	_slots[index] = incoming
+	slot_changed.emit(index)
+	inventory_changed.emit()
+	return target
+
+
 ## Tambah sebanyak yang muat; sisa dijatuhkan sebagai ItemPickup di posisi
 ## pemilik (parent = current scene). Mengembalikan jumlah yang dijatuhkan.
 func add_or_drop(item: ItemDefinition, count: int = 1) -> int:
@@ -505,6 +592,47 @@ func unequip(slot: int) -> bool:
 			return true
 		_:
 			return false
+
+
+## Pasang alat (TOOL) dari slot tas tertentu ke slot Alat.
+## Item dipindahkan dari slot tas ke kepemilikan alat aktif.
+func equip_tool_from_slot(slot_index: int) -> bool:
+	if not _is_valid_slot(slot_index):
+		return false
+	var stack := _slots[slot_index]
+	if stack == null or stack.is_empty() or stack.item == null:
+		return false
+	var item := stack.item
+	if item.equipment_slot != ItemDefinition.EquipmentSlot.TOOL:
+		return false
+	if has_tool(item):
+		return false
+	if not remove_from_slot(slot_index, 1):
+		return false
+	equip(item)
+	return true
+
+
+## Lepas satu alat dari slot Alat kembali ke tas (opsional ke slot target).
+## Gagal bila tas penuh atau melebihi batas berat sehingga alat tidak hilang.
+func unequip_tool(item: ItemDefinition, target_slot: int = -1) -> bool:
+	if item == null or item.equipment_slot != ItemDefinition.EquipmentSlot.TOOL:
+		return false
+	if not _tools.has(item.id):
+		return false
+	if target_slot >= 0:
+		if not _is_valid_slot(target_slot) or not is_slot_empty(target_slot):
+			return false
+		var leftover_stack := place_in_slot(target_slot, ItemStack.new(item, 1), 1)
+		if leftover_stack != null and not leftover_stack.is_empty():
+			return false
+	else:
+		var leftover := add_item(item, 1)
+		if leftover > 0:
+			return false
+	_tools.erase(item.id)
+	equipment_changed.emit(ItemDefinition.EquipmentSlot.TOOL)
+	return true
 
 
 ## Kosongkan tas. Slot peralatan tidak disentuh.

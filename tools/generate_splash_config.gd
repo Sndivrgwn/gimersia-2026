@@ -17,6 +17,7 @@ func _init() -> void:
 	config.show_loading_bar = true
 	config.loading_label = "Memuat..."
 	config.bar_smooth_speed = 1.5
+	config.post_sequence_wait_seconds = 1.0
 	config.min_total_seconds = 2.0
 	config.max_wait_seconds = 15.0
 	config.next_scene_path = "res://src/ui/menus/main_menu.tscn"

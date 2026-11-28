@@ -25,14 +25,20 @@ var _load_done: bool = false
 var _load_failed: bool = false
 var _failed: bool = false
 var _bypass_min_total: bool = false
+var _skipped: bool = false
+var _sequence_total: float = 0.0
+var _post_wait_duration: float = 0.0
+var _post_wait_elapsed: float = 0.0
 
 
 func setup(cfg: SplashConfig) -> void:
 	_config = cfg if cfg != null else SplashConfig.new()
 	_entries.clear()
+	_sequence_total = 0.0
 	for item in _config.entries:
 		if item != null:
 			_entries.append(item)
+			_sequence_total += _entry_duration(item)
 	_state = State.PLAYING
 	_entry_index = -1
 	_entry_elapsed = 0.0
@@ -45,10 +51,14 @@ func setup(cfg: SplashConfig) -> void:
 	_load_failed = false
 	_failed = false
 	_bypass_min_total = false
+	_skipped = false
+	_post_wait_duration = maxf(_config.post_sequence_wait_seconds, 0.0)
+	_post_wait_elapsed = 0.0
 
 	if not _config.enabled or _entries.is_empty():
 		_state = State.WAITING_LOAD
 		_bypass_min_total = true
+		_post_wait_duration = 0.0
 		return
 
 	_entry_index = 0
@@ -60,6 +70,7 @@ func force_skip_sequence() -> void:
 	if _state == State.DONE:
 		return
 	_bypass_min_total = true
+	_skipped = true
 	if _state == State.PLAYING:
 		if _entry_announced and _entry_index >= 0:
 			entry_finished.emit(_entry_index)
@@ -77,6 +88,7 @@ func skip() -> void:
 		return
 	if _elapsed < maxf(_config.skip_min_seconds, 0.0):
 		return
+	_skipped = true
 	if _entry_announced and _entry_index >= 0:
 		entry_finished.emit(_entry_index)
 	_entry_index = -1
@@ -113,22 +125,38 @@ func tick(delta: float) -> void:
 	var step := maxf(delta, 0.0)
 	_elapsed += step
 
-	# Smoothing progress: tidak pernah turun, hanya menyentuh 1.0 setelah load_done(true).
-	var speed := maxf(_config.bar_smooth_speed, 0.0)
-	var target := _real_progress if _load_done else minf(_real_progress, 0.99)
-	var next_progress := minf(target, _displayed_progress + speed * step)
-	_displayed_progress = maxf(_displayed_progress, next_progress)
-
 	if _config.max_wait_seconds > 0.0 and _elapsed >= _config.max_wait_seconds and not _load_done:
+		_update_displayed_progress(step)
 		_load_failed = true
 		_finish(true)
 		return
 
+	var was_waiting := _state == State.WAITING_LOAD
 	if _state == State.PLAYING:
 		_tick_playing(step)
+	elif was_waiting:
+		_post_wait_elapsed += step
+
+	_update_displayed_progress(step)
 
 	if _state == State.WAITING_LOAD:
 		_check_completion()
+
+
+func _update_displayed_progress(step: float) -> void:
+	if not _skipped and not _bypass_min_total and _sequence_total > 0.0:
+		var planned_total := maxf(_sequence_total + _post_wait_duration, maxf(_config.min_total_seconds, 0.0))
+		if planned_total > 0.0:
+			var linear_progress := clampf(_elapsed / planned_total, 0.0, 1.0)
+			var target := linear_progress if _load_done else minf(linear_progress, 0.99)
+			_displayed_progress = maxf(_displayed_progress, target)
+			return
+
+	# Fallback smoothing saat skip / tanpa entri: tidak pernah turun, hanya 1.0 setelah load_done(true).
+	var speed := maxf(_config.bar_smooth_speed, 0.0)
+	var target := _real_progress if _load_done else minf(_real_progress, 0.99)
+	var next_progress := minf(target, _displayed_progress + speed * step)
+	_displayed_progress = maxf(_displayed_progress, next_progress)
 
 
 # --- Getters ----------------------------------------------------------------
@@ -190,6 +218,8 @@ func _tick_playing(step: float) -> void:
 			else:
 				_entry_index = -1
 				_entry_alpha = 0.0
+				_post_wait_elapsed = _entry_elapsed
+				_entry_elapsed = 0.0
 				_state = State.WAITING_LOAD
 				break
 		else:
@@ -206,7 +236,9 @@ func _check_completion() -> void:
 	if not _load_done:
 		return
 	var min_total := maxf(_config.min_total_seconds, 0.0) if _config != null else 0.0
-	if _bypass_min_total or _elapsed >= min_total:
+	var min_total_met := _bypass_min_total or _elapsed >= min_total
+	var post_wait_met := _bypass_min_total or _skipped or _post_wait_elapsed >= _post_wait_duration
+	if min_total_met and post_wait_met:
 		_displayed_progress = 1.0
 		_finish(false)
 

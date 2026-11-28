@@ -7,6 +7,7 @@ extends RefCounted
 ## mengumpulkannya supaya kode lain dan tes tidak menulis path berulang.
 ## Kalau menambah item baru: buat `.tres`-nya, lalu tambahkan const di sini.
 
+const TWIG: ItemDefinition = preload("res://src/data/items/twig.tres")
 const WOOD: ItemDefinition = preload("res://src/data/items/wood.tres")
 const STONE: ItemDefinition = preload("res://src/data/items/stone.tres")
 const FIBER: ItemDefinition = preload("res://src/data/items/fiber.tres")
@@ -39,6 +40,7 @@ const STONE_PICKAXE: ItemDefinition = preload("res://src/data/items/stone_pickax
 const LEATHER_VEST: ItemDefinition = preload("res://src/data/items/leather_vest.tres")
 
 const ALL: Array[ItemDefinition] = [
+	TWIG,
 	WOOD,
 	STONE,
 	FIBER,

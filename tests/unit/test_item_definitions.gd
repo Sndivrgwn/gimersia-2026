@@ -22,8 +22,8 @@ func before_all() -> void:
 
 
 func test_every_item_file_loads() -> void:
-	assert_eq(_definitions.size(), 24, "semua item di src/data/items harus termuat")
-	assert_eq(ItemCatalog.ALL.size(), 24, "ItemCatalog harus mendaftar semua item")
+	assert_eq(_definitions.size(), 25, "semua item di src/data/items harus termuat")
+	assert_eq(ItemCatalog.ALL.size(), 25, "ItemCatalog harus mendaftar semua item")
 
 
 func test_ids_are_unique_and_stack_is_at_least_one() -> void:
@@ -36,6 +36,7 @@ func test_ids_are_unique_and_stack_is_at_least_one() -> void:
 
 func test_display_names_match_spec() -> void:
 	var expected := {
+		&"twig": "Ranting",
 		&"wood": "Kayu",
 		&"stone": "Batu",
 		&"fiber": "Serat",

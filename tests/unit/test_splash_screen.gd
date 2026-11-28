@@ -99,11 +99,12 @@ func _short_config() -> SplashConfig:
 	cfg.enabled = true
 	cfg.skip_enabled = true
 	cfg.skip_min_seconds = 0.2
+	cfg.post_sequence_wait_seconds = 0.0
 	cfg.min_total_seconds = 0.5
 	cfg.max_wait_seconds = 10.0
 	cfg.logo_max_size_ratio = 0.5
-	cfg.next_scene_path = "res://src/ui/menus/main_menu.tscn"
-	cfg.preload_paths = PackedStringArray(["res://src/levels/island/island.tscn"])
+	cfg.next_scene_path = "res://src/ui/menus/main_menu_animated.tscn"
+	cfg.preload_paths = PackedStringArray(["res://scenes/main/main.tscn"])
 	var e := SplashEntry.new()
 	e.asset_key = &"ui_splash_studio"
 	e.fallback_text = "STUDIO TEST"
@@ -126,10 +127,10 @@ func test_default_config_builds_and_shows_fallback_without_art() -> void:
 
 	assert_false(logo.visible, "tanpa art TextureRect disembunyikan")
 	assert_true(fallback.visible, "tanpa art Label fallback tampil")
-	assert_eq(fallback.text, "NAMA STUDIO")
+	assert_eq(fallback.text, "RTRW STUDIO")
 	assert_false(bg_tex.visible, "background texture sembunyi saat ui_splash_bg kosong")
-	assert_true(stub.requested.has("res://src/ui/menus/main_menu.tscn"))
-	assert_true(stub.requested.has("res://src/levels/island/island.tscn"))
+	assert_true(stub.requested.has("res://src/ui/menus/main_menu_animated.tscn"))
+	assert_true(stub.requested.has("res://scenes/main/main.tscn"))
 
 
 func test_texture_stub_shows_logo_scales_on_resize_and_shows_background() -> void:
@@ -281,13 +282,13 @@ func test_generated_config_and_registries_match_spec() -> void:
 	assert_true(cfg.enabled)
 	assert_eq(cfg.entries.size(), 2)
 	assert_eq(cfg.entries[0].asset_key, &"ui_splash_studio")
-	assert_eq(cfg.entries[0].fallback_text, "NAMA STUDIO")
+	assert_eq(cfg.entries[0].fallback_text, "RTRW STUDIO")
 	assert_eq(cfg.entries[0].fallback_font_size, 48)
 	assert_almost_eq(cfg.entries[0].hold_seconds, 1.6, 0.001)
 	assert_almost_eq(cfg.entries[0].fade_in, 0.6, 0.001)
 	assert_almost_eq(cfg.entries[0].fade_out, 0.6, 0.001)
 	assert_eq(cfg.entries[1].asset_key, &"ui_logo")
-	assert_eq(cfg.entries[1].fallback_text, "NAMA GAME")
+	assert_eq(cfg.entries[1].fallback_text, "THE 7TH")
 	assert_eq(cfg.entries[1].fallback_font_size, 64)
 	assert_almost_eq(cfg.entries[1].hold_seconds, 1.8, 0.001)
 	assert_almost_eq(cfg.logo_max_size_ratio, 0.5, 0.001)
@@ -296,10 +297,11 @@ func test_generated_config_and_registries_match_spec() -> void:
 	assert_true(cfg.show_loading_bar)
 	assert_eq(cfg.loading_label, "Memuat...")
 	assert_almost_eq(cfg.bar_smooth_speed, 1.5, 0.001)
+	assert_almost_eq(cfg.post_sequence_wait_seconds, 1.0, 0.001)
 	assert_almost_eq(cfg.min_total_seconds, 2.0, 0.001)
 	assert_almost_eq(cfg.max_wait_seconds, 15.0, 0.001)
-	assert_eq(cfg.next_scene_path, "res://src/ui/menus/main_menu.tscn")
-	assert_eq(cfg.preload_paths, PackedStringArray(["res://src/levels/island/island.tscn"]))
+	assert_eq(cfg.next_scene_path, "res://src/ui/menus/main_menu_animated.tscn")
+	assert_eq(cfg.preload_paths, PackedStringArray(["res://scenes/main/main.tscn"]))
 	assert_true(cfg.skip_if_already_shown)
 	assert_false(cfg.dev_skip)
 	assert_true(cfg.transition_enabled)

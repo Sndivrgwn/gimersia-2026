@@ -22,6 +22,12 @@ var _bag_grid: GridContainer
 var _title: Label
 var _hint: Label
 var _built: bool = false
+var _held: ItemStack = null
+var _held_from_chest: bool = false
+var _held_source_index: int = -1
+var _cursor_preview: PanelContainer
+var _cursor_icon: TextureRect
+var _cursor_label: Label
 
 
 func _ready() -> void:
@@ -41,10 +47,17 @@ func _process(_delta: float) -> void:
 	if player != null and chest is Node2D and player.is_inside_tree():
 		if (chest as Node2D).global_position.distance_to(player.global_position) > CLOSE_DISTANCE:
 			close()
+			return
+	_update_cursor_position()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open:
+		return
+	if event.is_action_pressed(&"ui_cancel") and _held != null and not _held.is_empty():
+		_return_held()
+		refresh()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(InputSetup.INTERACT):
 		close()
@@ -66,6 +79,7 @@ func _ui_root() -> Control:
 func open_for(p_chest: Node, p_inventory: InventoryComponent, p_player: Node2D) -> bool:
 	if p_chest == null:
 		return false
+	_return_held()
 	setup(p_chest, p_inventory, p_player, bag_panel)
 	_open = true
 	visible = true
@@ -80,6 +94,7 @@ func open_for(p_chest: Node, p_inventory: InventoryComponent, p_player: Node2D) 
 
 
 func close() -> void:
+	_return_held()
 	if not _open:
 		visible = false
 		return
@@ -98,6 +113,10 @@ func is_open() -> bool:
 	return _open
 
 
+func get_held_stack() -> ItemStack:
+	return _held
+
+
 func get_chest_slots() -> Array[ItemStack]:
 	var component := _component()
 	return component.get_slots() if component != null else []
@@ -108,6 +127,7 @@ func get_bag_slots() -> Array[ItemStack]:
 
 
 func take_all() -> void:
+	_return_held()
 	var component := _component()
 	if component == null or inventory == null:
 		return
@@ -120,6 +140,7 @@ func take_all() -> void:
 
 ## Pindahkan seluruh isi tas ke peti (sisa yang tidak muat tetap di tas).
 func store_all() -> void:
+	_return_held()
 	var component := _component()
 	if component == null or inventory == null:
 		return
@@ -143,6 +164,7 @@ func refresh() -> void:
 		return
 	var component := _component()
 	if component == null:
+		_refresh_cursor_preview()
 		return
 	var used := 0
 	for stack in component.get_slots():
@@ -150,19 +172,25 @@ func refresh() -> void:
 			used += 1
 	_title.text = "Peti (%d/%d slot)" % [used, component.get_capacity()]
 	if _hint != null:
-		_hint.text = "Klik kiri/kanan slot: pindahkan barang antara peti dan tas"
+		if _held != null and not _held.is_empty() and _held.item != null:
+			_hint.text = "Memegang %s x%d — Klik kiri: taruh semua · Klik kanan: taruh 1 · Esc: kembalikan" % [
+				_held.item.display_name,
+				_held.count,
+			]
+		else:
+			_hint.text = "Klik kiri: ambil/taruh semua · Klik kanan: ambil setengah / taruh 1 · Shift+Klik: pindah cepat"
 	var chest_slots := component.get_slots()
 	for index in _chest_grid.get_child_count():
 		var button := _chest_grid.get_child(index) as Button
 		button.text = _slot_text(chest_slots, index)
 		button.icon = _slot_icon(chest_slots, index)
-	if inventory == null:
-		return
-	var bag_slots := inventory.get_slots()
-	for index in _bag_grid.get_child_count():
-		var button := _bag_grid.get_child(index) as Button
-		button.text = _slot_text(bag_slots, index)
-		button.icon = _slot_icon(bag_slots, index)
+	if inventory != null:
+		var bag_slots := inventory.get_slots()
+		for index in _bag_grid.get_child_count():
+			var button := _bag_grid.get_child(index) as Button
+			button.text = _slot_text(bag_slots, index)
+			button.icon = _slot_icon(bag_slots, index)
+	_refresh_cursor_preview()
 
 
 # --- Internal ---------------------------------------------------------------
@@ -338,7 +366,138 @@ func _build_ui() -> void:
 	var close_button := _make_action_button("Close", "Tutup", "back")
 	close_button.pressed.connect(close)
 	actions.add_child(close_button)
+	_build_cursor_preview()
 	_built = true
+
+
+func _build_cursor_preview() -> void:
+	_cursor_preview = PanelContainer.new()
+	_cursor_preview.name = "CursorPreview"
+	_cursor_preview.visible = false
+	_cursor_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor_preview.z_index = 100
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.968627, 0.945098, 0.898039, 0.96)
+	style.border_color = Color(0.243137, 0.152941, 0.101961, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(6.0)
+	_cursor_preview.add_theme_stylebox_override(&"panel", style)
+
+	var hbox := HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_theme_constant_override("separation", 6)
+	_cursor_preview.add_child(hbox)
+
+	_cursor_icon = TextureRect.new()
+	_cursor_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor_icon.custom_minimum_size = Vector2(20.0, 20.0)
+	_cursor_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cursor_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hbox.add_child(_cursor_icon)
+
+	_cursor_label = Label.new()
+	_cursor_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor_label.add_theme_font_size_override("font_size", 12)
+	_cursor_label.add_theme_color_override("font_color", Color(0.22, 0.14, 0.09, 1.0))
+	hbox.add_child(_cursor_label)
+
+	add_child(_cursor_preview)
+
+
+func _refresh_cursor_preview() -> void:
+	if _cursor_preview == null:
+		return
+	var active := _held != null and not _held.is_empty() and _held.item != null
+	_cursor_preview.visible = active
+	if not active:
+		return
+	var icon := _held.item.get_icon()
+	_cursor_icon.texture = icon
+	_cursor_icon.visible = icon != null
+	_cursor_label.text = "%s x%d" % [_held.item.display_name, _held.count]
+	_update_cursor_position()
+
+
+func _update_cursor_position() -> void:
+	if _cursor_preview == null or not _cursor_preview.visible:
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	_cursor_preview.position = vp.get_mouse_position() + Vector2(14.0, 14.0)
+
+
+func _return_held() -> void:
+	if _held == null or _held.is_empty():
+		_held = null
+		_held_source_index = -1
+		_refresh_cursor_preview()
+		return
+
+	var component := _component()
+	if _held_source_index >= 0:
+		if _held_from_chest and component != null:
+			var cur := component.get_slot(_held_source_index)
+			if cur == null or cur.is_empty() or (cur.item != null and cur.item.id == _held.item.id):
+				_held = component.place_in_slot(_held_source_index, _held, -1)
+		elif not _held_from_chest and inventory != null:
+			var cur := inventory.get_slot(_held_source_index)
+			if cur == null or cur.is_empty() or (cur.item != null and cur.item.id == _held.item.id):
+				_held = inventory.place_in_slot(_held_source_index, _held, -1)
+
+	if _held != null and not _held.is_empty():
+		var remaining := _held.count
+		if _held_from_chest:
+			if component != null:
+				remaining = component.add_item(_held.item, remaining)
+			if remaining > 0 and inventory != null:
+				inventory.add_or_drop(_held.item, remaining)
+		else:
+			if inventory != null:
+				remaining = inventory.add_item(_held.item, remaining)
+			if remaining > 0 and component != null:
+				remaining = component.add_item(_held.item, remaining)
+			if remaining > 0 and inventory != null:
+				inventory.add_or_drop(_held.item, remaining)
+
+	_held = null
+	_held_source_index = -1
+	_refresh_cursor_preview()
+
+
+func _handle_slot_click(index: int, from_chest: bool, button_index: int) -> void:
+	var component := _component()
+	if from_chest and component == null:
+		return
+	if not from_chest and inventory == null:
+		return
+
+	if _held == null or _held.is_empty():
+		var stack := component.get_slot(index) if from_chest else inventory.get_slot(index)
+		if stack == null or stack.is_empty():
+			return
+		var take_count := ceili(float(stack.count) / 2.0) if button_index == MOUSE_BUTTON_RIGHT else stack.count
+		_held = component.take_from_slot(index, take_count) if from_chest else inventory.take_from_slot(index, take_count)
+		_held_from_chest = from_chest
+		_held_source_index = index
+		refresh()
+		return
+
+	var amount := 1 if button_index == MOUSE_BUTTON_RIGHT else -1
+	var previous := _held
+	var result := component.place_in_slot(index, _held, amount) if from_chest else inventory.place_in_slot(index, _held, amount)
+	if result == null or result.is_empty():
+		_held = null
+		_held_source_index = -1
+	elif result != previous:
+		_held = result
+		_held_from_chest = from_chest
+		_held_source_index = index
+	else:
+		_held = result
+	refresh()
 
 
 func _make_slot_button(index: int, from_chest: bool, normal_box: StyleBox, focus_box: StyleBox) -> Button:
@@ -398,8 +557,11 @@ func _tex_box(path: String, tex_margin: float, content: Vector2) -> StyleBox:
 
 func _on_slot_input(event: InputEvent, _button: Button, index: int, from_chest: bool) -> void:
 	if event.is_action_pressed(&"ui_accept"):
-		get_viewport().set_input_as_handled()
-		if from_chest:
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+		if _held != null and not _held.is_empty():
+			_handle_slot_click(index, from_chest, MOUSE_BUTTON_LEFT)
+		elif from_chest:
 			_on_chest_slot(index)
 		else:
 			_on_bag_slot(index)
@@ -407,10 +569,15 @@ func _on_slot_input(event: InputEvent, _button: Button, index: int, from_chest: 
 	var mouse := event as InputEventMouseButton
 	if mouse == null or not mouse.pressed:
 		return
-	# Klik kiri adalah aksi utama; klik kanan dipertahankan untuk pemain lama.
 	if mouse.button_index != MOUSE_BUTTON_LEFT and mouse.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if from_chest:
-		_on_chest_slot(index)
-	else:
-		_on_bag_slot(index)
+	if get_viewport() != null:
+		get_viewport().set_input_as_handled()
+	# Shift + klik kiri: pindah cepat seluruh stack antara peti dan tas.
+	if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.shift_pressed:
+		if from_chest:
+			_on_chest_slot(index)
+		else:
+			_on_bag_slot(index)
+		return
+	_handle_slot_click(index, from_chest, mouse.button_index)

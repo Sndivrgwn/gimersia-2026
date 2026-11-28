@@ -41,6 +41,7 @@ const RESCUE_FALLBACK_DAY := 7
 const RESCUE_FALLBACK_RECIPES: Array[StringName] = [&"signal_flare", &"stone_axe"]
 
 const RECIPE_FILES: Array[String] = [
+	"res://src/data/recipes/wood.tres",
 	"res://src/data/recipes/wooden_spear.tres",
 	"res://src/data/recipes/torch.tres",
 	"res://src/data/recipes/herbal_bandage.tres",
@@ -435,7 +436,7 @@ func _equipment_block_reason(recipe: RecipeDefinition) -> String:
 			if current != null and current.weapon_damage >= result.weapon_damage:
 				return REASON_BETTER_WEAPON
 		ItemDefinition.EquipmentSlot.TOOL:
-			if inventory.has_tool(result):
+			if inventory.has_tool(result) or inventory.has_item(result):
 				return REASON_TOOL_OWNED
 		ItemDefinition.EquipmentSlot.ARMOR:
 			if inventory.get_equipped(ItemDefinition.EquipmentSlot.ARMOR) != null:
@@ -475,7 +476,8 @@ func _complete() -> void:
 
 	var count := maxi(recipe.result_count, 1)
 	var result := recipe.result
-	if result != null and result.equipment_slot != ItemDefinition.EquipmentSlot.NONE:
+	if result != null and result.equipment_slot != ItemDefinition.EquipmentSlot.NONE \
+			and result.equipment_slot != ItemDefinition.EquipmentSlot.TOOL:
 		inventory.equip(result)
 	else:
 		inventory.add_or_drop(result, count)

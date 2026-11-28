@@ -349,7 +349,7 @@ Slot prioritas 1 di luar showcase.
 | `ui_sun` | `res://assets/ui/icons/sun[_dir][_Nf].png`<br>contoh: `res://assets/ui/icons/sun.png` | Opsional | 16 × 16 | — | CENTER | satu arah | default | src/ui/ui_skin.gd (UiSkin) | state → arah → mirror → idle → default → placeholder |
 | `ui_vignette_low_hp` | `res://assets/ui/vignette_low_hp[_dir][_Nf].png`<br>contoh: `res://assets/ui/vignette_low_hp.png` | Opsional | 1280 × 720 | — | CENTER | satu arah | default | src/ui/ui_skin.gd (UiSkin) | state → arah → mirror → idle → default → placeholder |
 
-## Ikon item (24 item)
+## Ikon item (25 item)
 
 Satu file per item: `res://assets/icons/items/<id>.png` (`.webp` juga dibaca; `.png` diprioritaskan bila keduanya ada). Ikon yang sama dipakai di tas, panel peti, hotbar, dan item pickup (diperkecil otomatis). Baris resep tidak memakai ikon. Ukuran sumber disarankan 48 × 48 px, latar transparan.
 
@@ -360,6 +360,7 @@ Satu file per item: `res://assets/icons/items/<id>.png` (`.webp` juga dibaca; `.
 | `icon_fiber` | `res://assets/icons/items/fiber.png` | Serat | `fiber` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_hide` | `res://assets/icons/items/hide.png` | Kulit | `hide` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_stone` | `res://assets/icons/items/stone.png` | Batu | `stone` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_twig` | `res://assets/icons/items/twig.png` | Ranting | `twig` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_wood` | `res://assets/icons/items/wood.png` | Kayu | `wood` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_berry` | `res://assets/icons/items/berry.png` | Beri | `berry` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_boiled_water` | `res://assets/icons/items/boiled_water.png` | Air Matang | `boiled_water` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
@@ -380,7 +381,7 @@ Satu file per item: `res://assets/icons/items/<id>.png` (`.webp` juga dibaca; `.
 | `icon_torch` | `res://assets/icons/items/torch.png` | Obor | `torch` | Special | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_waterskin_empty` | `res://assets/icons/items/waterskin_empty.png` | Kantung Air Kosong | `waterskin_empty` | Special | 1 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 
-## Item di tangan (24 item)
+## Item di tangan (25 item)
 
 Art barang yang dipegang pemain saat item dipilih di hotbar: `res://assets/held/<id>.png` (hanya `.png`; `.webp` tidak dibaca). Tanpa file, pemain memakai bentuk placeholder per kategori.
 
@@ -391,6 +392,7 @@ Art barang yang dipegang pemain saat item dipilih di hotbar: `res://assets/held/
 | `res://assets/held/fiber.png` | Serat | `fiber` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/hide.png` | Kulit | `hide` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/stone.png` | Batu | `stone` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
+| `res://assets/held/twig.png` | Ranting | `twig` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/wood.png` | Kayu | `wood` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/berry.png` | Beri | `berry` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/boiled_water.png` | Air Matang | `boiled_water` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
@@ -411,7 +413,7 @@ Art barang yang dipegang pemain saat item dipilih di hotbar: `res://assets/held/
 | `res://assets/held/torch.png` | Obor | `torch` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 | `res://assets/held/waterskin_empty.png` | Kantung Air Kosong | `waterskin_empty` | 14 × 14 | 32 × 32 | `src/components/visual/held_item_visual.gd` | Belum ada (placeholder) |
 
-## Resep crafting (13 resep)
+## Resep crafting (14 resep)
 
 Panel Meja Kerja/Api Unggun menampilkan baris dari data ini sebagai teks (nama, bahan, waktu). Kolom ikon di bawah menunjuk file ikon barang hasil yang dipakai saat barang itu ada di tas/peti/hotbar/pickup.
 
@@ -429,6 +431,7 @@ Panel Meja Kerja/Api Unggun menampilkan baris dari data ini sebagai teks (nama, 
 | Tombak Batu ×1 | `stone_spear` | Workbench | Tombak Kayu ×1, Batu ×2, Serat ×2 | 3.0 s | `res://assets/icons/items/stone_spear.png` | Belum ada |
 | Obor ×1 | `torch` | Tangan | Kayu ×2, Serat ×1 | 1.5 s | `res://assets/icons/items/torch.png` | Belum ada |
 | Kantung Air Kulit ×1 | `waterskin` | Workbench | Kulit ×2, Serat ×1 | 2.5 s | `res://assets/icons/items/waterskin.png` | Belum ada |
+| Kayu ×1 | `wood` | Tangan | Ranting ×2 | 1.0 s | `res://assets/icons/items/wood.png` | Belum ada |
 | Tombak Kayu ×1 | `wooden_spear` | Tangan | Kayu ×3, Serat ×2 | 2.0 s | `res://assets/icons/items/wooden_spear.png` | Belum ada |
 
 ## Cakupan file saat panduan dibuat
@@ -445,8 +448,8 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | UI & ikon | 29 | 2 | 27 |
 | **Total** | 69 | 7 | 62 |
 
-- Ikon item: **0/24** ada di `res://assets/icons/items/`.
-- Item di tangan: **0/24** ada di `res://assets/held/`.
+- Ikon item: **0/25** ada di `res://assets/icons/items/`.
+- Item di tangan: **0/25** ada di `res://assets/held/`.
 - Slot/ikon yang belum ada tetap memakai placeholder; game tidak crash.
 
 ## Visual yang dibuat runtime (tidak perlu file)

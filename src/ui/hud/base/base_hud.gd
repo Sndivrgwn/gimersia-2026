@@ -43,10 +43,10 @@ func refresh() -> void:
 	if placement == null:
 		placement = _find_placement()
 	var founded := anchor != null and anchor.is_founded()
-	var preview := placement != null and placement.is_preview_active()
-	if founded and not preview:
+	if founded:
 		_set_text("")
 		return
+	var preview := placement != null and placement.is_preview_active()
 	if preview:
 		var reason := String(placement.get_result().get("reason", ""))
 		_set_text("%s\n%s" % [reason, PREVIEW_OFFER] if not reason.is_empty() else PREVIEW_OFFER)

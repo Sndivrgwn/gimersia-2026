@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 
 
 func start_preview() -> void:
-	if anchor == null:
+	if anchor == null or anchor.is_founded():
 		return
 	# Mission 10: panel stasiun/tas yang terbuka menahan preview base.
 	if UiBackStack.has_open(self):
@@ -91,6 +91,7 @@ func confirm() -> bool:
 	if not bool(_result.get("valid", false)):
 		return false
 	_preview_active = false
+	UiBackStack.unregister(self)
 	var placed := anchor.found(_preview_position, _rotation)
 	refresh_ring()
 	if placed:

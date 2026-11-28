@@ -172,14 +172,29 @@ func _build() -> void:
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot_box.add_child(_icon)
 
+	var font_bold: Font = load("res://assets/fonts/nunito/Nunito-Bold.ttf") as Font if ResourceLoader.exists("res://assets/fonts/nunito/Nunito-Bold.ttf") else null
+
 	_key_label = Label.new()
 	_key_label.text = "G"
 	_key_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_key_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if font_bold != null:
+		_key_label.add_theme_font_override("font", font_bold)
 	_key_label.add_theme_font_size_override("font_size", 11)
-	_key_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35, 1.0))
-	_key_label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 1.0))
-	_key_label.add_theme_constant_override("outline_size", 3)
+	_key_label.add_theme_color_override("font_color", Color("#3E271A"))
+	var badge_path := "res://assets/textures/ui/hotbar/hotbar_key_badge.png"
+	if ResourceLoader.exists(badge_path):
+		var kbox := StyleBoxTexture.new()
+		kbox.texture = load(badge_path) as Texture2D
+		kbox.texture_margin_left = 4.0
+		kbox.texture_margin_top = 4.0
+		kbox.texture_margin_right = 4.0
+		kbox.texture_margin_bottom = 4.0
+		kbox.content_margin_left = 5.0
+		kbox.content_margin_top = 1.0
+		kbox.content_margin_right = 5.0
+		kbox.content_margin_bottom = 1.0
+		_key_label.add_theme_stylebox_override("normal", kbox)
 	_key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot_box.add_child(_key_label)
 
@@ -189,6 +204,8 @@ func _build() -> void:
 	_name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name_label.clip_text = true
+	if font_bold != null:
+		_name_label.add_theme_font_override("font", font_bold)
 	_name_label.add_theme_font_size_override("font_size", 12)
 	_name_label.add_theme_color_override("font_color", Color(1.0, 0.98, 0.92, 1.0))
 	_name_label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 1.0))

@@ -81,20 +81,33 @@ func test_hotbar_hud_shows_held_item_label() -> void:
 	assert_eq(hud.get_held_label_text(), "", "slot kosong tanpa label")
 
 
+func test_held_visual_is_hidden_by_default() -> void:
+	var held := _harness.player.get_node("HeldItemVisual") as HeldItemVisual
+	assert_not_null(held, "HeldItemVisual terpasang")
+	_harness.inventory.add_item(ItemCatalog.BERRY, 2)
+	_selection().select(0)
+	held.refresh()
+	assert_false(held.visible, "visual item melayang di tangan disembunyikan secara default")
+	assert_false(held.is_holding())
+
+
 func test_held_visual_falls_back_to_equipped_weapon() -> void:
 	var held := _harness.player.get_node("HeldItemVisual") as HeldItemVisual
 	assert_not_null(held, "HeldItemVisual terpasang")
+	held.enabled = true
+	held.refresh()
 	assert_false(held.is_holding(), "tangan kosong tanpa item")
 	_harness.inventory.add_item(ItemCatalog.WOODEN_SPEAR, 1)
 	_harness.inventory.equip(ItemCatalog.WOODEN_SPEAR)
 	held.refresh()
-	assert_true(held.is_holding(), "senjata terpasang tampil di tangan")
+	assert_true(held.is_holding(), "senjata terpasang tampil di tangan saat enabled")
 	assert_eq(held.get_current_id(), &"wooden_spear")
 	assert_gt(held.get_shape_points().size(), 0, "placeholder shape dibuat")
 
 
 func test_held_visual_prefers_selected_hotbar_item() -> void:
 	var held := _harness.player.get_node("HeldItemVisual") as HeldItemVisual
+	held.enabled = true
 	var selection := _selection()
 	_harness.inventory.add_item(ItemCatalog.BERRY, 2)
 	selection.select(0)

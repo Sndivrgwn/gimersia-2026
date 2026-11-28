@@ -16,6 +16,8 @@ const HELD_DIR := "res://assets/held/"
 
 @export var config: HeldItemConfig
 @export var player: Node2D
+## Nonaktifkan visual item melayang di tangan secara default (cukup tampil di hotbar).
+@export var enabled: bool = false
 
 var selection: HotbarSelectionComponent
 var inventory: InventoryComponent
@@ -61,6 +63,10 @@ func tick(delta: float) -> void:
 
 
 func refresh() -> void:
+	if not enabled:
+		_current_id = &""
+		visible = false
+		return
 	var item := resolve_item()
 	_current_id = item.id if item != null else &""
 	visible = item != null and not _player_dead()

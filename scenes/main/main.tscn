@@ -97,7 +97,7 @@
 [ext_resource type="Script" path="res://src/ui/fx/low_hp_vignette.gd" id="81_lowhp"]
 [ext_resource type="Script" path="res://src/levels/world/world_debug_overlay.gd" id="82_worlddebug"]
 [ext_resource type="Script" path="res://src/ui/hud/hints/opening_sequence.gd" id="83_opening"]
-[ext_resource type="Script" path="res://src/ui/hud/compass/camp_arrow.gd" id="84_camparrow"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/compass/camp_arrow.tscn" id="84_camparrow"]
 [ext_resource type="Script" path="res://src/core/debug/physics_trace_recorder.gd" id="85_physicstrace"]
 [ext_resource type="Script" path="res://src/ui/fx/death_fx.gd" id="86_deathfx"]
 [ext_resource type="Script" path="res://src/ui/fx/victory_fx.gd" id="87_victoryfx"]
@@ -109,15 +109,15 @@
 [ext_resource type="Resource" path="res://src/data/configs/fauna/raid_config.tres" id="93_raidconfig"]
 [ext_resource type="Script" path="res://src/ui/panels/inventory/bag_panel.gd" id="93_w3bdy"]
 [ext_resource type="Script" path="res://src/core/managers/freeze_controller.gd" id="94_freeze"]
-[ext_resource type="Script" path="res://src/ui/hud/protection/protection_hud.gd" id="95_protection"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/protection/protection_hud.tscn" id="95_protection"]
 [ext_resource type="Script" path="res://src/ui/hud/placeholder/placeholder_labels.gd" id="96_placeholder"]
 [ext_resource type="PackedScene" path="res://src/ui/panels/station/station_panel.tscn" id="97_station"]
 [ext_resource type="Script" path="res://src/core/managers/daily_run_stats.gd" id="98_daily_stats"]
 [ext_resource type="Script" path="res://src/ui/menus/death_screen.gd" id="98_gsiy3"]
-[ext_resource type="Script" path="res://src/ui/hud/goals/daily_goal_hud.gd" id="99_goalhud"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="99_goalhud"]
 [ext_resource type="Script" path="res://src/ui/hud/endgame/endgame_hud.gd" id="100_gvw8a"]
 [ext_resource type="Script" path="res://src/ui/hud/recap/dawn_recap_hud.gd" id="100_recaphud"]
-[ext_resource type="Script" path="res://src/ui/hud/compass/loot_arrow.gd" id="101_lootarrow"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/compass/loot_arrow.tscn" id="101_lootarrow"]
 [ext_resource type="Script" path="res://src/ui/menus/game_over_screen.gd" id="102_kknyk"]
 [ext_resource type="Script" path="res://src/ui/hud/inventory/weapon_hud.gd" id="102_weaponhud"]
 [ext_resource type="Script" path="res://src/ui/hud/base/base_hud.gd" id="104_usp70"]
@@ -805,13 +805,9 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("75_proficiencyhud")
 
-[node name="ProtectionHUD" type="Control" parent="." unique_id=1039148631]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("95_protection")
+[node name="ProtectionHUD" parent="." unique_id=1039148631 instance=ExtResource("95_protection")]
 
-[node name="DailyGoalHUD" type="CanvasLayer" parent="." unique_id=695634878]
-script = ExtResource("99_goalhud")
+[node name="DailyGoalHUD" parent="." unique_id=695634878 instance=ExtResource("99_goalhud")]
 
 [node name="DawnRecapHUD" type="CanvasLayer" parent="." unique_id=1621830857 node_paths=PackedStringArray("stats")]
 script = ExtResource("100_recaphud")
@@ -876,11 +872,9 @@ script = ExtResource("81_lowhp")
 [node name="OpeningSequence" type="Node" parent="." unique_id=839073414]
 script = ExtResource("83_opening")
 
-[node name="CampArrow" type="CanvasLayer" parent="." unique_id=938286033]
-script = ExtResource("84_camparrow")
+[node name="CampArrow" parent="." unique_id=938286033 instance=ExtResource("84_camparrow")]
 
-[node name="LootBagArrow" type="CanvasLayer" parent="." unique_id=510829609]
-script = ExtResource("101_lootarrow")
+[node name="LootBagArrow" parent="." unique_id=510829609 instance=ExtResource("101_lootarrow")]
 
 [node name="DeathFX" type="Node" parent="." unique_id=975244691]
 script = ExtResource("86_deathfx")

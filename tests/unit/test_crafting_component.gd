@@ -57,7 +57,7 @@ func after_each() -> void:
 
 func test_hand_recipes_available_without_station() -> void:
 	var available: Array[RecipeDefinition] = crafting.get_available_recipes()
-	assert_eq(available.size(), 3, "hanya 3 resep HAND")
+	assert_eq(available.size(), 4, "hanya 4 resep HAND")
 	for recipe in available:
 		assert_eq(recipe.station, RecipeDefinition.Station.HAND)
 	assert_eq(crafting.get_locked_recipes().size(), 10)
@@ -68,7 +68,7 @@ func test_workbench_in_range_unlocks_workbench_recipes() -> void:
 	var bench := _station(RecipeDefinition.Station.WORKBENCH, Vector2(64, 0))
 	assert_eq(crafting.get_stations_in_range().size(), 1)
 	var available: Array[RecipeDefinition] = crafting.get_available_recipes()
-	assert_eq(available.size(), 10, "3 HAND + 7 WORKBENCH")
+	assert_eq(available.size(), 11, "4 HAND + 7 WORKBENCH")
 	assert_true(available.has(STONE_AXE))
 	assert_false(available.has(COOKED_MEAT), "CAMPFIRE tetap terkunci")
 	assert_eq(crafting.get_block_reason(COOKED_MEAT), "Butuh Api Unggun menyala")
@@ -218,7 +218,7 @@ func test_equipped_armor_blocks_crafting() -> void:
 	assert_eq(crafting.get_block_reason(LEATHER_VEST), "Zirah sudah terpasang")
 
 
-func test_tool_result_is_equipped_after_craft() -> void:
+func test_tool_result_is_added_to_bag_after_craft() -> void:
 	inventory.add_item(ItemCatalog.WOOD, 2)
 	inventory.add_item(ItemCatalog.STONE, 2)
 	inventory.add_item(ItemCatalog.FIBER, 1)
@@ -227,7 +227,9 @@ func test_tool_result_is_equipped_after_craft() -> void:
 	crafting.start_craft(STONE_AXE)
 	crafting.tick(2.5)
 
-	assert_true(inventory.has_tool(&"stone_axe"))
+	assert_true(inventory.has_item(ItemCatalog.STONE_AXE), "alat masuk ke tas setelah craft")
+	assert_false(inventory.has_tool(&"stone_axe"), "alat belum terpasang sampai dipasang ke slot Alat")
+	assert_eq(crafting.get_block_reason(STONE_AXE), "Alat sudah dimiliki", "punya di tas tetap mencegah craft duplikat")
 
 
 # --- Pembatalan -------------------------------------------------------------

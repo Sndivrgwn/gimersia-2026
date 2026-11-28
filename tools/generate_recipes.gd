@@ -12,6 +12,11 @@ const OUT_DIR := "res://src/data/recipes"
 
 const RECIPES: Array[Dictionary] = [
 	{
+		"id": &"wood", "result": &"wood", "count": 1,
+		"station": RecipeDefinition.Station.HAND, "time": 1.0,
+		"ingredients": [[&"twig", 2]],
+	},
+	{
 		"id": &"wooden_spear", "result": &"wooden_spear", "count": 1,
 		"station": RecipeDefinition.Station.HAND, "time": 2.0,
 		"ingredients": [[&"wood", 3], [&"fiber", 2]],

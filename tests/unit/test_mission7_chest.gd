@@ -107,7 +107,15 @@ func test_take_all_with_full_bag() -> void:
 	assert_eq(chest.component.count_of(ItemCatalog.WOOD), 5, "tas penuh -> tidak ada yang pindah")
 
 
-func test_left_click_moves_items_both_ways() -> void:
+func _make_mouse_click(button_index: MouseButton, shift: bool = false) -> InputEventMouseButton:
+	var click := InputEventMouseButton.new()
+	click.button_index = button_index
+	click.pressed = true
+	click.shift_pressed = shift
+	return click
+
+
+func test_shift_left_click_quick_moves_items_both_ways() -> void:
 	var chest := _make_chest()
 	var player := _make_player()
 	var inv := player.get_node("InventoryComponent") as InventoryComponent
@@ -116,16 +124,130 @@ func test_left_click_moves_items_both_ways() -> void:
 	panel.open_for(chest, inv, player)
 
 	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	panel.call(&"_on_slot_input", click, button, 0, false)
-	assert_eq(chest.component.count_of(ItemCatalog.STONE), 5, "klik kiri tas menyimpan ke peti")
+	var shift_click := _make_mouse_click(MOUSE_BUTTON_LEFT, true)
+	panel.call(&"_on_slot_input", shift_click, button, 0, false)
+	assert_eq(chest.component.count_of(ItemCatalog.STONE), 5, "Shift+klik kiri tas menyimpan cepat ke peti")
 	assert_eq(inv.count_of(ItemCatalog.STONE), 0)
 
-	panel.call(&"_on_slot_input", click, button, 0, true)
-	assert_eq(inv.count_of(ItemCatalog.STONE), 5, "klik kiri peti mengambil ke tas")
+	panel.call(&"_on_slot_input", shift_click, button, 0, true)
+	assert_eq(inv.count_of(ItemCatalog.STONE), 5, "Shift+klik kiri peti mengambil cepat ke tas")
 	assert_eq(chest.component.count_of(ItemCatalog.STONE), 0)
+
+
+func test_right_click_splits_half_and_places_one_minecraft_style() -> void:
+	var chest := _make_chest()
+	var player := _make_player()
+	var inv := player.get_node("InventoryComponent") as InventoryComponent
+	chest.component.add_item(ItemCatalog.WOOD, 5)
+	var panel := _make_panel(chest, player)
+	panel.open_for(chest, inv, player)
+
+	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var rclick := _make_mouse_click(MOUSE_BUTTON_RIGHT)
+	var lclick := _make_mouse_click(MOUSE_BUTTON_LEFT)
+
+	# Klik kanan pada stack 5 di peti -> ambil setengah (ceil = 3), sisa 2 di peti.
+	panel.call(&"_on_slot_input", rclick, button, 0, true)
+	assert_not_null(panel.get_held_stack())
+	assert_eq(panel.get_held_stack().count, 3, "klik kanan ambil setengah (dibulatkan ke atas)")
+	assert_eq(chest.component.get_slot_count(0), 2, "sisa setengah tetap di peti")
+
+	# Klik kanan pada slot tas 0 -> taruh 1, kursor sisa 2.
+	panel.call(&"_on_slot_input", rclick, button, 0, false)
+	assert_eq(inv.get_slot_count(0), 1, "klik kanan menaruh 1 ke slot kosong")
+	assert_eq(panel.get_held_stack().count, 2, "kursor berkurang 1")
+
+	# Klik kanan lagi di slot tas 0 -> tambah 1 jadi 2, kursor sisa 1.
+	panel.call(&"_on_slot_input", rclick, button, 0, false)
+	assert_eq(inv.get_slot_count(0), 2, "klik kanan lagi menambah 1 ke stack sama")
+	assert_eq(panel.get_held_stack().count, 1)
+
+	# Klik kiri di slot tas 1 -> taruh sisa semua (1), kursor kosong.
+	panel.call(&"_on_slot_input", lclick, button, 1, false)
+	assert_eq(inv.get_slot_count(1), 1, "klik kiri menaruh seluruh sisa di kursor")
+	assert_null(panel.get_held_stack(), "kursor kosong setelah semua ditaruh")
+	assert_eq(inv.count_of(ItemCatalog.WOOD) + chest.component.count_of(ItemCatalog.WOOD), 5, "total item tetap 5")
+
+
+func test_left_click_picks_all_merges_and_swaps() -> void:
+	var chest := _make_chest()
+	var player := _make_player()
+	var inv := player.get_node("InventoryComponent") as InventoryComponent
+	chest.component.add_item(ItemCatalog.WOOD, 4)
+	inv.add_item(ItemCatalog.STONE, 3)
+	var panel := _make_panel(chest, player)
+	panel.open_for(chest, inv, player)
+
+	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var lclick := _make_mouse_click(MOUSE_BUTTON_LEFT)
+
+	# Klik kiri peti slot 0 -> ambil seluruh stack (4 kayu).
+	panel.call(&"_on_slot_input", lclick, button, 0, true)
+	assert_eq(chest.component.get_slot_count(0), 0)
+	assert_eq(panel.get_held_stack().count, 4)
+	assert_same(panel.get_held_stack().item, ItemCatalog.WOOD)
+
+	# Klik kiri tas slot 0 (berisi 3 batu) -> tukar! Tas dapat 4 kayu, kursor pegang 3 batu.
+	panel.call(&"_on_slot_input", lclick, button, 0, false)
+	assert_same(inv.get_slot_item(0), ItemCatalog.WOOD)
+	assert_eq(inv.get_slot_count(0), 4)
+	assert_not_null(panel.get_held_stack())
+	assert_same(panel.get_held_stack().item, ItemCatalog.STONE)
+	assert_eq(panel.get_held_stack().count, 3)
+
+	# Klik kiri peti slot 0 -> taruh 3 batu ke peti.
+	panel.call(&"_on_slot_input", lclick, button, 0, true)
+	assert_null(panel.get_held_stack())
+	assert_same(chest.component.get_slot_item(0), ItemCatalog.STONE)
+	assert_eq(chest.component.get_slot_count(0), 3)
+
+
+func test_closing_panel_returns_held_item_without_loss() -> void:
+	var chest := _make_chest()
+	var player := _make_player()
+	var inv := player.get_node("InventoryComponent") as InventoryComponent
+	chest.component.add_item(ItemCatalog.WOOD, 6)
+	var panel := _make_panel(chest, player)
+	panel.open_for(chest, inv, player)
+
+	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	panel.call(&"_on_slot_input", _make_mouse_click(MOUSE_BUTTON_RIGHT), button, 0, true)
+	assert_eq(panel.get_held_stack().count, 3)
+	assert_eq(chest.component.count_of(ItemCatalog.WOOD), 3)
+
+	panel.close()
+	assert_null(panel.get_held_stack(), "kursor dibersihkan saat tutup")
+	assert_eq(chest.component.count_of(ItemCatalog.WOOD), 6, "item di kursor dikembalikan ke peti")
+
+
+func test_bag_weight_limit_enforced_when_placing_from_cursor() -> void:
+	var chest := _make_chest()
+	var player := _make_player()
+	var inv := player.get_node("InventoryComponent") as InventoryComponent
+	# Isi tas sampai penuh beratnya (30 kg).
+	for _i in 20:
+		inv.add_item(ItemCatalog.STONE, 20)
+	var before_bag := inv.count_of(ItemCatalog.STONE)
+	chest.component.add_item(ItemCatalog.STONE, 5)
+	var panel := _make_panel(chest, player)
+	panel.open_for(chest, inv, player)
+
+	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	panel.call(&"_on_slot_input", _make_mouse_click(MOUSE_BUTTON_LEFT), button, 0, true)
+	assert_eq(panel.get_held_stack().count, 5)
+
+	# Coba taruh 1 ke slot tas kosong saat berat sudah penuh -> ditolak.
+	var empty_slot := -1
+	for idx in inv.get_capacity():
+		if inv.is_slot_empty(idx):
+			empty_slot = idx
+			break
+	if empty_slot >= 0:
+		panel.call(&"_on_slot_input", _make_mouse_click(MOUSE_BUTTON_RIGHT), button, empty_slot, false)
+		assert_eq(inv.count_of(ItemCatalog.STONE), before_bag, "batas berat tas tetap ditegakkan")
+		assert_eq(panel.get_held_stack().count, 5, "item tetap di kursor bila tas kelebihan berat")
+	panel.close()
+	assert_eq(chest.component.count_of(ItemCatalog.STONE), 5, "item kembali ke peti saat tutup")
 
 
 func test_store_all_deposits_every_bag_stack() -> void:

@@ -3,6 +3,7 @@ extends GutTest
 ## Tes data resep: id, hasil, jumlah, stasiun, waktu, dan bahan setiap resep.
 
 const EXPECTED := {
+	"wood": [&"wood", 1, RecipeDefinition.Station.HAND, 1.0, [[&"twig", 2]]],
 	"wooden_spear": [&"wooden_spear", 1, RecipeDefinition.Station.HAND, 2.0, [[&"wood", 3], [&"fiber", 2]]],
 	"torch": [&"torch", 1, RecipeDefinition.Station.HAND, 1.5, [[&"wood", 2], [&"fiber", 1]]],
 	"herbal_bandage": [&"herbal_bandage", 1, RecipeDefinition.Station.HAND, 1.5, [[&"fiber", 3], [&"berry", 2]]],
@@ -19,8 +20,8 @@ const EXPECTED := {
 }
 
 
-func test_all_thirteen_recipes_match_spec() -> void:
-	assert_eq(EXPECTED.size(), 13, "spec punya 13 resep")
+func test_all_fourteen_recipes_match_spec() -> void:
+	assert_eq(EXPECTED.size(), 14, "spec punya 14 resep")
 
 	for key: String in EXPECTED:
 		var path := "res://src/data/recipes/%s.tres" % key

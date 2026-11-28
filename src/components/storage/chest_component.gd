@@ -112,6 +112,69 @@ func clear() -> void:
 		contents_changed.emit()
 
 
+## Ambil hingga `count` item dari satu slot tertentu; mengembalikan ItemStack
+## yang diambil (atau null bila slot kosong).
+func take_from_slot(index: int, count: int) -> ItemStack:
+	if count <= 0 or not _is_valid_slot(index):
+		return null
+	var stack := _slots[index]
+	if stack == null or stack.is_empty():
+		return null
+
+	var taken := mini(count, stack.count)
+	var charges := stack.charges if taken == stack.count else -1
+	var result := ItemStack.new(stack.item, taken, charges)
+	stack.count -= taken
+	if stack.count <= 0:
+		_slots[index] = null
+	slot_changed.emit(index)
+	contents_changed.emit()
+	return result
+
+
+## Taruh hingga `amount` item (`-1` = semua) dari `incoming` ke slot `index`.
+## Mengembalikan sisa ItemStack atau stack lama bila terjadi tukar (null jika habis).
+func place_in_slot(index: int, incoming: ItemStack, amount: int = -1) -> ItemStack:
+	if incoming == null or incoming.is_empty() or not _is_valid_slot(index):
+		return incoming
+	var to_place := incoming.count if amount < 0 else mini(amount, incoming.count)
+	if to_place <= 0:
+		return incoming
+
+	var stack_max := clampi(incoming.item.max_stack, 1, 99)
+	var target := _slots[index]
+
+	if target == null or target.is_empty():
+		var placed := mini(to_place, stack_max)
+		var charges := incoming.charges if placed == incoming.count else -1
+		_slots[index] = ItemStack.new(incoming.item, placed, charges)
+		incoming.count -= placed
+		slot_changed.emit(index)
+		contents_changed.emit()
+		return null if incoming.count <= 0 else incoming
+
+	if target.item != null and target.item.id == incoming.item.id:
+		if incoming.item.use_charges > 1 or target.item.use_charges > 1:
+			return incoming
+		var space := stack_max - target.count
+		if space <= 0:
+			return incoming
+		var placed := mini(to_place, space)
+		target.count += placed
+		incoming.count -= placed
+		slot_changed.emit(index)
+		contents_changed.emit()
+		return null if incoming.count <= 0 else incoming
+
+	# Item berbeda: tukar seluruh stack di kursor dengan isi slot.
+	if incoming.count > stack_max:
+		return incoming
+	_slots[index] = incoming
+	slot_changed.emit(index)
+	contents_changed.emit()
+	return target
+
+
 ## Pindahkan seluruh stack slot peti ke tas. Sisa yang tidak muat tetap di peti.
 func move_to_bag(index: int, inventory: InventoryComponent) -> bool:
 	if inventory == null or not _is_valid_slot(index):

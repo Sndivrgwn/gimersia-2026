@@ -58,8 +58,8 @@ func before_each() -> void:
 
 func test_tab_lists_all_recipes_split_into_available_and_locked() -> void:
 	var rows: Array = panel.get_crafting_rows()
-	assert_eq(rows.size(), 13, "semua 13 resep tampil")
-	assert_eq(_rows_unlocked().size(), 3, "hanya 3 resep tangan yang terbuka")
+	assert_eq(rows.size(), 14, "semua 14 resep tampil")
+	assert_eq(_rows_unlocked().size(), 4, "hanya 4 resep tangan yang terbuka")
 	assert_eq(_rows_locked().size(), 10, "sisanya menunggu stasiun")
 
 	for row in _rows_locked():

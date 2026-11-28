@@ -56,12 +56,17 @@ func test_alpha_ramps_and_entry_signals_in_order() -> void:
 	assert_almost_eq(seq.entry_alpha(), 0.5, 0.01, "transisi ke entri kedua")
 
 	# Selesaikan entri ke-2 tanpa load_done -> harus menunggu di WAITING_LOAD.
+	# Total entri = 2.0 + 1.6 = 3.6 s; elapsed = 2.2 + 2.0 = 4.2 s (sisa post-wait 0.4 s).
 	seq.tick(2.0)
 	assert_eq(seq.state(), SplashSequencer.State.WAITING_LOAD)
 	assert_false(seq.is_finished())
 	assert_eq(events, ["start:0", "end:0", "start:1", "end:1"])
 
 	seq.notify_load_done(true)
+	assert_eq(seq.state(), SplashSequencer.State.WAITING_LOAD, "tunggu 1 detik penuh setelah animasi berakhir")
+	assert_false(seq.is_finished())
+
+	seq.tick(0.45)
 	assert_eq(seq.state(), SplashSequencer.State.DONE)
 	assert_true(seq.is_finished())
 	assert_false(seq.failed())
@@ -143,32 +148,40 @@ func test_load_failure_and_max_wait_timeout_finish_with_failed_true() -> void:
 	assert_eq(timeout_flags, [true])
 
 
-func test_progress_is_smoothed_monotonic_and_caps_below_one_until_done() -> void:
+func test_progress_is_linear_with_animation_plus_post_wait_and_caps_below_one_until_done() -> void:
 	var cfg := _config([_entry(2.0, 0.5, 0.5)])
-	cfg.bar_smooth_speed = 1.0
-	cfg.min_total_seconds = 5.0
+	cfg.post_sequence_wait_seconds = 1.0
+	cfg.min_total_seconds = 0.0
+	# Total animasi 3.0 s + tunggu 1.0 s = 4.0 s.
 	var seq := SplashSequencer.new()
 	seq.setup(cfg)
 
 	seq.notify_load_progress(0.8)
-	seq.tick(0.2)
+	seq.tick(1.0)
 	var p1 := seq.progress_displayed()
-	assert_almost_eq(p1, 0.2, 0.001, "smoothed dengan bar_smooth_speed * delta")
+	assert_almost_eq(p1, 0.25, 0.001, "1.0 / 4.0 = 0.25 secara linear")
 
-	# Nilai lebih kecil tidak boleh menurunkan progress_displayed.
+	# Nilai load lebih kecil tidak boleh menurunkan progress_displayed.
 	seq.notify_load_progress(0.1)
-	seq.tick(0.2)
+	seq.tick(1.0)
 	var p2 := seq.progress_displayed()
+	assert_almost_eq(p2, 0.5, 0.001, "2.0 / 4.0 = 0.50 secara linear")
 	assert_gte(p2, p1, "monoton naik")
 
-	# Real progress 1.0 sebelum load_done tetap tertahan < 1.0.
+	# Di akhir animasi (3.0 s), progress = 0.75 (masih ada 1 detik tunggu).
+	seq.tick(1.0)
+	assert_almost_eq(seq.progress_displayed(), 0.75, 0.001, "3.0 / 4.0 = 0.75 saat animasi berakhir")
+	assert_eq(seq.state(), SplashSequencer.State.WAITING_LOAD)
+
+	# Real progress 1.0 sebelum load_done tetap tertahan < 1.0 meski waktu tunggu habis.
 	seq.notify_load_progress(1.0)
-	seq.tick(2.0)
+	seq.tick(1.5)
 	assert_lt(seq.progress_displayed(), 1.0, "belum 1.0 sebelum notify_load_done(true)")
+	assert_false(seq.is_finished())
 
 	seq.notify_load_done(true)
-	seq.tick(0.5)
 	assert_almost_eq(seq.progress_displayed(), 1.0, 0.001, "mencapai 1.0 setelah load_done(true)")
+	assert_true(seq.is_finished())
 
 
 func test_empty_entries_and_disabled_config_wait_only_for_load() -> void:

@@ -11,9 +11,13 @@ extends Control
 
 signal slide_started(index: int)
 signal finished(skipped: bool)
+signal transition_started
+signal transition_finished
 
 const DEFAULT_CONFIG_PATH := "res://src/data/configs/ui/prologue_config.tres"
 const ENV_SKIP := "GIMERSIA_SKIP_PROLOGUE"
+const ENTER_BG_COLOR := Color(0.122, 0.082, 0.063, 1.0)
+const SKIP_FADE_SECONDS := 0.25
 
 
 ## Pembungkus tipis ResourceLoader threaded agar mudah di-stub di unit test.
@@ -22,6 +26,9 @@ class DefaultLoader extends RefCounted:
 		return not path.is_empty() and ResourceLoader.exists(path)
 
 	func request(path: String) -> int:
+		var current_state := ResourceLoader.load_threaded_get_status(path)
+		if current_state == ResourceLoader.THREAD_LOAD_IN_PROGRESS or current_state == ResourceLoader.THREAD_LOAD_LOADED:
+			return OK
 		return ResourceLoader.load_threaded_request(path)
 
 	func status(path: String) -> Dictionary:
@@ -68,8 +75,14 @@ var _next_path: String = ""
 var _loading_started: bool = false
 var _transitioning_out: bool = false
 var _fade_elapsed: float = 0.0
+var _fade_done: bool = false
 var _switched: bool = false
 var _was_skipped: bool = false
+var _bypass_transition: bool = false
+var _loading_box: VBoxContainer
+var _loading_bar: ProgressBar
+var _loading_label: Label
+var _active_overlay: IrisOverlay
 
 
 func _ready() -> void:
@@ -84,6 +97,8 @@ func _ready() -> void:
 		loader = DefaultLoader.new()
 
 	_apply_static_ui()
+	if not overlay_mode:
+		_build_loading_ui()
 	_skip_button.pressed.connect(_on_skip_pressed)
 
 	_sequencer = PrologueSequencer.new()
@@ -95,7 +110,8 @@ func _ready() -> void:
 
 	var skip_env := env_skip_key if not env_skip_key.is_empty() else ENV_SKIP
 	var dev_or_env_skip := _active_config.dev_skip or OS.get_environment(skip_env) == "1"
-	if dev_or_env_skip or not _active_config.enabled or _active_config.slides.is_empty():
+	_bypass_transition = dev_or_env_skip or not _active_config.enabled or _active_config.slides.is_empty()
+	if _bypass_transition:
 		_sequencer.setup(_active_config)
 		if not _sequencer.is_finished():
 			_sequencer.force_finish(true)
@@ -163,6 +179,14 @@ func _restart_clock_for_new_run() -> void:
 	var clock := get_node_or_null("/root/DayNightManager")
 	if clock != null and clock.has_method(&"restart"):
 		clock.restart()
+
+
+func _create_iris_overlay() -> IrisOverlay:
+	return IrisOverlay.new()
+
+
+func get_active_overlay() -> IrisOverlay:
+	return _active_overlay if is_instance_valid(_active_overlay) else null
 
 
 # --- Internal ---------------------------------------------------------------
@@ -339,49 +363,177 @@ func _on_sequencer_finished(skipped: bool) -> void:
 	_was_skipped = skipped
 	_transitioning_out = true
 	_fade_elapsed = 0.0
+	_fade_done = false
 	_skip_button.visible = false
 	_hint_label.visible = false
+	_fade_rect.color = _active_config.background_color if overlay_mode else ENTER_BG_COLOR
 	_fade_rect.visible = true
 	_fade_rect.modulate.a = 0.0
+	if not overlay_mode and not _bypass_transition and _loading_box != null:
+		_loading_box.visible = true
+		_loading_box.z_index = 10
+		_loading_bar.value = 10.0
 	finished.emit(skipped)
 
-	var fade_dur := maxf(_active_config.fade_to_game_seconds, 0.0)
-	if skipped or fade_dur <= 0.01:
+	var fade_dur := _effective_fade_duration()
+	if _bypass_transition or fade_dur <= 0.01:
 		_fade_rect.modulate.a = 1.0
-		_try_finish_scene_switch()
+		_fade_done = true
+		_try_finish_scene_switch(0.0)
+
+
+func _effective_fade_duration() -> float:
+	if _bypass_transition:
+		return 0.0
+	var fade_dur := maxf(_active_config.fade_to_game_seconds, 0.0)
+	if _was_skipped and not overlay_mode:
+		return minf(fade_dur, SKIP_FADE_SECONDS)
+	if _was_skipped and overlay_mode:
+		return 0.0
+	return fade_dur
 
 
 func _tick_exit_transition(delta: float) -> void:
-	var fade_dur := maxf(_active_config.fade_to_game_seconds, 0.01)
-	if not _was_skipped:
+	if not _fade_done:
+		var fade_dur := maxf(_effective_fade_duration(), 0.01)
 		_fade_elapsed += delta
 		_fade_rect.modulate.a = clampf(_fade_elapsed / fade_dur, 0.0, 1.0)
-		if _fade_elapsed < fade_dur:
-			return
-	_try_finish_scene_switch()
+		if _fade_elapsed >= fade_dur:
+			_fade_rect.modulate.a = 1.0
+			_fade_done = true
+	_try_finish_scene_switch(delta)
 
 
-func _try_finish_scene_switch() -> void:
+func _try_finish_scene_switch(delta: float) -> void:
 	if _switched:
 		return
 	if overlay_mode:
-		_switched = true
+		if _fade_done:
+			_switched = true
 		return
 	if _loading_started and not _next_path.is_empty():
 		var info: Dictionary = loader.call(&"status", _next_path)
 		var state := int(info.get("state", ResourceLoader.THREAD_LOAD_INVALID_RESOURCE))
+		var target := 100.0
 		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			target = clampf(float(info.get("progress", 0.0)) * 100.0, 5.0, 95.0)
+			if _loading_bar != null:
+				_loading_bar.value = move_toward(_loading_bar.value, target, delta * 260.0)
 			return
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
+			if _loading_bar != null and _loading_box != null and _loading_box.visible:
+				if _effective_fade_duration() <= 0.01:
+					_loading_bar.value = 100.0
+				else:
+					_loading_bar.value = move_toward(_loading_bar.value, 100.0, delta * 260.0)
+			if not _fade_done:
+				return
+			if _loading_bar != null and _loading_box != null and _loading_box.visible and _loading_bar.value < 99.5:
+				return
 			var packed := loader.call(&"get_packed", _next_path) as PackedScene
 			if packed != null:
-				_switched = true
-				_restart_clock_for_new_run()
-				_change_scene(packed)
+				_finish_enter_game(packed)
 				return
+		if not _fade_done:
+			return
+	elif not _fade_done:
+		return
+	_finish_enter_game(null)
+
+
+func _finish_enter_game(packed: PackedScene) -> void:
 	_switched = true
 	_restart_clock_for_new_run()
-	_change_scene_direct(_next_path)
+	var overlay := _mount_enter_iris()
+	if packed != null:
+		_change_scene(packed)
+	else:
+		_change_scene_direct(_next_path)
+	if overlay != null:
+		overlay.start_after_next_frame()
+
+
+func _mount_enter_iris() -> IrisOverlay:
+	if overlay_mode or _bypass_transition:
+		return null
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return null
+	var cfg := SplashConfig.new()
+	cfg.background_color = ENTER_BG_COLOR
+	cfg.transition_duration = 0.85
+	cfg.transition_softness = 0.04
+	cfg.transition_hold_before = 0.12
+	cfg.transition_start_radius = 0.0
+	cfg.transition_ease = SplashConfig.TransitionEase.EASE_OUT
+	cfg.transition_block_input = true
+	var overlay := _create_iris_overlay()
+	if overlay == null:
+		return null
+	if not overlay.setup(cfg):
+		overlay.free()
+		return null
+	_active_overlay = overlay
+	tree.root.add_child(overlay)
+	overlay.finished.connect(_on_transition_finished, CONNECT_ONE_SHOT)
+	transition_started.emit()
+	return overlay
+
+
+func _on_transition_finished() -> void:
+	_active_overlay = null
+	transition_finished.emit()
+
+
+func _build_loading_ui() -> void:
+	_loading_box = VBoxContainer.new()
+	_loading_box.name = "LoadingBox"
+	_loading_box.visible = false
+	_loading_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_box.add_theme_constant_override("separation", 6)
+	_loading_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_loading_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_loading_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_loading_box.offset_left = -280.0
+	_loading_box.offset_top = -68.0
+	_loading_box.offset_right = -32.0
+	_loading_box.offset_bottom = -28.0
+	add_child(_loading_box)
+
+	_loading_label = Label.new()
+	_loading_label.name = "LoadingLabel"
+	_loading_label.text = "Memuat pulau..."
+	_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_loading_label.add_theme_font_size_override("font_size", 12)
+	_loading_label.add_theme_font_override("font", load("res://assets/fonts/nunito/Nunito-Medium.ttf"))
+	_loading_label.add_theme_color_override("font_color", Color(0.968627, 0.945098, 0.898039, 0.9))
+	_loading_box.add_child(_loading_label)
+
+	_loading_bar = ProgressBar.new()
+	_loading_bar.name = "LoadingBar"
+	_loading_bar.min_value = 0.0
+	_loading_bar.max_value = 100.0
+	_loading_bar.value = 0.0
+	_loading_bar.show_percentage = false
+	_loading_bar.custom_minimum_size = Vector2(248.0, 8.0)
+	_loading_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.14, 0.1, 0.08, 0.85)
+	bg.set_corner_radius_all(4)
+	_loading_bar.add_theme_stylebox_override("background", bg)
+
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.922, 0.761, 0.451, 1.0)
+	fill.set_corner_radius_all(4)
+	_loading_bar.add_theme_stylebox_override("fill", fill)
+	_loading_box.add_child(_loading_bar)
+
+
+func _exit_tree() -> void:
+	if _loading_started and not _switched and loader is DefaultLoader and not _next_path.is_empty():
+		if ResourceLoader.load_threaded_get_status(_next_path) == ResourceLoader.THREAD_LOAD_LOADED:
+			var _discarded := ResourceLoader.load_threaded_get(_next_path)
 
 
 func _viewport_size() -> Vector2:

@@ -165,13 +165,14 @@ func _build() -> void:
 
 	_panel = PanelContainer.new()
 	_panel.name = "RecapPanel"
+	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
 	_panel.offset_left = -200.0
 	_panel.offset_right = 200.0
 	_panel.offset_top = 88.0
-	_panel.offset_bottom = 162.0
+	_panel.offset_bottom = 176.0
 	_panel.add_theme_stylebox_override("panel", _panel_style())
 	_panel.visible = false
 	root.add_child(_panel)
@@ -179,8 +180,8 @@ func _build() -> void:
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 14)
 	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(margin)
 
@@ -189,11 +190,17 @@ func _build() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(column)
 
+	var font_extrabold: Font = load("res://assets/fonts/nunito/Nunito-ExtraBold.ttf") as Font if ResourceLoader.exists("res://assets/fonts/nunito/Nunito-ExtraBold.ttf") else null
+	var font_medium: Font = load("res://assets/fonts/nunito/Nunito-Medium.ttf") as Font if ResourceLoader.exists("res://assets/fonts/nunito/Nunito-Medium.ttf") else null
+	var font_bold: Font = load("res://assets/fonts/nunito/Nunito-Bold.ttf") as Font if ResourceLoader.exists("res://assets/fonts/nunito/Nunito-Bold.ttf") else null
+
 	_title = Label.new()
 	_title.name = "Title"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 19)
-	_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.6, 1.0))
+	if font_extrabold != null:
+		_title.add_theme_font_override("font", font_extrabold)
+	_title.add_theme_font_size_override("font_size", 20)
+	_title.add_theme_color_override("font_color", Color("#3E271A"))
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_title)
 
@@ -201,42 +208,47 @@ func _build() -> void:
 	_body.name = "Body"
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if font_medium != null:
+		_body.add_theme_font_override("font", font_medium)
 	_body.add_theme_font_size_override("font_size", 14)
+	_body.add_theme_color_override("font_color", Color("#856D5B"))
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_body)
 
 	var hint := Label.new()
 	hint.name = "Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if font_bold != null:
+		hint.add_theme_font_override("font", font_bold)
 	hint.add_theme_font_size_override("font_size", 11)
-	hint.add_theme_color_override("font_color", Color(0.76, 0.78, 0.8, 1.0))
+	hint.add_theme_color_override("font_color", Color("#856D5B"))
 	hint.text = "Esc untuk menutup"
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(hint)
 
 
 func _panel_style() -> StyleBox:
-	var tex_path := "res://assets/textures/ui/02_panel/panel_walnut_stitched.png"
+	var tex_path := "res://assets/textures/ui/02_panel/panel_cream_stitched.png"
 	if ResourceLoader.exists(tex_path):
 		var tex := load(tex_path) as Texture2D
 		if tex != null:
 			var box := StyleBoxTexture.new()
 			box.texture = tex
-			box.texture_margin_left = 24.0
-			box.texture_margin_top = 24.0
-			box.texture_margin_right = 24.0
-			box.texture_margin_bottom = 24.0
-			box.content_margin_left = 24.0
-			box.content_margin_top = 18.0
-			box.content_margin_right = 24.0
-			box.content_margin_bottom = 18.0
+			box.texture_margin_left = 34.0
+			box.texture_margin_top = 34.0
+			box.texture_margin_right = 34.0
+			box.texture_margin_bottom = 34.0
+			box.content_margin_left = 20.0
+			box.content_margin_top = 14.0
+			box.content_margin_right = 20.0
+			box.content_margin_bottom = 16.0
 			return box
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.16, 0.11, 0.08, 0.9)
+	style.bg_color = Color(0.969, 0.945, 0.898, 0.95)
 	style.border_width_left = 2
 	style.border_width_top = 2
 	style.border_width_right = 2
 	style.border_width_bottom = 2
-	style.border_color = Color(0.85, 0.78, 0.55, 0.5)
+	style.border_color = Color(0.243, 0.153, 0.102, 0.85)
 	style.set_corner_radius_all(8)
 	return style

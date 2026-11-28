@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://cqvbhuloggkye" path="res://src/data/resources/items/item_amount.gd" id="1_amount"]
+[ext_resource type="Resource" path="res://src/data/items/twig.tres" id="2_twig"]
+[ext_resource type="Resource" uid="uid://v61v2n1odp8n" path="res://src/data/items/wood.tres" id="3_wood"]
+[ext_resource type="Script" uid="uid://cbccgqc2noef3" path="res://src/data/resources/crafting/recipe_definition.gd" id="4_recipe"]
+
+[sub_resource type="Resource" id="Resource_twig_2"]
+script = ExtResource("1_amount")
+item = ExtResource("2_twig")
+count = 2
+
+[resource]
+script = ExtResource("4_recipe")
+id = &"wood"
+display_name = "Kayu"
+result = ExtResource("3_wood")
+ingredients = Array[ExtResource("1_amount")]([SubResource("Resource_twig_2")])
+craft_time = 1.0

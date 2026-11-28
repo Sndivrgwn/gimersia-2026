@@ -20,6 +20,7 @@ const IDLE_BG := Color(0.1, 0.12, 0.14, 0.55)
 const IDLE_BORDER := Color(0.35, 0.4, 0.35, 0.25)
 const DEFAULT_BATCH_MAX := 5
 const CARD_TEXTURE := "res://assets/textures/ui/02_panel/panel_cream_stitched.png"
+const READY_CARD_TEXTURE := "res://assets/textures/ui/02_panel/panel_recipe_ready.png"
 const PILL_GOOD_TEXTURE := "res://assets/textures/ui/09_extra/pill_good.svg"
 const PILL_BAD_TEXTURE := "res://assets/textures/ui/09_extra/pill_bad.svg"
 const BTN_NORMAL_STYLE := preload("res://src/ui/panels/inventory/styles/button_normal.tres")
@@ -72,6 +73,9 @@ var _missing_flags: Array[bool] = []
 var _block_reason: String = ""
 var _badge_ok: StyleBox
 var _badge_missing: StyleBox
+var _card_idle: StyleBoxTexture
+var _card_ready: StyleBoxTexture
+var _is_ready: bool = false
 
 
 func setup(
@@ -125,11 +129,9 @@ func set_batch_quantity(value: int) -> void:
 	_count_input.value = clampi(value, 1, int(_count_input.max_value))
 
 
-## True bila baris ditandai siap craft (latar hijau).
+## True bila baris ditandai siap craft (memakai panel siap craft).
 func is_highlighted() -> bool:
-	var style := get_theme_stylebox(&"panel")
-	var flat := style as StyleBoxFlat
-	return flat != null and flat.bg_color.is_equal_approx(READY_BG)
+	return _is_ready
 
 
 func get_name_text() -> String:
@@ -247,17 +249,9 @@ func _update_ingredients() -> void:
 # --- Build ------------------------------------------------------------------
 
 func _build() -> void:
-	var card := StyleBoxTexture.new()
-	card.texture = load(CARD_TEXTURE)
-	card.texture_margin_left = 34.0
-	card.texture_margin_top = 34.0
-	card.texture_margin_right = 34.0
-	card.texture_margin_bottom = 34.0
-	card.content_margin_left = 22.0
-	card.content_margin_top = 14.0
-	card.content_margin_right = 22.0
-	card.content_margin_bottom = 14.0
-	add_theme_stylebox_override("panel", card)
+	_card_idle = _make_card_style(CARD_TEXTURE)
+	_card_ready = _make_card_style(READY_CARD_TEXTURE) if ResourceLoader.exists(READY_CARD_TEXTURE) else _card_idle
+	add_theme_stylebox_override("panel", _card_idle)
 	custom_minimum_size = Vector2(0.0, 108.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -440,5 +434,21 @@ func _on_craft_pressed() -> void:
 	crafting.start_craft(recipe, station, get_batch_quantity())
 
 
-func _apply_highlight(_is_ready: bool) -> void:
-	pass
+func _apply_highlight(is_ready: bool) -> void:
+	_is_ready = is_ready
+	if _card_ready != null and _card_idle != null:
+		add_theme_stylebox_override("panel", _card_ready if is_ready else _card_idle)
+
+
+func _make_card_style(tex_path: String) -> StyleBoxTexture:
+	var card := StyleBoxTexture.new()
+	card.texture = load(tex_path)
+	card.texture_margin_left = 34.0
+	card.texture_margin_top = 34.0
+	card.texture_margin_right = 34.0
+	card.texture_margin_bottom = 34.0
+	card.content_margin_left = 22.0
+	card.content_margin_top = 14.0
+	card.content_margin_right = 22.0
+	card.content_margin_bottom = 14.0
+	return card

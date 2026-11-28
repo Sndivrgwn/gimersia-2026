@@ -24,6 +24,7 @@ const TOGGLE_ACTION := &"inventory_toggle"
 ## Esc hanya menutup panel; tidak membukanya.
 const CLOSE_ACTION := &"ui_cancel"
 const SLOT_SCENE: PackedScene = preload("res://src/ui/panels/inventory/bag_slot.tscn")
+const TOOL_SLOT_SCRIPT := preload("res://src/ui/panels/inventory/tool_slot.gd")
 const NOTE_MODAL_SCENE: PackedScene = preload("res://src/ui/panels/inventory/note_modal.tscn")
 const DEFAULT_BAG_SIZE := 12
 const DEFAULT_HOTBAR_SIZE := 5
@@ -53,6 +54,8 @@ var _armor_value: Label
 var _weight_value: Label
 
 var _slots: Array[BagSlot] = []
+var _tool_slots: Array = []
+var _tool_section: HBoxContainer
 var _locked: bool = false
 var _crafting_tab: Control
 var _crafting_list: VBoxContainer
@@ -241,6 +244,10 @@ func get_slots() -> Array[BagSlot]:
 	return _slots
 
 
+func get_tool_slots() -> Array:
+	return _tool_slots
+
+
 # --- Teks equipment (dipakai tes) -------------------------------------------
 
 func get_tabs_hint_text() -> String:
@@ -375,6 +382,54 @@ func _build_slots() -> void:
 		slot.inventory = inventory
 		_grid.add_child(slot)
 		_slots.append(slot)
+
+	_build_tool_section()
+
+
+func _build_tool_section() -> void:
+	if _grid == null:
+		return
+	var parent_vbox := _grid.get_parent() as VBoxContainer
+	if parent_vbox == null:
+		return
+	if _tool_section != null and is_instance_valid(_tool_section):
+		_tool_section.queue_free()
+	_tool_slots.clear()
+
+	_tool_section = HBoxContainer.new()
+	_tool_section.name = "ToolSection"
+	_tool_section.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tool_section.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tool_section.add_theme_constant_override("separation", 14)
+
+	var header_box := VBoxContainer.new()
+	header_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	header_box.add_theme_constant_override("separation", 2)
+	_tool_section.add_child(header_box)
+
+	var title := Label.new()
+	title.text = "ALAT"
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(0.969, 0.945, 0.898, 1.0))
+	header_box.add_child(title)
+
+	var sub := Label.new()
+	sub.text = "Seret / klik kanan\nuntuk pakai atau lepas"
+	sub.add_theme_font_size_override("font_size", 11)
+	sub.add_theme_color_override("font_color", Color(0.84, 0.78, 0.70, 0.9))
+	header_box.add_child(sub)
+
+	for tool_item in TOOL_ITEMS:
+		var slot: PanelContainer = TOOL_SLOT_SCRIPT.new()
+		slot.name = "ToolSlot_%s" % String(tool_item.id)
+		slot.expected_item = tool_item
+		slot.inventory = inventory
+		_tool_section.add_child(slot)
+		_tool_slots.append(slot)
+
+	parent_vbox.add_child(_tool_section)
+	parent_vbox.move_child(_tool_section, _grid.get_index() + 1)
 
 
 func _connect_inventory() -> void:
@@ -594,7 +649,15 @@ func _refresh_equipment() -> void:
 				has_weapon = true
 				break
 		_weapon_cycle_btn.disabled = not has_weapon
+	_refresh_tool_slots()
 	_refresh_proficiency()
+
+
+func _refresh_tool_slots() -> void:
+	for slot in _tool_slots:
+		if slot != null and is_instance_valid(slot):
+			slot.inventory = inventory
+			slot.refresh()
 
 
 func _equipped_text(slot: int) -> String:
@@ -618,6 +681,7 @@ func _owned_tools_text() -> String:
 func _on_slot_changed(index: int) -> void:
 	if index >= 0 and index < _slots.size():
 		_slots[index].refresh()
+	_refresh_tool_slots()
 	_refresh_crafting_rows()
 
 

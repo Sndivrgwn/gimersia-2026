@@ -323,7 +323,7 @@ Jenis node resource (dibuat dari `res://src/data/gathering/*.tres`):
 | `small_rock` | Batu Kecil | Batu | Tangan | 1.5 s | Harian |
 | `small_tree` | Pohon Kecil | Kayu | Tangan | 4.0 s | Harian |
 | `tree` | Pohon | Kayu | Kapak | 2.5 s | Harian |
-| `twig` | Ranting | Kayu | Tangan | 1.0 s | Harian |
+| `twig` | Ranting | Ranting | Tangan | 1.0 s | Harian |
 <!-- END GENERATED -->
 
 ## Visual dan tileset

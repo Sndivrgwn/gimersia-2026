@@ -56,6 +56,7 @@ var _loading_bar: ProgressBar
 var _loading_label: Label
 var _continue_button: Button
 var _continuing_save := false
+var _going_to_prologue := false
 
 
 func _ready() -> void:
@@ -266,6 +267,8 @@ func _should_play_prologue() -> bool:
 
 func _begin_enter_prologue() -> void:
 	_starting = true
+	_going_to_prologue = true
+	_start_game_preload()
 	_fade_screen_to(1.0, START_FADE_TIME, _finish_enter_prologue)
 
 
@@ -451,6 +454,8 @@ func _drain_game_preload() -> void:
 	if not _game_preloading:
 		return
 	_game_preloading = false
+	if _going_to_prologue:
+		return
 	# Hanya ambil bila sudah selesai dimuat (non-blocking); jangan panggil
 	# load_threaded_get saat IN_PROGRESS di _exit_tree karena bisa deadlock.
 	if ResourceLoader.load_threaded_get_status(GAME_SCENE) == ResourceLoader.THREAD_LOAD_LOADED:

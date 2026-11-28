@@ -14,6 +14,7 @@ enum TransitionEase { LINEAR, EASE_OUT, EASE_IN_OUT }
 @export var show_loading_bar: bool = true
 @export var loading_label: String = "Memuat..."
 @export var bar_smooth_speed: float = 1.5
+@export var post_sequence_wait_seconds: float = 1.0
 @export var min_total_seconds: float = 2.0
 @export var max_wait_seconds: float = 15.0
 @export var next_scene_path: String = "res://src/ui/menus/main_menu.tscn"
