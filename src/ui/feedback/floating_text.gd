@@ -83,26 +83,35 @@ func _apply_visual_style() -> void:
 	_label.add_theme_font_size_override("font_size", 12)
 
 	var resolved_type := _resolve_feedback_type()
-	var use_dark_panel := (resolved_type == FeedbackType.DANGER)
+	var is_damage_text := (resolved_type == FeedbackType.DANGER)
 
-	_panel.texture = PANEL_WALNUT if use_dark_panel else PANEL_CREAM
-
-	if ICONS.has(resolved_type):
-		_icon.texture = ICONS[resolved_type]
-		_icon.visible = true
-	else:
+	if is_damage_text:
+		_panel.texture = null
 		_icon.texture = null
 		_icon.visible = false
+		_label.add_theme_font_size_override("font_size", 16)
+		_label.add_theme_color_override("font_outline_color", COLOR_INK_STROKE)
+		_label.add_theme_constant_override("outline_size", 4)
+	else:
+		_panel.texture = PANEL_CREAM
+		_label.remove_theme_color_override("font_outline_color")
+		_label.remove_theme_constant_override("outline_size")
+		if ICONS.has(resolved_type):
+			_icon.texture = ICONS[resolved_type]
+			_icon.visible = true
+		else:
+			_icon.texture = null
+			_icon.visible = false
 
-	var final_text_color := _resolve_text_color(resolved_type, use_dark_panel)
+	var final_text_color := _resolve_text_color(resolved_type, false)
 	_label.add_theme_color_override("font_color", final_text_color)
 
 
 func _resolve_feedback_type() -> FeedbackType:
 	if feedback_type != FeedbackType.AUTO:
 		return feedback_type
-	# Deteksi otomatis jika pemanggil lama hanya mengirim tint merah/coral untuk damage
-	if color.r > 0.75 and color.g < 0.55 and color.b < 0.55:
+	# Deteksi otomatis jika pemanggil mengirim tint merah/coral atau angka damage negatif
+	if (color.r > 0.75 and color.g < 0.55 and color.b < 0.55) or text.begins_with("-"):
 		return FeedbackType.DANGER
 	return FeedbackType.NEUTRAL
 
@@ -110,7 +119,9 @@ func _resolve_feedback_type() -> FeedbackType:
 func _resolve_text_color(resolved_type: FeedbackType, use_dark_panel: bool) -> Color:
 	match resolved_type:
 		FeedbackType.DANGER:
-			return COLOR_CORAL_DANGER if color == Color.WHITE else COLOR_IVORY_HIGHLIGHT
+			if color == Color.WHITE or (color.r > 0.75 and color.g < 0.55 and color.b < 0.55):
+				return COLOR_CORAL_DANGER
+			return color
 		FeedbackType.HEALTH:
 			return Color("#3F6B2C")
 		FeedbackType.HUNGER:

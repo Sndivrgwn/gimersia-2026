@@ -1,41 +1,24 @@
 class_name ProtectionHUD
-extends Control
+extends CanvasLayer
 
 ## Mission 9: label baca-saja "Perlindungan N dtk" selama perlindungan respawn.
 ## Tidak menulis state gameplay apa pun; hanya membaca PlayerDamageReceiver.
 
 const PREFIX := "Perlindungan"
+const SCENE_PATH := "res://src/ui/hud/protection/protection_hud.tscn"
 
 @export var receiver: PlayerDamageReceiver
 
+var _panel: Control
 var _label: Label
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visible = false
-	_label = Label.new()
-	_label.name = "ProtectionLabel"
-	_label.add_theme_font_size_override("font_size", 14)
-	_label.add_theme_color_override("font_color", Color(0.75, 0.96, 1.0, 1.0))
-	_label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 0.95))
-	_label.add_theme_constant_override("outline_size", 3)
-	var tex_path := "res://assets/textures/ui/02_panel/panel_walnut_stitched.png"
-	if ResourceLoader.exists(tex_path):
-		var box := StyleBoxTexture.new()
-		box.texture = load(tex_path) as Texture2D
-		box.texture_margin_left = 18.0
-		box.texture_margin_top = 18.0
-		box.texture_margin_right = 18.0
-		box.texture_margin_bottom = 18.0
-		box.content_margin_left = 14.0
-		box.content_margin_top = 8.0
-		box.content_margin_right = 14.0
-		box.content_margin_bottom = 8.0
-		_label.add_theme_stylebox_override("normal", box)
-	add_child(_label)
+	layer = 11
+	_bind_ui()
 	_find_receiver()
+	tick(0.0)
 
 
 func _process(delta: float) -> void:
@@ -45,15 +28,47 @@ func _process(delta: float) -> void:
 func tick(_delta: float) -> void:
 	_find_receiver()
 	if receiver == null or not receiver.is_protected():
-		visible = false
+		_set_visible(false)
 		return
 	var seconds := int(ceil(receiver.get_protection_remaining()))
-	_label.text = "%s %d dtk" % [PREFIX, maxi(seconds, 1)]
-	visible = true
+	if _label != null:
+		_label.text = "%s %d dtk" % [PREFIX, maxi(seconds, 1)]
+	_set_visible(true)
 
 
 func get_text() -> String:
 	return _label.text if _label != null else ""
+
+
+func is_showing() -> bool:
+	return _panel != null and _panel.visible
+
+
+func _set_visible(shown: bool) -> void:
+	if _panel != null:
+		_panel.visible = shown
+
+
+func _bind_ui() -> void:
+	if get_node_or_null("Root") == null:
+		var packed := load(SCENE_PATH) as PackedScene
+		if packed != null:
+			var instance := packed.instantiate()
+			var root := instance.get_node_or_null("Root")
+			if root != null:
+				instance.remove_child(root)
+				_clear_owner_recursive(root)
+				add_child(root)
+			instance.free()
+	_panel = get_node_or_null("Root/Panel") as Control
+	_label = get_node_or_null("Root/Panel/Label") as Label
+	_set_visible(false)
+
+
+func _clear_owner_recursive(node: Node) -> void:
+	node.owner = null
+	for child in node.get_children():
+		_clear_owner_recursive(child)
 
 
 func _find_receiver() -> void:

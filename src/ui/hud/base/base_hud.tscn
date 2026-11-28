@@ -1,6 +1,53 @@
-[gd_scene format=3 uid="uid://rbwgvjdh7hkc"]
+[gd_scene load_steps=5 format=3 uid="uid://rbwgvjdh7hkc"]
 
 [ext_resource type="Script" uid="uid://ldgl0aywpwsi" path="res://src/ui/hud/base/base_hud.gd" id="1_basehud"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/interaction/interaksi_panel.png" id="2_panel"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="3_nunito_bold"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("2_panel")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
 
 [node name="BaseHUD" type="CanvasLayer" unique_id=1246980749]
+layer = 10
 script = ExtResource("1_basehud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BasePanel" type="PanelContainer" parent="Root"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 110.0
+offset_right = -14.0
+offset_bottom = 142.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Hint" type="Label" parent="Root/BasePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("3_nunito_bold")
+theme_override_font_sizes/font_size = 12
+text = "Pasang Camp"
+horizontal_alignment = 1
+vertical_alignment = 1

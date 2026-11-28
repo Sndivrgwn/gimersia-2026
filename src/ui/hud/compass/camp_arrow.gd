@@ -11,11 +11,15 @@ extends CanvasLayer
 
 const PLAYER_GROUP := &"player"
 const CONFIG_PATH := "res://src/data/configs/compass_config.tres"
+const SCENE_PATH := "res://src/ui/hud/compass/camp_arrow.tscn"
 const FORMAT := "%s Base %d px"
-const MARGIN := 16
+const EDGE_MARGIN := 44.0
 
 @export var config: CompassConfig
 
+var _panel: Control
+var _badge: Control
+var _distance_label: Label
 var _label: Label
 var _player: Node2D
 var _anchor: Node
@@ -44,19 +48,24 @@ func refresh() -> void:
 		_anchor = find_anchor()
 	var center := get_anchor_center()
 	if _player == null or _anchor == null or not _is_anchor_ready():
-		_label.visible = false
+		_set_visible(false)
 		return
 	var to_anchor := center - _player.global_position
 	var distance := to_anchor.length()
-	_label.visible = distance > get_show_distance()
-	if not _label.visible:
+	var should_show := distance > get_show_distance()
+	_set_visible(should_show)
+	if not should_show:
 		return
-	_label.text = FORMAT % [Dir4.glyph(to_anchor), int(round(distance))]
+	_update_edge_position(to_anchor)
+	if _distance_label != null:
+		_distance_label.text = "%dm" % maxi(1, int(round(distance / 32.0)))
+	if _label != null:
+		_label.text = FORMAT % [Dir4.glyph(to_anchor), int(round(distance))]
 
 
 ## Dipakai tes: teks penunjuk saat ini (kosong bila disembunyikan).
 func get_text() -> String:
-	if _label == null or not _label.visible:
+	if not is_showing() or _label == null:
 		return ""
 	return _label.text
 
@@ -66,7 +75,7 @@ func get_label() -> Label:
 
 
 func is_showing() -> bool:
-	return _label != null and _label.visible
+	return _panel != null and _panel.visible
 
 
 func get_show_distance() -> float:
@@ -106,34 +115,53 @@ func find_anchor() -> Node:
 	return scene.find_child("CampAnchor", true, false)
 
 
+func _update_edge_position(to_anchor: Vector2) -> void:
+	if _panel == null:
+		return
+	var vp := get_viewport()
+	var vp_size := vp.get_visible_rect().size if vp != null else Vector2(1280.0, 720.0)
+	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		vp_size = Vector2(1280.0, 720.0)
+	var half := vp_size * 0.5
+	var dir := to_anchor.normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	var max_x := maxf(half.x - EDGE_MARGIN, 1.0)
+	var max_y := maxf(half.y - EDGE_MARGIN, 1.0)
+	var tx := max_x / absf(dir.x) if absf(dir.x) > 0.0001 else INF
+	var ty := max_y / absf(dir.y) if absf(dir.y) > 0.0001 else INF
+	var t := minf(tx, ty)
+	var center_pos := half + dir * t
+	_panel.position = center_pos - (_panel.size * 0.5)
+
+
+func _set_visible(shown: bool) -> void:
+	if _panel != null:
+		_panel.visible = shown
+
+
 func _build() -> void:
-	_label = Label.new()
-	_label.name = "CampArrow"
-	_label.visible = false
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", 14)
-	_label.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 1.0))
-	_label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 0.95))
-	_label.add_theme_constant_override("outline_size", 3)
-	var tex_path := "res://assets/textures/ui/02_panel/panel_walnut_stitched.png"
-	if ResourceLoader.exists(tex_path):
-		var box := StyleBoxTexture.new()
-		box.texture = load(tex_path) as Texture2D
-		box.texture_margin_left = 18.0
-		box.texture_margin_top = 18.0
-		box.texture_margin_right = 18.0
-		box.texture_margin_bottom = 18.0
-		box.content_margin_left = 14.0
-		box.content_margin_top = 8.0
-		box.content_margin_right = 14.0
-		box.content_margin_bottom = 8.0
-		_label.add_theme_stylebox_override("normal", box)
-	_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, MARGIN)
-	_label.offset_top = 208.0
-	_label.offset_left = -220.0
-	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	add_child(_label)
+	if get_node_or_null("Root") == null:
+		var packed := load(SCENE_PATH) as PackedScene
+		if packed != null:
+			var instance := packed.instantiate()
+			var root := instance.get_node_or_null("Root")
+			if root != null:
+				instance.remove_child(root)
+				_clear_owner_recursive(root)
+				add_child(root)
+			instance.free()
+	_panel = get_node_or_null("Root/Panel") as Control
+	_badge = get_node_or_null("Root/Panel/Badge") as Control
+	_distance_label = get_node_or_null("Root/Panel/DistanceLabel") as Label
+	_label = get_node_or_null("Root/Label") as Label
+	_set_visible(false)
+
+
+func _clear_owner_recursive(node: Node) -> void:
+	node.owner = null
+	for child in node.get_children():
+		_clear_owner_recursive(child)
 
 
 func _glyph(direction: Vector2) -> String:

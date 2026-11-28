@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://nygl7bidutgh"]
+
+[ext_resource type="Script" uid="uid://tfivjpm5g7rt" path="res://src/ui/hud/compass/camp_arrow.gd" id="1_camparrow"]
+[ext_resource type="Texture2D" uid="uid://0bucn4e5bj8r" path="res://assets/textures/ui/compass/camp_arrow_badge.png" id="2_badge"]
+[ext_resource type="FontFile" uid="uid://7xutna77hmh5" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="3_nunito_bold"]
+
+[node name="CampArrow" type="CanvasLayer" unique_id=1892342621]
+process_mode = 3
+layer = 13
+script = ExtResource("1_camparrow")
+
+[node name="Root" type="Control" parent="." unique_id=1130549169]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="Control" parent="Root" unique_id=1410097230]
+visible = false
+texture_filter = 2
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 68.0
+pivot_offset = Vector2(28, 34)
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Root/Panel" unique_id=1178922993]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -28.0
+offset_right = 28.0
+offset_bottom = 49.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("2_badge")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DistanceLabel" type="Label" parent="Root/Panel" unique_id=327688361]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -36.0
+offset_top = -18.0
+offset_right = 36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.992157, 0.976471, 1)
+theme_override_colors/font_outline_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_nunito_bold")
+theme_override_font_sizes/font_size = 11
+text = "30m"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="Root" unique_id=244544530]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 16.0
+grow_horizontal = 0

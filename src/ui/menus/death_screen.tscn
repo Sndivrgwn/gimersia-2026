@@ -74,7 +74,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 72)
 theme_type_variation = &"DangerButton"
-text = "Kembali"
+text = "KEMBALI"
 
 [node name="RespawnButton" type="Button" parent="Panel/Center/Card/Column/ButtonRow"]
 layout_mode = 2

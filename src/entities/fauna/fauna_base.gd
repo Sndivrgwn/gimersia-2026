@@ -495,26 +495,48 @@ func _on_provoked(_source: Node) -> void:
 	pass
 
 
+const ENEMY_HP_BAR_SCENE: PackedScene = preload("res://src/ui/hud/fx/enemy_hp_bar.tscn")
+
+var _hp_bar_root: Control
+
+
 func _ensure_hp_bar() -> void:
 	if _hp_bar != null and is_instance_valid(_hp_bar):
 		return
-	_hp_bar = ProgressBar.new()
-	_hp_bar.name = "HpBar"
-	_hp_bar.position = Vector2(-18.0, -26.0)
-	_hp_bar.size = Vector2(36.0, 4.0)
-	_hp_bar.show_percentage = false
-	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_hp_bar)
+	var existing_root := get_node_or_null("HpBar")
+	if existing_root is Control and not (existing_root is ProgressBar):
+		_hp_bar_root = existing_root as Control
+		_hp_bar = _hp_bar_root.get_node_or_null("BarArea/Content/Bar") as ProgressBar
+	elif existing_root is ProgressBar:
+		_hp_bar = existing_root as ProgressBar
+		_hp_bar_root = _hp_bar
+	else:
+		var inst := ENEMY_HP_BAR_SCENE.instantiate() as Control
+		if inst != null:
+			inst.name = "HpBar"
+			add_child(inst)
+			_hp_bar_root = inst
+			_hp_bar = inst.get_node_or_null("BarArea/Content/Bar") as ProgressBar
+		if _hp_bar == null:
+			_hp_bar = ProgressBar.new()
+			_hp_bar.name = "HpBar"
+			add_child(_hp_bar)
+			_hp_bar_root = _hp_bar
 	_refresh_hp_bar()
 
 
 func _refresh_hp_bar() -> void:
 	if _hp_bar == null:
 		return
-	_hp_bar.max_value = maxf(health.get_max_hp(), 1.0)
-	_hp_bar.value = health.get_current_hp()
-	var damaged := health.get_current_hp() < health.get_max_hp()
-	_hp_bar.visible = damaged and _hp_bar_timeout > 0.0
+	var max_hp := maxf(health.get_max_hp(), 1.0)
+	var current_hp := clampf(health.get_current_hp(), 0.0, max_hp)
+	_hp_bar.max_value = max_hp
+	_hp_bar.value = current_hp
+	var damaged := current_hp < health.get_max_hp()
+	var shown := damaged and _hp_bar_timeout > 0.0
+	_hp_bar.visible = shown
+	if _hp_bar_root != null and _hp_bar_root != _hp_bar:
+		_hp_bar_root.visible = shown
 
 
 ## Fase 2C: setelah `hp_bar_hide_seconds` tanpa damage, bar disembunyikan

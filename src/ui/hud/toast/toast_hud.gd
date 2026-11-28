@@ -54,15 +54,17 @@ func show_toast(text: String) -> void:
 	if _rows.size() >= MAX_VISIBLE:
 		_remove_row(0)
 	var card := PanelContainer.new()
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_stylebox_override("panel", _toast_style())
 
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 14)
-	label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.88, 1.0))
-	label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 0.95))
-	label.add_theme_constant_override("outline_size", 3)
+	var font_path := "res://assets/fonts/nunito/Nunito-Bold.ttf"
+	if ResourceLoader.exists(font_path):
+		label.add_theme_font_override("font", load(font_path) as Font)
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", Color("#3E271A"))
 	card.add_child(label)
 	_box.add_child(card)
 	_rows.append({"card": card, "label": label, "timer": LIFETIME})
@@ -109,9 +111,9 @@ func _build() -> void:
 	_box.name = "Toasts"
 	_box.alignment = BoxContainer.ALIGNMENT_END
 	_box.add_theme_constant_override("separation", 4)
-	_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 14)
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_box.custom_minimum_size = Vector2(360, 0)
+	_box.custom_minimum_size = Vector2(260, 0)
 	add_child(_box)
 
 
@@ -125,19 +127,19 @@ func _remove_row(index: int) -> void:
 
 
 func _toast_style() -> StyleBox:
-	var tex_path := "res://assets/textures/ui/02_panel/panel_walnut_stitched.png"
+	var tex_path := "res://assets/textures/ui/interaction/interaksi_panel.png"
 	if ResourceLoader.exists(tex_path):
 		var tex := load(tex_path) as Texture2D
 		if tex != null:
 			var box := StyleBoxTexture.new()
 			box.texture = tex
-			box.texture_margin_left = 20.0
-			box.texture_margin_top = 20.0
-			box.texture_margin_right = 20.0
-			box.texture_margin_bottom = 20.0
-			box.content_margin_left = 16.0
-			box.content_margin_top = 10.0
-			box.content_margin_right = 16.0
+			box.texture_margin_left = 16.0
+			box.texture_margin_top = 14.0
+			box.texture_margin_right = 16.0
+			box.texture_margin_bottom = 16.0
+			box.content_margin_left = 14.0
+			box.content_margin_top = 8.0
+			box.content_margin_right = 14.0
 			box.content_margin_bottom = 10.0
 			return box
 	var style := StyleBoxFlat.new()

@@ -406,6 +406,11 @@ func _on_item_inspected(item: ItemDefinition, _slot_index: int) -> void:
 
 func open_note_modal(item: ItemDefinition) -> void:
 	_ensure_note_modal()
+	if item.id == &"cockpit_notes":
+		var death_text := inventory.get_death_log() if inventory != null and inventory.has_death_log() else ""
+		if _note_modal.has_method(&"open_notes"):
+			_note_modal.open_notes(item, COCKPIT_NOTES_TEXT, death_text)
+			return
 	var body_text := COCKPIT_NOTES_TEXT if item.id == &"cockpit_notes" else item.description
 	_note_modal.open_item(item, body_text)
 

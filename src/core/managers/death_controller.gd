@@ -47,6 +47,11 @@ var is_dead: bool = false
 var last_loot_bag: Node
 
 var _bound: bool = false
+var _last_damage_source_name: String = ""
+var _last_death_cause: String = ""
+var _last_death_time_line: String = ""
+var _last_active_effects: Array[String] = []
+var _last_loot_dropped: bool = false
 
 
 func _ready() -> void:
@@ -110,6 +115,7 @@ func respawn() -> bool:
 				"to_level": proficiency.get_level(prof),
 			})
 		debuff_applied.emit(_last_debuff_changes)
+	_write_death_log(true)
 
 	_release_freeze()
 	_start_protection()
@@ -137,6 +143,10 @@ func _bind() -> void:
 			proficiency = player.get_node_or_null("ProficiencyComponent") as ProficiencyComponent
 	if stats != null and not stats.hp_changed.is_connected(_on_hp_changed):
 		stats.hp_changed.connect(_on_hp_changed)
+	if player != null:
+		var receiver := player.get_node_or_null(DAMAGE_RECEIVER_NAME) as PlayerDamageReceiver
+		if receiver != null and not receiver.damaged.is_connected(_on_player_damaged):
+			receiver.damaged.connect(_on_player_damaged)
 	# Fase 5: token respawn mengikuti setting run, bukan konstanta saja.
 	if stats != null:
 		respawns_remaining = maxi(stats.get_base_stats().max_respawn_tokens, 0)
@@ -152,11 +162,13 @@ func _on_hp_changed(current: float, _max_value: float) -> void:
 func _die() -> void:
 	is_dead = true
 	respawns_remaining -= 1
+	_capture_death_context()
 	# Mission 9: beku sebelum layar mati tampil (jam berhenti).
 	var freezer := FreezeController.find_controller(self)
 	if freezer != null:
 		freezer.request(FreezeController.REASON_DEATH)
 	_drop_loot()
+	_write_death_log(false)
 	_disable_player()
 	died.emit(respawns_remaining)
 	if respawns_remaining < 0:
@@ -203,29 +215,116 @@ func _drop_loot() -> void:
 	if inventory == null:
 		return
 	var stacks: Array[ItemStack] = []
+	var preserved_notes: ItemDefinition = null
 	for index in inventory.get_capacity():
 		var stack := inventory.get_slot(index)
 		if stack == null or stack.is_empty():
+			continue
+		if stack.item != null and stack.item.id == &"cockpit_notes":
+			preserved_notes = stack.item
 			continue
 		var copy := ItemStack.new()
 		copy.item = stack.item
 		copy.count = stack.count
 		stacks.append(copy)
-	if stacks.is_empty():
-		return
-
-	var parent := _loot_parent()
-	if parent == null:
-		return
-	var bag := LOOT_BAG_SCENE.instantiate() as LootBag
-	if bag == null:
-		return
-	parent.add_child(bag)
-	bag.setup(stacks)
-	if player is Node2D:
-		bag.global_position = (player as Node2D).global_position
-	last_loot_bag = bag
+	if not stacks.is_empty():
+		var parent := _loot_parent()
+		if parent != null:
+			var bag := LOOT_BAG_SCENE.instantiate() as LootBag
+			if bag != null:
+				parent.add_child(bag)
+				bag.setup(stacks)
+				if player is Node2D:
+					bag.global_position = (player as Node2D).global_position
+				last_loot_bag = bag
+				_last_loot_dropped = true
 	inventory.clear()
+	if preserved_notes != null:
+		inventory.add_item(preserved_notes, 1)
+
+
+func _on_player_damaged(_amount: float, source: Node) -> void:
+	if source == null:
+		_last_damage_source_name = ""
+	elif source is WildBoar:
+		_last_damage_source_name = "Diserang Babi Hutan"
+	else:
+		_last_damage_source_name = "Serangan %s" % String(source.name)
+
+
+func _capture_death_context() -> void:
+	_last_loot_dropped = false
+	_last_death_cause = _resolve_death_cause()
+	_last_death_time_line = _resolve_death_time_line()
+	_last_active_effects.clear()
+	if player != null:
+		var status := player.get_node_or_null("StatusEffectsComponent") as StatusEffectsComponent
+		if status != null and status.has_method(&"get_active_effects"):
+			for eff in status.call(&"get_active_effects"):
+				if eff is Dictionary and eff.has("name"):
+					_last_active_effects.append(String(eff["name"]))
+	_last_damage_source_name = ""
+
+
+func _resolve_death_cause() -> String:
+	if not _last_damage_source_name.is_empty():
+		return _last_damage_source_name
+	if needs != null:
+		if needs.get_value(NeedsComponent.Need.HUNGER) <= 0.0:
+			return "Kelaparan"
+		if needs.get_value(NeedsComponent.Need.THIRST) <= 0.0:
+			return "Kehausan"
+	return "Kehabisan HP"
+
+
+func _resolve_death_time_line() -> String:
+	var clock := get_node_or_null("/root/DayNightManager")
+	if clock == null or not clock.has_method(&"get_clock_text"):
+		return "Waktu tidak tercatat"
+	return "Hari %d pukul %s" % [int(clock.get_current_day()), clock.get_clock_text()]
+
+
+func _write_death_log(include_debuffs: bool) -> void:
+	if inventory == null or not inventory.has_method(&"set_death_log"):
+		return
+	var lines: Array[String] = [
+		"CATATAN KEMATIAN TERAKHIR:",
+		"",
+		"- Waktu: %s" % _last_death_time_line,
+		"- Penyebab: %s" % _last_death_cause,
+		"- Sisa kesempatan: %d/3" % maxi(respawns_remaining, 0),
+	]
+	if not _last_active_effects.is_empty():
+		lines.append("- Efek aktif saat tewas: %s" % ", ".join(_last_active_effects))
+	lines.append("")
+	lines.append("Efek / Penalti Kematian:")
+	if _last_loot_dropped:
+		lines.append("- Isi tas jatuh ke Tas Loot di lokasi tewas.")
+	if include_debuffs and not _last_debuff_changes.is_empty():
+		for change in _last_debuff_changes:
+			var prof_idx := int(change.get("prof", -1))
+			var from_lvl := int(change.get("from_level", 0))
+			var to_lvl := int(change.get("to_level", 0))
+			lines.append("- Kemahiran %s turun (%d -> %d)." % [_prof_name(prof_idx), from_lvl, to_lvl])
+	elif include_debuffs:
+		lines.append("- Tidak ada level kemahiran yang turun.")
+	else:
+		lines.append("- Menunggu kebangkitan di camp.")
+	inventory.set_death_log("\n".join(lines))
+
+
+func _prof_name(prof_idx: int) -> String:
+	match prof_idx:
+		ProficiencyComponent.Prof.STRENGTH:
+			return "Kekuatan"
+		ProficiencyComponent.Prof.SPEED:
+			return "Kecepatan"
+		ProficiencyComponent.Prof.MASTERY:
+			return "Penguasaan"
+		ProficiencyComponent.Prof.AGILITY:
+			return "Kelincahan"
+		_:
+			return "Kemahiran"
 
 
 func _loot_parent() -> Node:

@@ -16,22 +16,45 @@ const COLOR_TITLE := Color(0.922, 0.788, 0.541, 1.0)
 const COLOR_SUBTITLE := Color(0.969, 0.945, 0.898, 1.0)
 const COLOR_BODY := Color(0.969, 0.945, 0.898, 0.9)
 
+const EMPTY_DEATH_LOG := "Belum ada catatan kematian."
+
 @onready var _icon: TextureRect = $Center/Card/VBox/Header/IconBox/Icon
 @onready var _dummy_icon: Label = $Center/Card/VBox/Header/IconBox/DummyIcon
 @onready var _title: Label = $Center/Card/VBox/Header/TitleCol/Title
 @onready var _subtitle: Label = $Center/Card/VBox/Header/TitleCol/Subtitle
+@onready var _tab_row: HBoxContainer = get_node_or_null("%TabRow") as HBoxContainer
+@onready var _landing_btn: Button = get_node_or_null("%LandingTabButton") as Button
+@onready var _death_btn: Button = get_node_or_null("%DeathTabButton") as Button
 @onready var _body_box: VBoxContainer = $Center/Card/VBox/BodyBox
 @onready var _close_button: Button = $Center/Card/VBox/Footer/CloseButton
+
+var _landing_text: String = ""
+var _death_text: String = ""
 
 
 func _ready() -> void:
 	if _close_button != null and not _close_button.pressed.is_connected(close_modal):
 		_close_button.pressed.connect(close_modal)
+	if _landing_btn != null and not _landing_btn.pressed.is_connected(_select_tab.bind(0)):
+		_landing_btn.pressed.connect(_select_tab.bind(0))
+	if _death_btn != null and not _death_btn.pressed.is_connected(_select_tab.bind(1)):
+		_death_btn.pressed.connect(_select_tab.bind(1))
+
+
+func open_notes(item: ItemDefinition, landing_text: String, death_text: String) -> void:
+	_landing_text = landing_text
+	_death_text = death_text if not death_text.is_empty() else EMPTY_DEATH_LOG
+	if _tab_row != null:
+		_tab_row.visible = true
+	open_item(item, _landing_text)
+	_select_tab(0)
 
 
 func open_item(item: ItemDefinition, body_text: String) -> void:
 	if item == null:
 		return
+	if _tab_row != null and body_text != _landing_text:
+		_tab_row.visible = false
 	_title.text = item.display_name
 	_subtitle.text = ItemTooltip.category_label(item.category)
 
@@ -43,6 +66,14 @@ func open_item(item: ItemDefinition, body_text: String) -> void:
 
 	_rebuild_body(body_text)
 	visible = true
+
+
+func _select_tab(tab_idx: int) -> void:
+	if _landing_btn != null:
+		_landing_btn.set_pressed_no_signal(tab_idx == 0)
+	if _death_btn != null:
+		_death_btn.set_pressed_no_signal(tab_idx == 1)
+	_rebuild_body(_death_text if tab_idx == 1 else _landing_text)
 
 
 func close_modal() -> void:

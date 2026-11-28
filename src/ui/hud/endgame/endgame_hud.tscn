@@ -94,11 +94,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
 theme_type_variation = &"DangerButton"
-text = "Kembali"
+text = "KEMBALI"
 
 [node name="RestartButton" type="Button" parent="Panel/Center/Victory/Column/ButtonRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Mulai baru"
+text = "MULAI BARU"
