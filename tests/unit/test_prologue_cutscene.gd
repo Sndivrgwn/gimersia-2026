@@ -82,6 +82,10 @@ func test_default_config_has_four_storyboard_slides() -> void:
 	assert_eq(DEFAULT_CONFIG.slides[1].id, &"cockpit")
 	assert_eq(DEFAULT_CONFIG.slides[2].id, &"dive")
 	assert_eq(DEFAULT_CONFIG.slides[3].id, &"wreckage")
+	for slide in DEFAULT_CONFIG.slides:
+		assert_not_null(slide.background_texture, "Slide prolog %s harus punya background_texture" % String(slide.id))
+	assert_not_null(DEFAULT_CONFIG.slides[0].foreground_texture, "storm harus punya foreground_texture")
+	assert_not_null(DEFAULT_CONFIG.slides[1].foreground_texture, "cockpit harus punya foreground_texture")
 
 
 func test_sequencer_plays_through_slides_and_blackout() -> void:
@@ -191,6 +195,11 @@ func test_ending_config_has_four_storyboard_slides() -> void:
 	assert_eq(ENDING_CONFIG.slides[1].id, &"ending_ship")
 	assert_eq(ENDING_CONFIG.slides[2].id, &"ending_sail_away")
 	assert_eq(ENDING_CONFIG.slides[3].id, &"ending_sunrise")
+	for slide in ENDING_CONFIG.slides:
+		assert_not_null(slide.background_texture, "Slide ending %s harus punya background_texture" % String(slide.id))
+	assert_not_null(ENDING_CONFIG.slides[0].subject_texture, "ending_flare harus punya subject_texture")
+	assert_not_null(ENDING_CONFIG.slides[1].subject_texture, "ending_ship harus punya subject_texture")
+	assert_not_null(ENDING_CONFIG.slides[2].foreground_texture, "ending_sail_away harus punya foreground_texture")
 
 
 func test_endgame_hud_plays_ending_cutscene_then_reveals_victory_panel() -> void:
@@ -218,6 +227,9 @@ func test_gameover_config_has_three_storyboard_slides() -> void:
 	assert_eq(GAMEOVER_CONFIG.slides[0].id, &"gameover_campfire")
 	assert_eq(GAMEOVER_CONFIG.slides[1].id, &"gameover_ship_pass")
 	assert_eq(GAMEOVER_CONFIG.slides[2].id, &"gameover_silent_island")
+	for slide in GAMEOVER_CONFIG.slides:
+		assert_not_null(slide.background_texture, "Slide gameover %s harus punya background_texture" % String(slide.id))
+	assert_not_null(GAMEOVER_CONFIG.slides[1].subject_texture, "gameover_ship_pass harus punya subject_texture")
 
 
 func test_game_over_screen_plays_cutscene_then_reveals_panel() -> void:

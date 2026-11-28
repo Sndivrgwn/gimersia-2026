@@ -1,8 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://yahhj0r2dahc"]
 
 [ext_resource type="PackedScene" path="res://src/ui/menus/prologue_cutscene.tscn" id="1_base"]
-[ext_resource type="Resource" path="res://src/data/configs/ui/ending_config.tres" id="2_ending_cfg"]
+[ext_resource type="Resource" uid="uid://c2olbd5w3lud" path="res://src/data/configs/ui/ending_config.tres" id="2_ending_cfg"]
 
-[node name="EndingCutscene" instance=ExtResource("1_base")]
+[node name="EndingCutscene" unique_id=907804950 instance=ExtResource("1_base")]
 config = ExtResource("2_ending_cfg")
 env_skip_key = "GIMERSIA_SKIP_ENDING"
+
+[node name="SubjectHolder" parent="Stage" index="1"]
+anchors_preset = 0

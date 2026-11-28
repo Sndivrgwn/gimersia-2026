@@ -1,13 +1,50 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://yugd4o508ynr"]
+
+[ext_resource type="Texture2D" uid="uid://qd5yoxpl2krk" path="res://assets/props/campfire/chest-campfire-Tiled.png" id="1_rqc4t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ht878"]
+atlas = ExtResource("1_rqc4t")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ruulf"]
+atlas = ExtResource("1_rqc4t")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evj33"]
+atlas = ExtResource("1_rqc4t")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vcuhu"]
+atlas = ExtResource("1_rqc4t")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_avxk0"]
+atlas = ExtResource("1_rqc4t")
+region = Rect2(96, 0, 32, 32)
 
 [resource]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ht878")
+}],
 "loop": 0,
 "name": &"closed",
 "speed": 6.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ruulf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_evj33")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vcuhu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_avxk0")
+}],
 "loop": 0,
 "name": &"open",
 "speed": 6.0

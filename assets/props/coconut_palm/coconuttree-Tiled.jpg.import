@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://opauc28r2h6f"
-path="res://.godot/imported/berrybush.png-e20cac4b3893d72d3dbdba16f282d687.ctex"
+uid="uid://l5kaqbc4n12j"
+path="res://.godot/imported/coconuttree-Tiled.jpg-b5c14a23d9ecbc7955ea26025fc84036.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/berry_bush/berrybush.png"
-dest_files=["res://.godot/imported/berrybush.png-e20cac4b3893d72d3dbdba16f282d687.ctex"]
+source_file="res://assets/props/coconut_palm/coconuttree-Tiled.jpg"
+dest_files=["res://.godot/imported/coconuttree-Tiled.jpg-b5c14a23d9ecbc7955ea26025fc84036.ctex"]
 
 [params]
 

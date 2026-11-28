@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb0t50uqqb5gm"
-path="res://.godot/imported/pohon-tile.jpg-1ab0f76080213a61861b396f1467e6ae.ctex"
+uid="uid://vu2xft7sdom"
+path="res://.godot/imported/WhatsApp Image 2026-11-28 at 7.39.40 PM.jpeg-61dac77f0bbf857f0370b39da519c88c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tileset/pohon-tile.jpg"
-dest_files=["res://.godot/imported/pohon-tile.jpg-1ab0f76080213a61861b396f1467e6ae.ctex"]
+source_file="res://assets/textures/ui/cutscene/WhatsApp Image 2026-11-28 at 7.39.40 PM.jpeg"
+dest_files=["res://.godot/imported/WhatsApp Image 2026-11-28 at 7.39.40 PM.jpeg-61dac77f0bbf857f0370b39da519c88c.ctex"]
 
 [params]
 

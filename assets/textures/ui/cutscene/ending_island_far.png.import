@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qd5yoxpl2krk"
-path="res://.godot/imported/chest-campfire-Tiled.png-8a8ba15a8df4c481d81329a08280286c.ctex"
+uid="uid://b26yqeeagwo7o"
+path="res://.godot/imported/ending_island_far.png-5ff9de864104eb5b8a0dc1dfa1404c7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tileset/chest-campfire-Tiled.png"
-dest_files=["res://.godot/imported/chest-campfire-Tiled.png-8a8ba15a8df4c481d81329a08280286c.ctex"]
+source_file="res://assets/textures/ui/cutscene/ending_island_far.png"
+dest_files=["res://.godot/imported/ending_island_far.png-5ff9de864104eb5b8a0dc1dfa1404c7b.ctex"]
 
 [params]
 

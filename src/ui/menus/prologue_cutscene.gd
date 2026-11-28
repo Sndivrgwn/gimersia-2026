@@ -265,6 +265,7 @@ func _bind_slide_textures(slide: PrologueSlide) -> void:
 	var has_subject_tex := slide.subject_texture != null
 	var has_subject_fallback := (
 		not has_subject_tex
+		and not has_bg
 		and (
 			slide.fx_preset == PrologueSlide.FxPreset.STORM
 			or slide.fx_preset == PrologueSlide.FxPreset.DIVE_CRASH
