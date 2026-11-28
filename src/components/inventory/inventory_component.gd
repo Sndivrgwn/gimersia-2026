@@ -58,6 +58,7 @@ var _equipment: Dictionary = {}
 var _tools: Dictionary = {}
 var _pickup_scene: PackedScene
 var _bound: bool = false
+var _death_log: String = ""
 
 
 func _ready() -> void:
@@ -418,6 +419,8 @@ func move_slot(from: int, to: int) -> bool:
 signal item_used(item: ItemDefinition, slot_index: int)
 ## Dipancarkan saat item catatan khusus (mis. Catatan Kokpit) dibuka/dibaca.
 signal item_inspected(item: ItemDefinition, slot_index: int)
+## Dipancarkan saat isi catatan kematian diperbarui.
+signal death_log_changed(text: String)
 
 
 func use_slot(index: int) -> bool:
@@ -580,6 +583,20 @@ func _apply_effect(effect: ItemEffect) -> void:
 		_apply_hp(effect.hp)
 	# regen_hp_per_second / regen_duration sengaja tidak diterapkan:
 	# belum ada sistem status effect (Bone Broth parsial).
+
+
+func set_death_log(text: String) -> void:
+	_death_log = text
+	death_log_changed.emit(_death_log)
+	inventory_changed.emit()
+
+
+func get_death_log() -> String:
+	return _death_log
+
+
+func has_death_log() -> bool:
+	return not _death_log.is_empty()
 
 
 func _apply_hp(amount: float) -> void:

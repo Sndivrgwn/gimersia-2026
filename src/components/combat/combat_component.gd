@@ -429,7 +429,8 @@ func _show_damage_text(target: Node, damage: float) -> void:
 		tree.current_scene,
 		entity.global_position + Vector2(0.0, -20.0),
 		"-%d" % int(round(damage)),
-		Color(1.0, 0.95, 0.6, 1.0)
+		FloatingText.COLOR_HONEY_WARNING,
+		FloatingText.FeedbackType.DANGER
 	)
 
 
@@ -450,21 +451,47 @@ func _show_slash(aim: Vector2) -> void:
 	if _slash == null:
 		_slash = Polygon2D.new()
 		_slash.name = "SlashArc"
-		_slash.color = Color(1.0, 0.95, 0.7, 0.55)
+		_slash.color = Color("#FFFDF9", 0.72)
+		_slash.antialiased = true
+		_slash.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_slash.z_index = 5
+		var rim := Line2D.new()
+		rim.name = "SlashRim"
+		rim.width = 2.6
+		rim.default_color = Color("#EBC273", 0.92)
+		rim.joint_mode = Line2D.LINE_JOINT_ROUND
+		rim.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		rim.end_cap_mode = Line2D.LINE_CAP_ROUND
+		rim.antialiased = true
+		_slash.add_child(rim)
 		add_child(_slash)
-	# Poligon dihitung ulang supaya senjata dengan jangkauan lebih panjang
-	# (tombak) mendapat busur yang sesuai.
+	# Poligon sabit lengkung (crescent) mengikuti jangkauan dan sudut tebasan.
 	var range_px := get_attack_range()
-	var points := PackedVector2Array([Vector2.ZERO])
-	var steps := 10
+	var cone := get_cone_angle()
+	var steps := 14
+	var outer_pts := PackedVector2Array()
+	var inner_pts := PackedVector2Array()
 	for index in steps + 1:
-		var angle := deg_to_rad(-get_cone_angle() * 0.5 + get_cone_angle() * float(index) / float(steps))
-		points.append(Vector2(cos(angle), sin(angle)) * range_px)
+		var t := float(index) / float(steps)
+		var angle := deg_to_rad(-cone * 0.5 + cone * t)
+		var dir := Vector2(cos(angle), sin(angle))
+		var taper := sin(t * PI)
+		var outer_r := range_px * lerpf(0.86, 1.02, taper)
+		var inner_r := range_px * lerpf(0.86, 0.56, taper)
+		outer_pts.append(dir * outer_r)
+		inner_pts.append(dir * inner_r)
+	var points := PackedVector2Array()
+	for pt in outer_pts:
+		points.append(pt)
+	for i in range(inner_pts.size() - 1, -1, -1):
+		points.append(inner_pts[i])
 	_slash.polygon = points
+	var rim_node := _slash.get_node_or_null("SlashRim") as Line2D
+	if rim_node != null:
+		rim_node.points = outer_pts
 	_slash.rotation = aim.angle()
 	_slash.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	_slash.scale = Vector2(0.82, 0.82)
+	_slash.scale = Vector2(0.86, 0.86)
 	_slash.visible = true
 	_slash_timer = SLASH_VISIBLE_TIME
 

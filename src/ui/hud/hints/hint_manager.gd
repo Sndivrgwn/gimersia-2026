@@ -163,27 +163,29 @@ func _ensure_label() -> void:
 	label = Label.new()
 	label.name = "HintLabel"
 	label.visible = false
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 14)
-	label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.88, 1.0))
-	label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 0.95))
-	label.add_theme_constant_override("outline_size", 3)
-	var tex_path := "res://assets/textures/ui/02_panel/panel_walnut_stitched.png"
+	var font_path := "res://assets/fonts/nunito/Nunito-Bold.ttf"
+	if ResourceLoader.exists(font_path):
+		label.add_theme_font_override("font", load(font_path) as Font)
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color("#3E271A"))
+	var tex_path := "res://assets/textures/ui/interaction/interaksi_panel.png"
 	if ResourceLoader.exists(tex_path):
 		var box := StyleBoxTexture.new()
 		box.texture = load(tex_path) as Texture2D
-		box.texture_margin_left = 20.0
-		box.texture_margin_top = 20.0
-		box.texture_margin_right = 20.0
-		box.texture_margin_bottom = 20.0
-		box.content_margin_left = 20.0
-		box.content_margin_top = 12.0
-		box.content_margin_right = 20.0
-		box.content_margin_bottom = 12.0
+		box.texture_margin_left = 16.0
+		box.texture_margin_top = 14.0
+		box.texture_margin_right = 16.0
+		box.texture_margin_bottom = 16.0
+		box.content_margin_left = 16.0
+		box.content_margin_top = 8.0
+		box.content_margin_right = 16.0
+		box.content_margin_bottom = 10.0
 		label.add_theme_stylebox_override("normal", box)
 	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.offset_top = 182.0
+	label.offset_top = 148.0
 	layer.add_child(label)
 
 

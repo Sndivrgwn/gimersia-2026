@@ -1,0 +1,62 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/protection/protection_hud.gd" id="1_protection"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/interaction/interaksi_panel.png" id="2_panel"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="3_nunito_bold"]
+
+[node name="ProtectionHUD" type="CanvasLayer"]
+layer = 11
+process_mode = 3
+script = ExtResource("1_protection")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="Control" parent="Root"]
+visible = false
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 156.0
+offset_right = 152.0
+offset_bottom = 184.0
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 12
+patch_margin_top = 10
+patch_margin_right = 12
+patch_margin_bottom = 12
+
+[node name="Label" type="Label" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 2.0
+offset_right = -10.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("3_nunito_bold")
+theme_override_font_sizes/font_size = 11
+text = "Perlindungan 5 dtk"
+horizontal_alignment = 1
+vertical_alignment = 1

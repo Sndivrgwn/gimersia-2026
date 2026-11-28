@@ -8,7 +8,7 @@ signal restart_requested
 signal main_menu_requested
 
 const TITLE := "Kalah"
-const DETAIL := "Tidak ada kesempatan respawn tersisa."
+const DETAIL := "Tidak ada kesempatan lagi"
 const UiMotion := preload("res://src/ui/fx/ui_motion.gd")
 const GAMEOVER_CUTSCENE_PATH := "res://src/ui/menus/gameover_cutscene.tscn"
 const GAMEOVER_CONFIG_PATH := "res://src/data/configs/ui/gameover_config.tres"
@@ -116,7 +116,7 @@ func get_detail_text() -> String:
 ## Fase 5: ringkasan run dari DailyRunStats.
 func _refresh_detail() -> void:
 	if _detail != null:
-		_detail.text = DETAIL + RunSummary.block_for(self)
+		_detail.text = DETAIL
 
 
 func hide_screen() -> void:

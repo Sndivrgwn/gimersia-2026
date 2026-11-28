@@ -9,8 +9,8 @@ signal main_menu_requested
 
 const TITLE_DEATH := "Tewas"
 const TITLE_GAME_OVER := "Kalah"
-const HINT_DEATH := "Sisa Kesempatan Respawn: %d / 3"
-const HINT_GAME_OVER := "Tidak ada kesempatan respawn tersisa."
+const HINT_DEATH := "Sisa kesempatan %d/3"
+const HINT_GAME_OVER := "Tidak ada kesempatan lagi"
 const UiMotion := preload("res://src/ui/fx/ui_motion.gd")
 
 var _panel: Control
@@ -33,7 +33,7 @@ func _ready() -> void:
 
 func show_death(respawns_remaining: int) -> void:
 	_title.text = TITLE_DEATH
-	_detail.text = HINT_DEATH % maxi(respawns_remaining, 0) + _death_time_line() + _summary_block()
+	_detail.text = HINT_DEATH % maxi(respawns_remaining, 0)
 	_respawn_button.visible = true
 	visible = true
 	UiMotion.pop_in(_panel)
@@ -42,7 +42,7 @@ func show_death(respawns_remaining: int) -> void:
 
 func show_game_over() -> void:
 	_title.text = TITLE_GAME_OVER
-	_detail.text = HINT_GAME_OVER + _summary_block()
+	_detail.text = HINT_GAME_OVER
 	_respawn_button.visible = false
 	visible = true
 	UiMotion.pop_in(_panel)

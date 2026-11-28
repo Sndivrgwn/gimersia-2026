@@ -7,9 +7,11 @@ const MAX_LABELS := 20
 const LIFE := 0.75
 const RISE := 36.0
 const HEAVY_DAMAGE := 8.0
-const COLOR_NORMAL := Color(1.0, 0.95, 0.7, 1.0)
-const COLOR_HEAVY := Color(1.0, 0.62, 0.35, 1.0)
-const COLOR_KILL := Color(1.0, 0.4, 0.4, 1.0)
+const COLOR_NORMAL := Color("#FFFDF9")
+const COLOR_HEAVY := Color("#EBC273")
+const COLOR_KILL := Color("#E58A73")
+const COLOR_OUTLINE := Color("#3E271A")
+const FONT_NUNITO_BOLD: Font = preload("res://assets/fonts/nunito/Nunito-Bold.ttf")
 ## Kill bukan angka: penanda netral supaya tidak pernah tampil "0".
 const KILL_TEXT := "KO"
 
@@ -48,9 +50,10 @@ func show_damage(world_position: Vector2, amount: float, color: Color = COLOR_NO
 	var label := Label.new()
 	label.text = text_override if not text_override.is_empty() else "%d" % int(roundf(amount))
 	var font_sz := 24 if (amount >= HEAVY_DAMAGE or not text_override.is_empty()) else 20
+	label.add_theme_font_override("font", FONT_NUNITO_BOLD)
 	label.add_theme_font_size_override("font_size", font_sz)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.03, 0.95))
+	label.add_theme_color_override("font_outline_color", COLOR_OUTLINE)
 	label.add_theme_constant_override("outline_size", 4)
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	label.add_theme_constant_override("shadow_offset_x", 1)
