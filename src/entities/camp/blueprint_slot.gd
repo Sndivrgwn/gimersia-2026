@@ -31,6 +31,11 @@ var _probed_scene: PackedScene
 var _probe_result: bool = false
 
 
+func _enter_tree() -> void:
+	if _enabled:
+		super._enter_tree()
+
+
 func _ready() -> void:
 	_build_placeholder()
 	if definition != null:
@@ -73,6 +78,11 @@ func can_interact(interactor: Node) -> bool:
 func set_enabled(enabled: bool, reason: String = "") -> void:
 	_enabled = enabled
 	_disabled_reason = reason if not enabled else ""
+	if is_inside_tree():
+		if _enabled:
+			add_to_group(Interactable.GROUP)
+		elif is_in_group(Interactable.GROUP):
+			remove_from_group(Interactable.GROUP)
 	_refresh_placeholder()
 
 

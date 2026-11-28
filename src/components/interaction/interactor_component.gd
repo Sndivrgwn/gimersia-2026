@@ -117,7 +117,7 @@ func _tick_scan(delta: float) -> void:
 func _validate_target() -> void:
 	if _target == null:
 		return
-	if not is_instance_valid(_target) or not _target.is_inside_tree():
+	if not is_instance_valid(_target) or not _target.is_inside_tree() or not _target.is_in_group(Interactable.GROUP):
 		_set_target(null)
 		return
 	if _distance_to(_target) > _config().interaction_range:
