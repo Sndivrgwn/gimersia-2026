@@ -9,9 +9,12 @@ extends CanvasLayer
 
 const MANAGER_PATH := "/root/DayNightManager"
 const DEFAULT_SUN_CONFIG := preload("res://src/data/configs/environment/sun_config.tres")
-const DAY_PHASE_COLOR := Color(1.0, 0.86, 0.5, 1.0)
-const NIGHT_PHASE_COLOR := Color(0.62, 0.76, 1.0, 1.0)
+const DAY_ICON := preload("res://assets/textures/ui/time/time_icon_day.png")
+const NIGHT_ICON := preload("res://assets/textures/ui/time/time_icon_night.png")
+const DAY_PHASE_COLOR := Color(0.521569, 0.427451, 0.356863, 1.0)
+const NIGHT_PHASE_COLOR := Color(0.364706, 0.419608, 0.619608, 1.0)
 
+@onready var _phase_icon: TextureRect = get_node_or_null("Root/Panel/PhaseIcon") as TextureRect
 @onready var _clock_label: Label = $Root/Panel/Margin/VBox/ClockLabel
 @onready var _day_label: Label = $Root/Panel/Margin/VBox/DayLabel
 @onready var _phase_label: Label = $Root/Panel/Margin/VBox/PhaseLabel
@@ -132,6 +135,8 @@ func _refresh(day: int, remaining_seconds: float) -> void:
 		period = "NIGHT" if is_night else "DAY"
 	_phase_label.text = period if format == null or format.show_period_label else ""
 	_phase_label.add_theme_color_override("font_color", NIGHT_PHASE_COLOR if is_night else DAY_PHASE_COLOR)
+	if _phase_icon != null:
+		_phase_icon.texture = NIGHT_ICON if is_night else DAY_ICON
 	_remaining_label.text = _format_seconds(remaining_seconds)
 	var show_remaining := true
 	if format != null:

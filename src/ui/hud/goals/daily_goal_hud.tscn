@@ -1,0 +1,86 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/goals/daily_goal_hud.gd" id="1_goalhud"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/goals/kuis_panel.png" id="2_panel"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-ExtraBold.ttf" id="3_nunito_extrabold"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Medium.ttf" id="4_nunito_medium"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="5_nunito_bold"]
+
+[node name="DailyGoalHUD" type="CanvasLayer"]
+layer = 12
+process_mode = 3
+script = ExtResource("1_goalhud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GoalPanel" type="Control" parent="Root"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -262.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 102.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Root/GoalPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 16
+patch_margin_top = 14
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Margin" type="MarginContainer" parent="Root/GoalPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Root/GoalPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="HeaderLabel" type="Label" parent="Root/GoalPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("3_nunito_extrabold")
+theme_override_font_sizes/font_size = 14
+text = "KUIS HARIAN"
+
+[node name="GoalLabel" type="RichTextLabel" parent="Root/GoalPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.521569, 0.427451, 0.356863, 1)
+theme_override_fonts/normal_font = ExtResource("4_nunito_medium")
+theme_override_fonts/bold_font = ExtResource("5_nunito_bold")
+theme_override_font_sizes/normal_font_size = 11
+theme_override_font_sizes/bold_font_size = 11
+bbcode_enabled = true
+text = "Hari 1: bangun api unggun, kumpulkan kayu, petakan base (tekan b)"
+fit_content = true
+scroll_active = false

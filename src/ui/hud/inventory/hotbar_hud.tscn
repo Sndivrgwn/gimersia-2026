@@ -1,35 +1,73 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud/inventory/hotbar_hud.gd" id="1_hud"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_hotbar_8.png" id="2_bar"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/05_slot/slot_item.png" id="3_slot"]
-[ext_resource type="FontFile" path="res://assets/fonts/fredoka/fredoka_variable.ttf" id="4_fredoka"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/hotbar/hotbar_panel.png" id="2_panel"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/hotbar/hotbar_slot.png" id="3_slot"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/hotbar/hotbar_slot_selected.png" id="4_slot_sel"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/hotbar/hotbar_key_badge.png" id="5_key_badge"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/hotbar/hotbar_count_badge.png" id="6_count_badge"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-ExtraBold.ttf" id="7_nunito_extrabold"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="8_nunito_bold"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-content_margin_left = 26.0
-content_margin_top = 18.0
-content_margin_right = 26.0
-content_margin_bottom = 18.0
-texture = ExtResource("2_bar")
-texture_margin_left = 24.0
-texture_margin_top = 18.0
-texture_margin_right = 24.0
-texture_margin_bottom = 18.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot"]
-content_margin_left = 10.0
+content_margin_left = 14.0
 content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-texture = ExtResource("3_slot")
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+texture = ExtResource("2_panel")
 texture_margin_left = 14.0
-texture_margin_top = 14.0
+texture_margin_top = 12.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_slot")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot_selected"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+texture = ExtResource("4_slot_sel")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_key_badge"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+texture = ExtResource("5_key_badge")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_count_badge"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+texture = ExtResource("6_count_badge")
+texture_margin_left = 5.0
+texture_margin_top = 4.0
+texture_margin_right = 5.0
+texture_margin_bottom = 4.0
 
 [node name="HotbarHUD" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
+selected_style = SubResource("StyleBoxTexture_slot_selected")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -40,6 +78,26 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="HeldLabel" type="Label" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -118.0
+offset_bottom = -98.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.968627, 0.945098, 0.898039, 1)
+theme_override_colors/font_outline_color = Color(0.243137, 0.152941, 0.101961, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Panel" type="PanelContainer" parent="Root"]
 texture_filter = 2
 layout_mode = 1
@@ -48,10 +106,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -256.0
-offset_top = -132.0
-offset_right = 256.0
-offset_bottom = -20.0
+offset_left = -180.0
+offset_top = -94.0
+offset_right = 180.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -64,18 +122,18 @@ mouse_filter = 2
 [node name="HBox" type="HBoxContainer" parent="Root/Panel/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Slot1" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
-custom_minimum_size = Vector2(78, 76)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
 
 [node name="Icon" type="TextureRect" parent="Root/Panel/Margin/HBox/Slot1"]
 visible = false
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -87,12 +145,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 0.9)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("7_nunito_extrabold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_key_badge")
 text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Root/Panel/Margin/HBox/Slot1"]
 visible = false
@@ -100,25 +159,26 @@ layout_mode = 2
 text = "-"
 
 [node name="Count" type="Label" parent="Root/Panel/Margin/HBox/Slot1"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_count_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Slot2" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
-custom_minimum_size = Vector2(78, 76)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
 
 [node name="Icon" type="TextureRect" parent="Root/Panel/Margin/HBox/Slot2"]
 visible = false
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -130,12 +190,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 0.9)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("7_nunito_extrabold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_key_badge")
 text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Root/Panel/Margin/HBox/Slot2"]
 visible = false
@@ -143,25 +204,26 @@ layout_mode = 2
 text = "-"
 
 [node name="Count" type="Label" parent="Root/Panel/Margin/HBox/Slot2"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_count_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Slot3" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
-custom_minimum_size = Vector2(78, 76)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
 
 [node name="Icon" type="TextureRect" parent="Root/Panel/Margin/HBox/Slot3"]
 visible = false
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -173,12 +235,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 0.9)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("7_nunito_extrabold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_key_badge")
 text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Root/Panel/Margin/HBox/Slot3"]
 visible = false
@@ -186,25 +249,26 @@ layout_mode = 2
 text = "-"
 
 [node name="Count" type="Label" parent="Root/Panel/Margin/HBox/Slot3"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_count_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Slot4" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
-custom_minimum_size = Vector2(78, 76)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
 
 [node name="Icon" type="TextureRect" parent="Root/Panel/Margin/HBox/Slot4"]
 visible = false
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -216,12 +280,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 0.9)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("7_nunito_extrabold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_key_badge")
 text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Root/Panel/Margin/HBox/Slot4"]
 visible = false
@@ -229,25 +294,26 @@ layout_mode = 2
 text = "-"
 
 [node name="Count" type="Label" parent="Root/Panel/Margin/HBox/Slot4"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_count_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Slot5" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
-custom_minimum_size = Vector2(78, 76)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
 
 [node name="Icon" type="TextureRect" parent="Root/Panel/Margin/HBox/Slot5"]
 visible = false
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -259,12 +325,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 0.9)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("7_nunito_extrabold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_key_badge")
 text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Root/Panel/Margin/HBox/Slot5"]
 visible = false
@@ -272,12 +339,13 @@ layout_mode = 2
 text = "-"
 
 [node name="Count" type="Label" parent="Root/Panel/Margin/HBox/Slot5"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_fredoka")
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("8_nunito_bold")
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxTexture_count_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
