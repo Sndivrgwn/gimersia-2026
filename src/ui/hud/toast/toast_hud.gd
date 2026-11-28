@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal toast_shown(text: String)
+
 ## Mission 10 feedback: satu saluran toast untuk kegagalan yang dulu senyap
 ## (tas penuh, crafting batal, api unggun padam/hampir habis).
 ## Hanya membaca sinyal; tidak mengubah state gameplay.
@@ -68,6 +70,7 @@ func show_toast(text: String) -> void:
 	card.add_child(label)
 	_box.add_child(card)
 	_rows.append({"card": card, "label": label, "timer": LIFETIME})
+	toast_shown.emit(text)
 
 
 ## Dipakai tes: teks toast yang sedang tampil, dari yang paling lama.

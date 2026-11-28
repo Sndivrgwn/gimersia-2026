@@ -1,6 +1,6 @@
 extends Node
 
-## Autoload pengelola playback audio, bus mixer, ducking, dan crossfade ambience.
+## Autoload pengelola playback audio, bus mixer, ducking, musik, loop, dan crossfade ambience.
 ##
 ## Membaca kontrak cue dari `audio_registry.tres` (AudioRegistry) dan memetakan
 ## setiap key ke file `.ogg` sesuai pola `docs/editable/AUDIO_GUIDE.md`.
@@ -36,8 +36,10 @@ var _throttle_until: Dictionary = {} # StringName -> float
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _spatial_pool: Array[AudioStreamPlayer2D] = []
+var _loop_players: Dictionary = {} # StringName -> AudioStreamPlayer
 var _music_player: AudioStreamPlayer
 var _sting_player: AudioStreamPlayer
+var _current_music_key: StringName = &""
 
 ## Ambience layers: key -> {player: AudioStreamPlayer, current: float, target: float, base_db: float}
 var _ambience_layers: Dictionary = {}
@@ -48,6 +50,10 @@ var _current_is_night: bool = false
 var _pause_ducked: bool = false
 var _sting_duck_remaining: float = 0.0
 var _sting_duck_db: float = -6.0
+var _ambience_duck_remaining: float = 0.0
+var _ambience_duck_db: float = -6.0
+var _sfx_duck_remaining: float = 0.0
+var _sfx_duck_db: float = -3.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -74,6 +80,11 @@ func _process(delta: float) -> void:
 ## True bila setidaknya satu file `.ogg` ditemukan untuk key cue ini.
 func has_cue_audio(key: StringName) -> bool:
 	return not _get_streams(key).is_empty()
+
+
+## Jumlah varian file `.ogg` yang tersedia untuk key cue ini.
+func get_variant_count(key: StringName) -> int:
+	return _get_streams(key).size()
 
 
 ## Putar SFX / UI non-spasial. Mengembalikan player aktif atau null bila file belum ada.
@@ -132,7 +143,60 @@ func play_throttled(
 	return play(key, volume_db, pitch_variance)
 
 
-## Putar sting satu-tembak di bus Music (mis. layar tewas, game over, victory).
+## Mulai atau pertahankan loop non-spasial (craft_loop, build_loop, low_hp, sprint_breath, dll).
+func start_loop(key: StringName, volume_db: float = -3.0) -> AudioStreamPlayer:
+	if _loop_players.has(key):
+		var existing: AudioStreamPlayer = _loop_players[key]
+		if is_instance_valid(existing):
+			existing.volume_db = volume_db
+			if not existing.playing:
+				existing.play()
+			return existing
+	var stream := _pick_stream(key, true)
+	if stream == null:
+		return null
+	var player := AudioStreamPlayer.new()
+	player.name = "Loop_%s" % String(key)
+	player.stream = stream
+	player.bus = _bus_for_key(key)
+	player.volume_db = volume_db
+	add_child(player)
+	player.play()
+	_loop_players[key] = player
+	return player
+
+
+func set_loop_volume(key: StringName, volume_db: float) -> void:
+	if not _loop_players.has(key):
+		return
+	var player: AudioStreamPlayer = _loop_players[key]
+	if is_instance_valid(player):
+		player.volume_db = volume_db
+
+
+func stop_loop(key: StringName) -> void:
+	if not _loop_players.has(key):
+		return
+	var player: AudioStreamPlayer = _loop_players[key]
+	if is_instance_valid(player):
+		player.stop()
+
+
+func stop_all_loops() -> void:
+	for key in _loop_players:
+		var player: AudioStreamPlayer = _loop_players[key]
+		if is_instance_valid(player):
+			player.stop()
+
+
+func is_loop_playing(key: StringName) -> bool:
+	if not _loop_players.has(key):
+		return false
+	var player: AudioStreamPlayer = _loop_players[key]
+	return is_instance_valid(player) and player.playing
+
+
+## Putar sting satu-tembak di bus Music (mis. layar tewas, victory).
 func play_sting(key: StringName, duck_music_db: float = -6.0, duck_seconds: float = 2.0) -> void:
 	var stream := _pick_stream(key)
 	if stream == null or _sting_player == null:
@@ -144,15 +208,20 @@ func play_sting(key: StringName, duck_music_db: float = -6.0, duck_seconds: floa
 	_sting_player.play()
 	_sting_duck_db = duck_music_db
 	_sting_duck_remaining = maxf(duck_seconds, 0.1)
+	_apply_bus_ducking()
 
 
-## Putar musik loop di bus Music (siap pakai begitu aset musik ditambahkan).
-func play_music(key: StringName, volume_db: float = 0.0) -> void:
+## Putar musik loop di bus Music. Tidak me-restart bila track yang sama sedang diputar.
+func play_music(key: StringName, volume_db: float = -5.0) -> void:
+	if _music_player == null:
+		return
+	if _current_music_key == key and _music_player.playing:
+		_music_player.volume_db = volume_db
+		return
 	var stream := _pick_stream(key, true)
-	if stream == null or _music_player == null:
+	if stream == null:
 		return
-	if _music_player.playing and _music_player.stream == stream:
-		return
+	_current_music_key = key
 	_music_player.stream = stream
 	_music_player.bus = BUS_MUSIC
 	_music_player.volume_db = volume_db
@@ -160,8 +229,27 @@ func play_music(key: StringName, volume_db: float = 0.0) -> void:
 
 
 func stop_music() -> void:
+	_current_music_key = &""
 	if _music_player != null:
 		_music_player.stop()
+
+
+func get_current_music_key() -> StringName:
+	return _current_music_key
+
+
+## Duck bus Ambience sementara (mis. saat raid_warning_horn berbunyi: -6 dB).
+func duck_ambience(duck_db: float = -6.0, seconds: float = 2.5) -> void:
+	_ambience_duck_db = duck_db
+	_ambience_duck_remaining = maxf(_ambience_duck_remaining, maxf(seconds, 0.1))
+	_apply_bus_ducking()
+
+
+## Duck bus SFX sementara (mis. saat music_victory berbunyi: -3 dB).
+func duck_sfx(duck_db: float = -3.0, seconds: float = 8.0) -> void:
+	_sfx_duck_db = duck_db
+	_sfx_duck_remaining = maxf(_sfx_duck_remaining, maxf(seconds, 0.1))
+	_apply_bus_ducking()
 
 
 ## Buat AudioStreamPlayer2D loop spasial untuk objek dunia (mis. Campfire).
@@ -310,10 +398,18 @@ func _apply_layer_volume(layer: Dictionary) -> void:
 # --- Internal: Ducking & Buses ----------------------------------------------
 
 func _tick_ducking(delta: float) -> void:
-	if _sting_duck_remaining <= 0.0:
-		return
-	_sting_duck_remaining = maxf(_sting_duck_remaining - delta, 0.0)
-	_apply_bus_ducking()
+	var changed := false
+	if _sting_duck_remaining > 0.0:
+		_sting_duck_remaining = maxf(_sting_duck_remaining - delta, 0.0)
+		changed = true
+	if _ambience_duck_remaining > 0.0:
+		_ambience_duck_remaining = maxf(_ambience_duck_remaining - delta, 0.0)
+		changed = true
+	if _sfx_duck_remaining > 0.0:
+		_sfx_duck_remaining = maxf(_sfx_duck_remaining - delta, 0.0)
+		changed = true
+	if changed:
+		_apply_bus_ducking()
 
 
 func _apply_bus_ducking() -> void:
@@ -327,9 +423,16 @@ func _apply_bus_ducking() -> void:
 		AudioServer.set_bus_volume_db(music_idx, music_db)
 
 	var amb_db := PAUSE_AMBIENCE_DUCK_DB if _pause_ducked else 0.0
+	if _ambience_duck_remaining > 0.0:
+		amb_db = minf(amb_db, _ambience_duck_db)
 	var amb_idx := AudioServer.get_bus_index(BUS_AMBIENCE)
 	if amb_idx >= 0:
 		AudioServer.set_bus_volume_db(amb_idx, amb_db)
+
+	var sfx_db := _sfx_duck_db if _sfx_duck_remaining > 0.0 else 0.0
+	var sfx_idx := AudioServer.get_bus_index(BUS_SFX)
+	if sfx_idx >= 0:
+		AudioServer.set_bus_volume_db(sfx_idx, sfx_db)
 
 
 func _ensure_buses() -> void:

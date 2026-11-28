@@ -1,7 +1,10 @@
 extends GutTest
 
-## Verifikasi AudioManager, bus layout, ketersediaan aset Prioritas 1,
-## crossfade ambience hutan <-> pantai (ocean + wind), dan fauna sengaja kosong.
+## Verifikasi AudioManager, bus layout, kelengkapan 103/104 cue audio beserta
+## varian `_1.._N`, loop, musik, crossfade ambience hutan <-> pantai (ocean + wind),
+## serta sinyal PauseMenu.
+
+const REGISTRY_PATH := "res://src/data/audio/audio_registry.tres"
 
 
 func _audio() -> Node:
@@ -15,30 +18,42 @@ func test_autoload_and_buses_exist() -> void:
 		assert_ne(AudioServer.get_bus_index(bus_name), -1, "Bus %s harus ada" % String(bus_name))
 
 
-func test_all_priority_one_cues_have_audio() -> void:
+func test_all_registered_cues_except_splash_sting_have_audio() -> void:
 	var audio := _audio()
-	var p1_cues := [
-		&"campfire_loop",
-		&"craft_done",
-		&"gathering_chop_hit",
-		&"gathering_tree_fall",
-		&"item_pickup",
-		&"player_attack_swing",
-		&"player_death",
-		&"player_footstep_sand",
-		&"player_hit_flesh",
-		&"player_hurt",
-		&"ambience_night",
-		&"ui_click",
-	]
-	for key in p1_cues:
-		assert_true(audio.has_cue_audio(key), "Cue P1 %s harus punya file .ogg" % String(key))
+	var registry := load(REGISTRY_PATH) as AudioRegistry
+	assert_not_null(registry)
+	var missing := PackedStringArray()
+	for cue in registry.cues:
+		if cue == null:
+			continue
+		if not audio.has_cue_audio(cue.key):
+			missing.append(String(cue.key))
+	assert_eq(missing, PackedStringArray(["ui_splash_sting"]), "Hanya ui_splash_sting yang belum punya file .ogg")
 
 
-func test_fauna_cues_remain_empty_as_requested() -> void:
+func test_multi_variant_cues_load_all_variants() -> void:
 	var audio := _audio()
-	for key in [&"boar_alert", &"boar_hurt", &"boar_death", &"deer_alert_snort", &"deer_hurt", &"deer_death"]:
-		assert_false(audio.has_cue_audio(key), "Cue fauna %s harus kosong dulu" % String(key))
+	assert_eq(audio.get_variant_count(&"player_footstep_sand"), 4)
+	assert_eq(audio.get_variant_count(&"player_footstep_grass"), 4)
+	assert_eq(audio.get_variant_count(&"boar_idle"), 4)
+	assert_eq(audio.get_variant_count(&"boar_hurt"), 3)
+	assert_eq(audio.get_variant_count(&"deer_flee_steps"), 3)
+	assert_eq(audio.get_variant_count(&"ui_click"), 2)
+
+
+func test_managed_loops_and_music_switching() -> void:
+	var audio := _audio()
+	audio.start_loop(&"craft_loop", -4.0)
+	assert_true(audio.is_loop_playing(&"craft_loop"))
+	audio.stop_loop(&"craft_loop")
+	assert_false(audio.is_loop_playing(&"craft_loop"))
+
+	audio.play_music(&"music_day", -6.0)
+	assert_eq(audio.get_current_music_key(), &"music_day")
+	audio.play_music(&"music_night_tension", -5.0)
+	assert_eq(audio.get_current_music_key(), &"music_night_tension")
+	audio.stop_music()
+	assert_eq(audio.get_current_music_key(), &"")
 
 
 func test_ambience_crossfade_forest_to_beach_ocean_and_wind() -> void:

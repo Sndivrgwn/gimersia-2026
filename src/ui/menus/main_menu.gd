@@ -64,6 +64,14 @@ func _ready() -> void:
 	var clock := get_node_or_null("/root/DayNightManager")
 	if clock != null and clock.has_method(&"set_time_scale"):
 		clock.set_time_scale(0.0)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		if audio.has_method(&"stop_ambience"):
+			audio.call(&"stop_ambience")
+		if audio.has_method(&"stop_all_loops"):
+			audio.call(&"stop_all_loops")
+		if audio.has_method(&"play_music"):
+			audio.call(&"play_music", &"music_menu", -5.0)
 	_info_overlay.visible = false
 	_recenter_pivot()
 	_info_card.resized.connect(_recenter_pivot)

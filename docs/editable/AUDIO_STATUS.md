@@ -1,123 +1,55 @@
 # Status Integrasi Audio
 
-Dokumen ini merangkum seluruh pekerjaan integrasi audio yang **sudah selesai dikerjakan** beserta daftar file yang sudah dipasang mengikuti pola [AUDIO_GUIDE.md](AUDIO_GUIDE.md). Untuk daftar aset yang masih belum ada atau baru memakai proxy sementara, lihat [AUDIO_MISSING.md](AUDIO_MISSING.md).
+Dokumen ini merangkum seluruh pekerjaan integrasi audio yang **sudah selesai dikerjakan** beserta seluruh cue yang sudah terpasang mengikuti pola [AUDIO_GUIDE.md](AUDIO_GUIDE.md). Untuk 1 cue tersisa yang belum ada file-nya (`ui_splash_sting`), lihat [AUDIO_MISSING.md](AUDIO_MISSING.md).
 
 ---
 
 ## Ringkasan Progres
 
-| Kategori | Total di Panduan | Sudah Terintegrasi | Belum Ada / Kosong | Catatan |
+| Kategori | Total di Panduan | Sudah Terintegrasi | Belum Ada | Catatan |
 | --- | :---: | :---: | :---: | --- |
-| Musik & Sting (`music/`) | 7 | **3** *(sting)* | **4** *(loop)* | `music_death_sting`, `music_game_over`, `music_victory` sudah terpasang (pakai sting pendek) |
-| Ambience (`ambience/`) | 5 (+2 layer pantai) | **3** (+2 layer) | **2** | Hutan, Pantai (`ocean + wind`), Malam, dan Sungai sudah aktif dengan crossfade |
-| SFX (`sfx/`) | 80 | **35** | **45** | Termasuk 12 cue fauna (`boar_*`, `deer_*`) yang sengaja dikosongkan dulu |
-| UI (`ui/`) | 12 | **11** | **1** | Semua `.ogg`; hanya `ui_splash_sting` yang belum ada |
-| **Total Cue Panduan** | **104** | **52** *(+2 layer pantai)* | **52** | **12/12 cue Prioritas 1 (Wajib) sudah aktif terdengar di game** |
+| Musik & Sting (`music/`) | 7 | **7** | **0** | Semua track loop & sting lengkap (`music_menu`, `music_day`, `music_night_tension`, `music_rescue`, `music_victory`, `music_game_over`, `music_death_sting`) |
+| Ambience (`ambience/`) | 5 (+2 layer pantai) | **5** (+2 layer) | **0** | Hutan, Pantai (`ocean + wind`), Malam, Sungai, transisi Fajar & Senja |
+| SFX (`sfx/`) | 80 | **80** | **0** | Seluruh 80 cue SFX lengkap beserta varian `_1.._4` (termasuk 12 cue fauna, 7 loop, QTE api, campfire, gathering, raid, ship horn) |
+| UI (`ui/`) | 12 | **11** | **1** | Semua UI `.ogg` lengkap beserta varian `_1.._2`; hanya `ui_splash_sting` yang belum ada |
+| **Total Cue Panduan** | **104** | **103** *(+2 layer pantai)* | **1** | **99% selesai** — seluruh **12/12 Prioritas 1 (Wajib)** & **seluruh Prioritas 2 (Penting)** sudah aktif |
 
 ---
 
 ## Infrastruktur yang Sudah Dibangun
 
-1. **Audio Bus Layout** — [default_bus_layout.tres](../../default_bus_layout.tres) (didaftarkan di `project.godot`)
-   - Bus: `Master` → `Music`, `SFX`, `Ambience`, `UI` (`UI` di-set `-3 dB` agar tidak menutupi gameplay).
+1. **Audio Bus Layout** — [default_bus_layout.tres](../../default_bus_layout.tres) (terdaftar di `project.godot`)
+   - Bus: `Master` → `Music`, `SFX`, `Ambience`, `UI` (`UI` di-set `-3 dB`).
 2. **Autoload `AudioManager`** — [audio_manager.gd](../../src/core/managers/audio_manager.gd)
-   - Membaca kontrak dari [audio_registry.tres](../../src/data/audio/audio_registry.tres) dan memuat otomatis file `.ogg` sesuai pola `res://assets/audio/<kategori>/<key>[_1.._8].ogg`.
-   - Pool playback non-spasial (`16` player) & spasial 2D (`16` `AudioStreamPlayer2D`), random pitch halus agar 1 varian tidak terasa monoton, serta throttling untuk mencegah spam.
-   - **Global UI Hook:** semua `BaseButton` di seluruh scene otomatis terhubung ke `ui_click` (pressed) dan `ui_hover` (mouse_entered).
-   - **Ducking otomatis:** saat `PauseMenu` terbuka, `Music` di-duck `-6 dB` dan `Ambience` `-4 dB`; sting kematian/kemenangan juga men-duck musik utama.
+   - Membaca kontrak dari [audio_registry.tres](../../src/data/audio/audio_registry.tres) dan memuat otomatis semua varian `res://assets/audio/<kategori>/<key>_1.._N.ogg` (prioritas varian sebelum file tunggal `<key>.ogg`).
+   - Pool non-spasial (`16` player), pool spasial 2D (`16` `AudioStreamPlayer2D`), **managed loop players** (`craft_loop`, `build_loop`, `repair_loop`, `player_low_hp_loop`, `player_sprint_breath`, `player_protection_loop`), pemutar musik loop & sting.
+   - **Global UI Hook:** semua `BaseButton` di seluruh scene otomatis terhubung ke `ui_click` & `ui_hover`.
+   - **Ducking otomatis:**
+     - Pause menu: `Music` `-6 dB`, `Ambience` `-4 dB`
+     - Sting kematian / kemenangan: `Music` `-6 dB`
+     - `raid_warning_horn`: `Ambience` `-6 dB` (2.5 s)
+     - `music_victory`: `SFX` `-3 dB` (10 s)
    - **Ambience Zone Crossfade (~1.8 detik):**
-     - **Hutan / Camp (Siang):** `ambience_day.ogg` (`forest.ogg`)
+     - **Hutan / Camp (Siang):** `ambience_day.ogg`
      - **Pantai Selatan & Timur (Siang):** layer `ambience_beach_ocean.ogg` + `ambience_beach_wind.ogg`
      - **Sungai (Siang):** `river_loop.ogg` + sedikit `ambience_day.ogg`
      - **Tebing Barat (Siang):** `ambience_beach_wind.ogg` + sedikit `ambience_day.ogg` & `ocean`
-     - **Malam:** `ambience_night.ogg` (di pantai tetap ada sisa ombak & angin halus; di sungai tetap ada aliran sungai halus).
-3. **Bridge Gameplay Pulau** — [island_audio_bridge.gd](../../src/core/managers/island_audio_bridge.gd) (terpasang di [island.gd](../../src/levels/island/island.gd))
-   - Menghubungkan semua sinyal gameplay yang sudah ada tanpa memodifikasi komponen inti.
-   - Menambahkan pelacakan langkah kaki pemain per zona (`sand`, `grass`, `water`, `wade`) dan irama menambang batu (`gathering_mine_hit`).
-   - Memasang loop spasial `campfire_loop` langsung pada setiap `Campfire` yang menyala.
-4. **Sinyal Tambahan** — `signal paused` pada [pause_menu.gd](../../src/ui/menus/pause_menu.gd) agar `ui_pause_on` dan ducking pause aktif tepat saat jeda dibuka.
-5. **Tes Otomatis** — [test_audio_manager.gd](../../tests/unit/test_audio_manager.gd) (verifikasi bus, 12 cue Prioritas 1, fauna kosong, crossfade hutan↔pantai, dan sinyal `PauseMenu`).
+     - **Malam:** `ambience_night.ogg` (dengan sisa halus ombak/angin di pantai atau aliran sungai di sungai).
+3. **Bridge Gameplay Pulau** — [island_audio_bridge.gd](../../src/core/managers/island_audio_bridge.gd) (dipasang di [island.gd](../../src/levels/island/island.gd))
+   - Menghubungkan seluruh **103 cue aktif** ke sinyal gameplay, termasuk:
+     - **Musik & Siklus Hari:** `music_day`, `music_night_tension`, `music_rescue`, `music_victory`, `music_game_over`, `music_death_sting`, `dawn_sting`, `night_start_sting`, `dawn_transition`, `dusk_transition`.
+     - **Menu Utama:** `music_menu` diputar otomatis di [main_menu.gd](../../src/ui/menus/main_menu.gd).
+     - **Player:** langkah kaki per zona (`sand`, `grass`, `water`, `wade`, `sneak`), `player_sprint_breath` loop, `player_low_hp_loop` (volume meningkat seiring HP turun), `player_protection_loop`, `player_hunger_warning`, `player_thirst_warning`, `player_attack_swing`, `player_hit_flesh`, `player_hurt`, `player_death`, `player_respawn`, `player_dodge`, `player_kill_confirm`, `player_eat`, `player_drink`, `player_bandage`, `player_use_item`, `player_swap_held`.
+     - **Gathering & Inventory:** `gathering_chop_hit`, `gathering_tree_fall`, `gathering_mine_hit`, `gathering_rock_break`, `gathering_pick_berry`, `gathering_pick_fiber`, `gathering_pick_coconut`, `gathering_cut_bambu`, `item_pickup`, `loot_bag`.
+     - **Crafting, Building & Camp:** `craft_loop`, `craft_done`, `cook_sizzle`, `build_loop`, `build_done`, `repair_loop`, `repair_done`, `base_place_confirm`, `base_place_invalid`, `fence_hit`, `fence_break`, `structure_destroyed`, `chest_open`, `chest_close`, `tent_sleep`, `night_watch_start`, `night_watch_stop`, `station_open`, `station_close`.
+     - **Campfire & QTE Api:** `fire_flint_strike`, `fire_qte_good`, `fire_qte_perfect`, `fire_qte_miss`, `campfire_ignite`, `campfire_loop` (spasial), `campfire_ember_loop` (otomatis menggantikan loop utama saat fuel ≤ 60 s), `campfire_refuel`, `campfire_out`.
+     - **Fauna (WildBoar & IslandDeer — 12 cue):** `boar_alert`, `boar_telegraph`, `boar_charge`, `boar_bite`, `boar_hurt`, `boar_death`, `boar_idle`, `deer_alert_snort`, `deer_startle`, `deer_flee_steps`, `deer_hurt`, `deer_death`.
+     - **Profisiensi, Raid & Endgame:** `proficiency_level_up`, `proficiency_passive_unlocked`, `raid_warning_horn`, `flare_launch`, `beacon_activate`, `ship_horn`.
+     - **UI (11 cue):** `ui_click`, `ui_hover`, `ui_pause_on`, `ui_pause_off`, `ui_panel_open`, `ui_panel_close`, `ui_error`, `ui_hint`, `ui_toast` (lewat `signal toast_shown` di [toast_hud.gd](../../src/ui/hud/toast/toast_hud.gd)), `ui_banner`, `ui_tab_switch` (lewat `TabContainer.tab_changed` di `BagPanel`).
+4. **Tes Otomatis** — [test_audio_manager.gd](../../tests/unit/test_audio_manager.gd) memverifikasi bus layout, kelengkapan 103/104 cue beserta varian `_1.._4`, managed loops, pergantian musik, crossfade hutan↔pantai, dan sinyal `PauseMenu`.
 
 ---
 
-## Daftar Aset yang Sudah Terpasang & Terintegrasi
+## Sisa Pekerjaan
 
-### 1. Ambience (`assets/audio/ambience/`)
-
-| Cue / Layer | File Terpasang | Sumber Pack | Hook / Perilaku |
-| --- | --- | --- | --- |
-| `ambience_day` | `ambience_day.ogg` | `ambience/forest.ogg` | Siang di Hutan / Camp (crossfade halus) |
-| `ambience_beach_ocean` *(layer)* | `ambience_beach_ocean.ogg` | `ambience/ocean.ogg` | Layer ombak saat di Pantai Selatan/Timur |
-| `ambience_beach_wind` *(layer)* | `ambience_beach_wind.ogg` | `ambience/wind.ogg` | Layer angin saat di Pantai & Tebing Barat |
-| `ambience_night` | `ambience_night.ogg` | `ambience/night.ogg` | Fase malam (`DayNightManager.is_night()`) |
-| `river_loop` | `river_loop.ogg` | `ambience/river.ogg` | Saat pemain berada di zona Sungai |
-
-### 2. Musik & Sting (`assets/audio/music/`)
-
-| Cue | File Terpasang | Sumber Pack | Hook / Perilaku | Status |
-| --- | --- | --- | --- | --- |
-| `music_death_sting` | `music_death_sting.ogg` | `sfx/moments/game-over.ogg` | `DeathController.died` (menu respawn) | Aktif |
-| `music_game_over` | `music_game_over.ogg` | `sfx/moments/game-over.ogg` | `DeathController.game_over` | Sting sementara |
-| `music_victory` | `music_victory.ogg` | `sfx/moments/victory.ogg` | `EndgameController.victory` | Sting sementara |
-
-### 3. UI (`assets/audio/ui/` — Semua `.ogg`)
-
-| Cue | File Terpasang | Sumber Pack | Hook / Perilaku |
-| --- | --- | --- | --- |
-| `ui_click` | `ui_click.ogg` | `sfx/interface/click.ogg` | Global `BaseButton.pressed` |
-| `ui_hover` | `ui_hover.ogg` | `sfx/interface/tap.ogg` | Global `BaseButton.mouse_entered` (volume halus) |
-| `ui_pause_on` | `ui_pause_on.ogg` | `sfx/interface/menu-open.ogg` | `PauseMenu.paused` |
-| `ui_pause_off` | `ui_pause_off.ogg` | `sfx/interface/menu-close.ogg` | `PauseMenu.resumed` |
-| `ui_panel_open` | `ui_panel_open.ogg` | `sfx/interface/menu-open.ogg` | Siap pakai untuk panel umum |
-| `ui_panel_close` | `ui_panel_close.ogg` | `sfx/interface/menu-close.ogg` | `ChestPanel.closed` |
-| `ui_error` | `ui_error.ogg` | `sfx/interface/error.ogg` | `InteractorComponent.interaction_blocked` (throttled 0.3s) |
-| `ui_hint` | `ui_hint.ogg` | `sfx/interface/notification.ogg` | `HintManager.hint_shown` |
-| `ui_toast` | `ui_toast.ogg` | `sfx/interface/message.ogg` | File siap (menunggu hook sinyal `ToastHUD`) |
-| `ui_banner` | `ui_banner.ogg` | `sfx/interface/popup.ogg` | `EndgameController.banner_shown` |
-| `ui_tab_switch` | `ui_tab_switch.ogg` | `sfx/interface/toggle.ogg` | File siap (menunggu hook sinyal tab `BagPanel`) |
-
-### 4. SFX (`assets/audio/sfx/`)
-
-| Cue | File Terpasang | Sumber Pack | Hook / Perilaku |
-| --- | --- | --- | --- |
-| `campfire_loop` | `campfire_loop.ogg` | `ambience/campfire.ogg` | Loop spasial di `Campfire` (`lit_changed`) |
-| `player_attack_swing` | `player_attack_swing.ogg` | `sfx/combat/whip-crack.ogg` | `CombatComponent.swing` (spasial) |
-| `player_hit_flesh` | `player_hit_flesh.ogg` | `sfx/combat/dagger-stab.ogg` | `CombatComponent.hit_dealt` (spasial) |
-| `player_hurt` | `player_hurt.ogg` | `sfx/combat/punch.ogg` | `CombatFeedback.feedback_event` (`player_hurt`) |
-| `player_death` | `player_death.ogg` | `sfx/combat/body-fall.ogg` | `DeathController.died` |
-| `player_dodge` | `player_dodge.ogg` | `sfx/movement/dash.ogg` | `CombatFeedback.feedback_event` (`dodge`) |
-| `player_bandage` | `player_bandage.ogg` | `sfx/pickups/health.ogg` | `InventoryComponent.item_used` (efek heal/regen) |
-| `player_eat` | `player_eat.ogg` | `sfx/pickups/food.ogg` | `InventoryComponent.item_used` (efek hunger) |
-| `player_drink` | `player_drink.ogg` | `sfx/magic/potion.ogg` | `InventoryComponent.item_used` (efek thirst) |
-| `player_footstep_sand` | `player_footstep_sand.ogg` | `sfx/movement/steps-sand.ogg` | Langkah pemain di zona Pantai |
-| `player_footstep_grass` | `player_footstep_grass.ogg` | `sfx/movement/steps-grass.ogg` | Langkah pemain di Hutan / Camp / Tebing |
-| `player_footstep_water` | `player_footstep_water.ogg` | `sfx/movement/splash.ogg` | Langkah pemain di zona Sungai |
-| `player_footstep_wade` | `player_footstep_wade.ogg` | `sfx/movement/swim.ogg` | Langkah pemain saat `is_wading()` |
-| `player_swap_held` | `player_swap_held.ogg` | `sfx/interface/tap.ogg` | `HotbarSelectionComponent.selected_changed` |
-| `item_pickup` | `item_pickup.ogg` | `sfx/pickups/item-equip.ogg` | `InventoryComponent.inventory_changed` (saat item bertambah) |
-| `loot_bag` | `loot_bag.ogg` | `sfx/pickups/coin-bag.ogg` | `LootBag.looted` & `EmergencySuitcase.looted` |
-| `chest_open` | `chest_open.ogg` | `sfx/pickups/chest-open.ogg` | `Chest.interaction_requested` (spasial) |
-| `gathering_chop_hit` | `gathering_chop_hit.ogg` | `sfx/combat/axe-hit.ogg` | `ChopFeedback.feedback_event` (`chop_hit`, spasial) |
-| `gathering_tree_fall` | `gathering_tree_fall.ogg` | `sfx/explosions/heavy-thud.ogg` | `ChopFeedback.feedback_event` (`tree_fall`, spasial) |
-| `gathering_mine_hit` | `gathering_mine_hit.ogg` | `sfx/explosions/metal-impact.ogg` | Irama hold-E pada `ResourceNode` batu (spasial) |
-| `gathering_rock_break` | `gathering_rock_break.ogg` | `sfx/explosions/rock-smash.ogg` | `ResourceNode.gathered` tipe batu (spasial) |
-| `fence_hit` | `fence_hit.ogg` | `sfx/combat/hammer-smash.ogg` | `FenceSegment.damaged` (spasial) |
-| `fence_break` | `fence_break.ogg` | `sfx/explosions/crate-break.ogg` | `FenceSegment.destroyed` (spasial) |
-| `structure_destroyed` | `structure_destroyed.ogg` | `sfx/explosions/wall-collapse.ogg` | `CampStructure.destroyed` (spasial) |
-| `craft_done` | `craft_done.ogg` | `sfx/interface/confirm.ogg` | `CraftingComponent.craft_completed` |
-| `build_done` | `build_done.ogg` | `sfx/interface/confirm.ogg` | `BlueprintSlot.built` (spasial) |
-| `repair_done` | `repair_done.ogg` | `sfx/interface/confirm.ogg` | `RepairComponent.repair_completed` (spasial) |
-| `base_place_confirm` | `base_place_confirm.ogg` | `sfx/interface/confirm.ogg` | `BasePlacementController.base_placed` |
-| `base_place_invalid` | `base_place_invalid.ogg` | `sfx/interface/error.ogg` | `BasePlacementController.preview_changed` (throttled) |
-| `station_open` | `station_open.ogg` | `sfx/interface/menu-open.ogg` | `StationPanel.opened` |
-| `station_close` | `station_close.ogg` | `sfx/interface/menu-close.ogg` | `StationPanel.closed` |
-| `proficiency_level_up` | `proficiency_level_up.ogg` | `sfx/interface/level-up.ogg` | `ProficiencyComponent.level_changed` |
-| `proficiency_passive_unlocked` | `proficiency_passive_unlocked.ogg` | `sfx/interface/unlock.ogg` | `ProficiencyComponent.passive_unlocked` |
-| `flare_launch` | `flare_launch.ogg` | `sfx/explosions/firework.ogg` | `EndgameController.rescue_ready` |
-| `beacon_activate` | `beacon_activate.ogg` | `sfx/moments/checkpoint.ogg` | `SignalBeacon.victory_triggered` (spasial) |
-
----
-
-## Langkah Selanjutnya
-
-Lihat [AUDIO_MISSING.md](AUDIO_MISSING.md) untuk daftar lengkap aset yang masih kosong (musik loop, suara fauna babi/rusa, loop proses crafting/build/repair, efek api unggun/masak, dan varian `_2.._4`). Begitu file `.ogg` baru ditaruh sesuai pola `AUDIO_GUIDE.md`, `AudioManager` akan langsung mendeteksinya secara otomatis.
+Lihat [AUDIO_MISSING.md](AUDIO_MISSING.md) — saat ini hanya tersisa **1 cue opsional** (`ui_splash_sting`). Begitu `res://assets/audio/ui/ui_splash_sting.ogg` ditaruh, tinggal disambungkan ke `SplashScreen.entry_started`.
