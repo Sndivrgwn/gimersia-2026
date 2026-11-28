@@ -21,4 +21,4 @@ entries = Array[ExtResource("1_17itk")]([SubResource("Resource_7avp8"), SubResou
 background_color = Color(0.122, 0.082, 0.063, 1)
 show_loading_bar = true
 next_scene_path = "res://src/ui/menus/main_menu_animated.tscn"
-preload_paths = PackedStringArray("res://src/levels/island/island.tscn")
+preload_paths = PackedStringArray("res://scenes/main/main.tscn")

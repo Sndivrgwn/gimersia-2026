@@ -12,7 +12,8 @@ const SETTINGS_SCENE := preload("res://src/ui/menus/settings_panel.tscn")
 ## "KREDIT"  : overlay berisi kredit.
 ## "KELUAR"  : menutup aplikasi.
 
-const GAME_SCENE := "res://src/levels/island/island.tscn"
+const GAME_SCENE := "res://scenes/main/main.tscn"
+const PROLOGUE_SCENE := "res://src/ui/menus/prologue_cutscene.tscn"
 
 const CREDIT_LINES: Array[String] = [
 	"Dirancang dan dikembangkan oleh tim Gimersia.",
@@ -224,7 +225,35 @@ func _start_game() -> void:
 		return
 	_continuing_save = false
 	SaveService.cancel_pending_load()
+	if _should_play_prologue():
+		_begin_enter_prologue()
+		return
 	_begin_enter_game()
+
+
+func _should_play_prologue() -> bool:
+	if OS.get_environment(PrologueCutscene.ENV_SKIP) == "1":
+		return false
+	if not ResourceLoader.exists(PROLOGUE_SCENE):
+		return false
+	if not ResourceLoader.exists(PrologueCutscene.DEFAULT_CONFIG_PATH):
+		return true
+	var cfg := ResourceLoader.load(PrologueCutscene.DEFAULT_CONFIG_PATH) as PrologueConfig
+	if cfg == null:
+		return true
+	return cfg.enabled and not cfg.dev_skip and not cfg.slides.is_empty()
+
+
+func _begin_enter_prologue() -> void:
+	_starting = true
+	_fade_screen_to(1.0, START_FADE_TIME, _finish_enter_prologue)
+
+
+func _finish_enter_prologue() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.change_scene_to_file(PROLOGUE_SCENE)
 
 
 func _begin_enter_game() -> void:

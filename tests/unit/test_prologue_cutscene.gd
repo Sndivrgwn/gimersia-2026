@@ -1,0 +1,153 @@
+extends GutTest
+
+const PROLOGUE_SCENE := preload("res://src/ui/menus/prologue_cutscene.tscn")
+const DEFAULT_CONFIG := preload("res://src/data/configs/ui/prologue_config.tres")
+
+
+class FakeLoader extends RefCounted:
+	var requested: Array[String] = []
+	var state_value: int = ResourceLoader.THREAD_LOAD_LOADED
+	var packed_result: PackedScene = null
+
+	func exists(_path: String) -> bool:
+		return true
+
+	func request(path: String) -> int:
+		requested.append(path)
+		return OK
+
+	func status(_path: String) -> Dictionary:
+		return {"state": state_value, "progress": 1.0}
+
+	func get_packed(_path: String) -> PackedScene:
+		return packed_result
+
+
+func _make_slide(id_name: StringName, text: String, dur: float = 4.0, blackout: float = 0.0) -> PrologueSlide:
+	var s := PrologueSlide.new()
+	s.id = id_name
+	s.caption = text
+	s.duration = dur
+	s.typewriter_cps = 20.0
+	s.fade_in = 0.4
+	s.fade_out = 0.4
+	s.end_blackout_seconds = blackout
+	s.end_flash_alpha = 0.9 if blackout > 0.0 else 0.0
+	return s
+
+
+func _make_config(slides: Array[PrologueSlide]) -> PrologueConfig:
+	var cfg := PrologueConfig.new()
+	cfg.enabled = true
+	cfg.slides = slides
+	cfg.fade_to_game_seconds = 0.0
+	return cfg
+
+
+func test_default_config_has_four_storyboard_slides() -> void:
+	assert_not_null(DEFAULT_CONFIG, "prologue_config.tres harus dapat dimuat")
+	assert_true(DEFAULT_CONFIG.enabled)
+	assert_eq(DEFAULT_CONFIG.slides.size(), 4)
+	assert_eq(DEFAULT_CONFIG.slides[0].id, &"storm")
+	assert_eq(DEFAULT_CONFIG.slides[1].id, &"cockpit")
+	assert_eq(DEFAULT_CONFIG.slides[2].id, &"dive")
+	assert_eq(DEFAULT_CONFIG.slides[3].id, &"wreckage")
+
+
+func test_sequencer_plays_through_slides_and_blackout() -> void:
+	var s1 := _make_slide(&"a", "Halo", 2.0, 0.5)
+	var s2 := _make_slide(&"b", "Dunia", 1.5, 0.0)
+	var seq := PrologueSequencer.new()
+	var started: Array[int] = []
+	var done_flags: Array[bool] = []
+	seq.slide_started.connect(func(i: int) -> void: started.append(i))
+	seq.finished.connect(func(skipped: bool) -> void: done_flags.append(skipped))
+
+	seq.setup(_make_config([s1, s2]))
+	assert_eq(seq.current_index(), 0)
+	assert_eq(started, [0])
+
+	# Lewati durasi slide 1 -> masuk fase blackout
+	seq.tick(2.0)
+	assert_true(seq.is_in_blackout(), "Harus masuk blackout setelah durasi slide 1 habis")
+	assert_gt(seq.end_flash_strength(), 0.0, "Kilatan benturan harus aktif di awal blackout")
+
+	# Selesaikan blackout -> pindah ke slide 2
+	seq.tick(0.5)
+	assert_false(seq.is_in_blackout())
+	assert_eq(seq.current_index(), 1)
+	assert_eq(started, [0, 1])
+
+	# Selesaikan slide 2 -> selesai tanpa skip
+	seq.tick(1.5)
+	assert_true(seq.is_finished())
+	assert_eq(done_flags, [false])
+
+
+func test_sequencer_advance_input_reveals_caption_first_then_next_slide() -> void:
+	var s1 := _make_slide(&"a", "Kalimat cukup panjang", 5.0)
+	var s2 := _make_slide(&"b", "Slide dua", 5.0)
+	var seq := PrologueSequencer.new()
+	seq.setup(_make_config([s1, s2]))
+
+	assert_eq(seq.visible_caption_chars(), 0)
+	# Input pertama langsung membuka seluruh teks, belum pindah slide
+	seq.advance_input()
+	assert_eq(seq.current_index(), 0)
+	assert_eq(seq.visible_caption_chars(), s1.caption.length())
+
+	# Input kedua pindah ke slide berikutnya
+	seq.advance_input()
+	assert_eq(seq.current_index(), 1)
+
+
+func test_sequencer_skip_respects_skip_enabled() -> void:
+	var cfg := _make_config([_make_slide(&"a", "A", 5.0)])
+	cfg.skip_enabled = false
+	var seq := PrologueSequencer.new()
+	seq.setup(cfg)
+	seq.skip_all()
+	assert_false(seq.is_finished(), "Skip tidak boleh jalan saat skip_enabled = false")
+
+	cfg.skip_enabled = true
+	seq.skip_all()
+	assert_true(seq.is_finished())
+	assert_true(seq.was_skipped())
+
+
+func test_cutscene_switches_from_polygon_fallback_to_custom_textures() -> void:
+	var s1 := _make_slide(&"storm", "Badai", 5.0)
+	s1.fx_preset = PrologueSlide.FxPreset.STORM
+
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.2, 0.4, 0.8, 1.0))
+	var tex := ImageTexture.create_from_image(img)
+
+	var s2 := _make_slide(&"custom", "Gambar sendiri", 5.0)
+	s2.background_texture = tex
+	s2.subject_texture = tex
+
+	var scene := PROLOGUE_SCENE.instantiate() as PrologueCutscene
+	scene.config = _make_config([s1, s2])
+	scene.loader = FakeLoader.new()
+	add_child_autofree(scene)
+
+	# Slide 1: tanpa texture -> polygon fallback tampil, TextureRect sembunyi
+	var bg_fallback := scene.get_node("Stage/BackgroundHolder/BgFallback") as Control
+	var bg_tex := scene.get_node("Stage/BackgroundHolder/BgTexture") as TextureRect
+	var subj_fallback := scene.get_node("Stage/SubjectHolder/SubjectFallback") as Control
+	var subj_tex := scene.get_node("Stage/SubjectHolder/SubjectTexture") as TextureRect
+	assert_true(bg_fallback.visible)
+	assert_false(bg_tex.visible)
+	assert_true(subj_fallback.visible)
+	assert_false(subj_tex.visible)
+
+	# Lompat ke Slide 2 (2x advance: buka teks lalu next slide)
+	scene.get_sequencer().advance_input()
+	scene.get_sequencer().advance_input()
+	assert_false(bg_fallback.visible)
+	assert_true(bg_tex.visible)
+	assert_eq(bg_tex.texture, tex)
+	assert_false(subj_fallback.visible)
+	assert_true(subj_tex.visible)
+	assert_eq(subj_tex.texture, tex)

@@ -24,6 +24,10 @@ const NIGHT_SPAWN_GROUP := &"night_spawn_point"
 const WORLD_NODE_NAME := &"World"
 
 @export var config: WorldConfig = DEFAULT_CONFIG
+## Opsional: jika scene gameplay sudah memuat node AuthoredWorld secara langsung
+## (mis. `scenes/main/main.tscn`), arahkan path ini ke node tersebut agar
+## WorldController memakainya langsung tanpa instantiate ulang dari config.
+@export var inline_authored_world: NodePath = ^""
 
 var _applied_source: StringName = &""
 var _authored_root: AuthoredWorld
@@ -49,6 +53,8 @@ func get_authored_root() -> AuthoredWorld:
 
 func _start() -> void:
 	var resolved := config if config != null else WorldConfig.new()
+	if not inline_authored_world.is_empty() and _setup_inline_authored(resolved):
+		return
 	if resolved.mode == WorldConfig.Mode.AUTHORED and _setup_authored(resolved):
 		return
 	WorldRules.set_source(FormulaWorld.new())
@@ -64,6 +70,33 @@ func _exit_tree() -> void:
 
 
 # --- AUTHORED ---------------------------------------------------------------
+
+func _setup_inline_authored(resolved: WorldConfig) -> bool:
+	var authored := get_node_or_null(inline_authored_world) as AuthoredWorld
+	if authored == null:
+		push_error("WorldController: inline_authored_world tidak ditemukan atau bukan AuthoredWorld: %s" % String(inline_authored_world))
+		return false
+	var warnings: PackedStringArray = authored.configuration_warnings()
+	if not warnings.is_empty():
+		push_error("WorldController: kontrak inline AUTHORED tidak valid: %s" % ", ".join(warnings))
+		return false
+
+	_authored_root = authored
+	var holder := Node2D.new()
+	holder.name = String(WORLD_NODE_NAME)
+	add_child(holder)
+
+	WorldRules.set_source(authored.make_source(resolved.cell_size))
+	authored.build_collision(holder)
+	_disable_formula_world()
+	apply_pois()
+	_apply_player_start()
+	_spawn_night_markers(holder)
+	_spawn_river_edges(holder)
+	_applied_source = WorldRules.id()
+	world_ready.emit(_applied_source)
+	return true
+
 
 func _setup_authored(resolved: WorldConfig) -> bool:
 	var packed := load(resolved.authored_scene_path) as PackedScene

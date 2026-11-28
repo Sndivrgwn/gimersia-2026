@@ -439,11 +439,11 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | --- | --- | --- | --- |
 | Karakter | 3 | 3 | 0 |
 | Node resource | 9 | 0 | 9 |
-| Camp & struktur | 11 | 0 | 11 |
+| Camp & struktur | 11 | 1 | 10 |
 | Dunia | 13 | 0 | 13 |
 | Efek | 4 | 0 | 4 |
-| UI & ikon | 29 | 0 | 29 |
-| **Total** | 69 | 3 | 66 |
+| UI & ikon | 29 | 2 | 27 |
+| **Total** | 69 | 6 | 63 |
 
 - Ikon item: **0/24** ada di `res://assets/icons/items/`.
 - Item di tangan: **0/24** ada di `res://assets/held/`.

@@ -17,7 +17,7 @@ enum TransitionEase { LINEAR, EASE_OUT, EASE_IN_OUT }
 @export var min_total_seconds: float = 2.0
 @export var max_wait_seconds: float = 15.0
 @export var next_scene_path: String = "res://src/ui/menus/main_menu.tscn"
-@export var preload_paths: PackedStringArray = PackedStringArray(["res://src/levels/island/island.tscn"])
+@export var preload_paths: PackedStringArray = PackedStringArray(["res://scenes/main/main.tscn"])
 @export var skip_if_already_shown: bool = true
 @export var dev_skip: bool = false
 @export var transition_enabled: bool = true

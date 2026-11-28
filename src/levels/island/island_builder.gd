@@ -70,7 +70,7 @@ func build(parent: Node = null) -> Array[Dictionary]:
 	var marker_index := 0
 
 	for entry in entries:
-		if entry["kind"] == KIND_MARKER:
+		if entry.get("kind", KIND_RESOURCE) == KIND_MARKER:
 			marker_index += 1
 			var marker := Marker2D.new()
 			marker.name = "NightSpawn%d" % marker_index
@@ -85,7 +85,7 @@ func build(parent: Node = null) -> Array[Dictionary]:
 			continue
 		node.definition = entry["definition"]
 		node.position = entry["position"]
-		node.last_respawn_day = int(entry["last_respawn_day"])
+		node.last_respawn_day = int(entry.get("last_respawn_day", 0))
 		if clock != null:
 			node.clock = clock
 		target.add_child(node)

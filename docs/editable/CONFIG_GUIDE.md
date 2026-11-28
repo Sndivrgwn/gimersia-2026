@@ -51,6 +51,22 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `res://tools/generate_sun_config.gd` | `GODOT --headless --path . -s tools/generate_sun_config.gd` | res://src/data/configs/environment/day_night_visual_default.tres, res://src/data/configs/environment/sun_config.tres |
 | `res://tools/generate_world_config.gd` | `GODOT --headless --path . -s tools/generate_world_config.gd` | res://src/data/configs/world/world_config.tres |
 
+## 
+
+### `res://default_bus_layout.tres`
+
+- Kelas: `Resource`
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+
+
 ## assets/characters/island_deer
 
 ### `res://assets/characters/island_deer/island_deer.tres`
@@ -1348,6 +1364,29 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 
 ## src/data/configs/ui
 
+### `res://src/data/configs/ui/prologue_config.tres`
+
+- Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `enabled` | bool | true |
+| `dev_skip` | bool | false |
+| `slides` | Array | [4 item] |
+| `next_scene_path` | String | res://scenes/main/main.tscn |
+| `background_color` | lain | (0.05, 0.04, 0.04, 1.0) |
+| `letterbox_height_ratio` | float | 0.09 |
+| `skip_enabled` | bool | true |
+| `skip_label` | String | Lewati >> |
+| `advance_hint` | String | Klik / Spasi: Lanjut  •  Esc: Lewati |
+| `fade_to_game_seconds` | float | 0.50 |
+
 ### `res://src/data/configs/ui/splash_config.tres`
 
 - Kelas: `splash_config.gd` (`res://src/data/resources/ui/splash_config.gd`)
@@ -1362,7 +1401,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `resource_local_to_scene` | bool | false |
 | `enabled` | bool | true |
 | `entries` | Array | [2 item] |
-| `background_color` | lain | (0.0, 0.0, 0.0, 1.0) |
+| `background_color` | lain | (0.122, 0.082, 0.063, 1.0) |
 | `logo_max_size_ratio` | float | 0.50 |
 | `skip_enabled` | bool | true |
 | `skip_min_seconds` | float | 0.40 |
@@ -1371,8 +1410,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `bar_smooth_speed` | float | 1.50 |
 | `min_total_seconds` | float | 2.00 |
 | `max_wait_seconds` | float | 15.00 |
-| `next_scene_path` | String | res://src/ui/menus/main_menu.tscn |
-| `preload_paths` | lain | [res://src/levels/island/island.tscn] |
+| `next_scene_path` | String | res://src/ui/menus/main_menu_animated.tscn |
+| `preload_paths` | lain | [res://scenes/main/main.tscn] |
 | `skip_if_already_shown` | bool | true |
 | `dev_skip` | bool | false |
 | `transition_enabled` | bool | true |
@@ -1816,6 +1855,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1842,6 +1882,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/berry.tres::Resource_ef... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1868,6 +1909,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/boiled_water.tres::Reso... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1894,6 +1936,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1920,6 +1963,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/bone_broth.tres::Resour... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1946,6 +1990,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 1 |
 | `weapon_damage` | float | 30.00 |
 | `weapon_range` | float | 85.00 |
@@ -1972,6 +2017,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -1998,6 +2044,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/coconut.tres::Resource_... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2024,6 +2071,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/cooked_meat.tres::Resou... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2050,6 +2098,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2076,6 +2125,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/herbal_bandage.tres::Re... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2102,6 +2152,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2128,6 +2179,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 3 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2154,6 +2206,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/raw_meat.tres::Resource... |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2180,6 +2233,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2206,6 +2260,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2232,6 +2287,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 2 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2258,6 +2314,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 2 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2284,6 +2341,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 1 |
 | `weapon_damage` | float | 28.00 |
 | `weapon_range` | float | 85.00 |
@@ -2310,6 +2368,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2330,12 +2389,13 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `resource_local_to_scene` | bool | false |
 | `id` | StringName | waterskin |
 | `display_name` | String | Kantung Air Kulit |
-| `description` | String | Wadah air kulit berisi satu tegukan. Pakai un... |
+| `description` | String | Wadah air kulit berisi 3 tegukan. Pakai untuk... |
 | `category` | int | 1 |
 | `max_stack` | int | 1 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/waterskin.tres::Resourc... |
 | `use_result` | Resource | (res://src/data/items/waterskin_empty.tres):<... |
+| `use_charges` | int | 3 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2362,6 +2422,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2388,6 +2449,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 0 |
 | `weapon_damage` | float | 0.00 |
 | `weapon_range` | float | 0.00 |
@@ -2414,6 +2476,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
+| `use_charges` | int | 1 |
 | `equipment_slot` | int | 1 |
 | `weapon_damage` | float | 18.00 |
 | `weapon_range` | float | 75.00 |
@@ -3260,6 +3323,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `Button/colors/font_focus_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `Button/colors/font_hover_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `Button/colors/font_pressed_color` | lain | (0.243, 0.153, 0.102, 1.0) |
+| `Button/fonts/font` | Resource | (res://src/ui/theme/ui_theme_tex.tres::fv_nun... |
 | `Button/styles/disabled` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |
 | `Button/styles/focus` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |
 | `Button/styles/hover` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |

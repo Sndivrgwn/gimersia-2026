@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="PrologueConfig" format=3]
+
+[ext_resource type="Script" path="res://src/data/resources/ui/prologue_slide.gd" id="1_slide"]
+[ext_resource type="Script" path="res://src/data/resources/ui/prologue_config.gd" id="2_config"]
+
+[sub_resource type="Resource" id="PrologueSlide_storm"]
+script = ExtResource("1_slide")
+id = &"storm"
+caption = "Badai datang terlalu cepat..."
+duration = 5.0
+typewriter_cps = 32.0
+fade_in = 0.6
+fade_out = 0.45
+bg_zoom_from = 1.04
+bg_zoom_to = 1.12
+bg_pan_from = Vector2(20, 0)
+bg_pan_to = Vector2(-40, 0)
+subject_start_pos = Vector2(0.28, 0.50)
+subject_end_pos = Vector2(0.68, 0.45)
+subject_start_scale = 0.95
+subject_end_scale = 1.08
+subject_start_rot_deg = -4.0
+subject_end_rot_deg = 2.0
+turbulence_amp = 10.0
+fx_preset = 1
+shake_intensity = 3.5
+
+[sub_resource type="Resource" id="PrologueSlide_cockpit"]
+script = ExtResource("1_slide")
+id = &"cockpit"
+caption = "[RADIO] ...krrzz— bertahan 7 hari... nyalakan suar..."
+duration = 5.5
+typewriter_cps = 30.0
+fade_in = 0.45
+fade_out = 0.4
+bg_zoom_from = 1.02
+bg_zoom_to = 1.14
+bg_pan_from = Vector2(0, 6)
+bg_pan_to = Vector2(0, -10)
+subject_start_pos = Vector2(0.5, 0.5)
+subject_end_pos = Vector2(0.5, 0.5)
+subject_start_scale = 1.0
+subject_end_scale = 1.0
+subject_start_rot_deg = 0.0
+subject_end_rot_deg = 0.0
+turbulence_amp = 0.0
+fx_preset = 2
+shake_intensity = 6.5
+
+[sub_resource type="Resource" id="PrologueSlide_dive"]
+script = ExtResource("1_slide")
+id = &"dive"
+caption = "Pegangan!"
+duration = 4.2
+typewriter_cps = 40.0
+fade_in = 0.35
+fade_out = 0.15
+bg_zoom_from = 1.02
+bg_zoom_to = 1.38
+bg_pan_from = Vector2(0, -16)
+bg_pan_to = Vector2(0, 22)
+subject_start_pos = Vector2(0.24, 0.24)
+subject_end_pos = Vector2(0.62, 0.66)
+subject_start_scale = 1.18
+subject_end_scale = 0.62
+subject_start_rot_deg = 22.0
+subject_end_rot_deg = 38.0
+turbulence_amp = 7.0
+fx_preset = 3
+shake_intensity = 10.0
+end_flash_alpha = 0.95
+end_flash_color = Color(1, 0.95, 0.85, 1)
+end_blackout_seconds = 1.1
+
+[sub_resource type="Resource" id="PrologueSlide_wreckage"]
+script = ExtResource("1_slide")
+id = &"wreckage"
+caption = "Hari 1. Bertahan hidup."
+duration = 5.8
+typewriter_cps = 24.0
+fade_in = 1.0
+fade_out = 0.6
+bg_zoom_from = 1.08
+bg_zoom_to = 1.0
+bg_pan_from = Vector2(-18, 8)
+bg_pan_to = Vector2(12, -4)
+subject_start_pos = Vector2(0.5, 0.5)
+subject_end_pos = Vector2(0.5, 0.5)
+subject_start_scale = 1.0
+subject_end_scale = 1.0
+subject_start_rot_deg = 0.0
+subject_end_rot_deg = 0.0
+turbulence_amp = 0.0
+fx_preset = 4
+shake_intensity = 0.0
+
+[resource]
+script = ExtResource("2_config")
+enabled = true
+dev_skip = false
+slides = Array[ExtResource("1_slide")]([SubResource("PrologueSlide_storm"), SubResource("PrologueSlide_cockpit"), SubResource("PrologueSlide_dive"), SubResource("PrologueSlide_wreckage")])
+next_scene_path = "res://scenes/main/main.tscn"
+background_color = Color(0.05, 0.04, 0.04, 1)
+letterbox_height_ratio = 0.085
+skip_enabled = true
+skip_label = "Lewati >>"
+advance_hint = "Klik / Spasi: Lanjut  •  Esc: Lewati"
+fade_to_game_seconds = 0.5

@@ -13,7 +13,7 @@ signal main_menu_requested
 signal restart_requested
 
 const MENU_SCENE := "res://src/ui/menus/main_menu.tscn"
-const GAME_SCENE := "res://src/levels/island/island.tscn"
+const GAME_SCENE := "res://scenes/main/main.tscn"
 
 @export var clock: Node
 
