@@ -83,6 +83,9 @@ var _loading_box: VBoxContainer
 var _loading_bar: ProgressBar
 var _loading_label: Label
 var _active_overlay: IrisOverlay
+var _cutscene_amb_a: AudioStreamPlayer
+var _cutscene_amb_b: AudioStreamPlayer
+var _end_flash_sfx_played: bool = false
 
 
 func _ready() -> void:
@@ -117,6 +120,7 @@ func _ready() -> void:
 			_sequencer.force_finish(true)
 		return
 
+	_prepare_cutscene_audio()
 	_sequencer.setup(_active_config)
 	_update_layout()
 	_apply_visual_state()
@@ -244,7 +248,9 @@ func _path_exists(path: String) -> bool:
 
 
 func _on_slide_started(index: int) -> void:
-	_bind_slide_textures(_sequencer.current_slide())
+	var slide := _sequencer.current_slide()
+	_bind_slide_textures(slide)
+	_play_slide_audio(slide)
 	slide_started.emit(index)
 
 
@@ -341,6 +347,12 @@ func _apply_visual_state() -> void:
 	if _flash_rect.visible:
 		_flash_rect.color = slide.end_flash_color
 		_flash_rect.modulate.a = flash_a
+		if not _end_flash_sfx_played and flash_a >= 0.25 and slide.fx_preset == PrologueSlide.FxPreset.DIVE_CRASH:
+			_end_flash_sfx_played = true
+			_stop_cutscene_ambience()
+			var audio := _audio()
+			if audio != null and audio.has_method(&"play_file"):
+				audio.call(&"play_file", "res://assets/audio/sfx/explosions/explosion-big.ogg", &"SFX", 0.0, 0.0)
 
 	# Caption typewriter
 	if slide.caption.is_empty() or _sequencer.is_in_blackout():
@@ -360,6 +372,7 @@ func _on_skip_pressed() -> void:
 func _on_sequencer_finished(skipped: bool) -> void:
 	if _transitioning_out or _switched:
 		return
+	_stop_cutscene_ambience()
 	_was_skipped = skipped
 	_transitioning_out = true
 	_fade_elapsed = 0.0
@@ -531,9 +544,113 @@ func _build_loading_ui() -> void:
 
 
 func _exit_tree() -> void:
+	_stop_cutscene_ambience()
 	if _loading_started and not _switched and loader is DefaultLoader and not _next_path.is_empty():
 		if ResourceLoader.load_threaded_get_status(_next_path) == ResourceLoader.THREAD_LOAD_LOADED:
 			var _discarded := ResourceLoader.load_threaded_get(_next_path)
+
+
+# --- Audio Cutscene ---------------------------------------------------------
+
+func _audio() -> Node:
+	return get_node_or_null("/root/AudioManager")
+
+
+func _prepare_cutscene_audio() -> void:
+	var audio := _audio()
+	if audio != null:
+		if not overlay_mode and audio.has_method(&"stop_music"):
+			audio.call(&"stop_music")
+		if audio.has_method(&"stop_ambience"):
+			audio.call(&"stop_ambience", true)
+		if audio.has_method(&"stop_all_loops"):
+			audio.call(&"stop_all_loops")
+	if _cutscene_amb_a == null:
+		_cutscene_amb_a = AudioStreamPlayer.new()
+		_cutscene_amb_a.name = "CutsceneAmbienceA"
+		_cutscene_amb_a.bus = &"Ambience"
+		add_child(_cutscene_amb_a)
+	if _cutscene_amb_b == null:
+		_cutscene_amb_b = AudioStreamPlayer.new()
+		_cutscene_amb_b.name = "CutsceneAmbienceB"
+		_cutscene_amb_b.bus = &"Ambience"
+		add_child(_cutscene_amb_b)
+
+
+func _stop_cutscene_ambience() -> void:
+	if _cutscene_amb_a != null and is_instance_valid(_cutscene_amb_a):
+		_cutscene_amb_a.stop()
+	if _cutscene_amb_b != null and is_instance_valid(_cutscene_amb_b):
+		_cutscene_amb_b.stop()
+
+
+func _play_cutscene_loop(player: AudioStreamPlayer, path: String, volume_db: float) -> void:
+	if player == null or not is_instance_valid(player) or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		var dup := stream.duplicate() as AudioStreamOggVorbis
+		dup.loop = true
+		stream = dup
+	player.stream = stream
+	player.volume_db = volume_db
+	player.play()
+
+
+func _play_slide_audio(slide: PrologueSlide) -> void:
+	if _bypass_transition or slide == null:
+		return
+	_end_flash_sfx_played = false
+	_stop_cutscene_ambience()
+	var audio := _audio()
+	match slide.fx_preset:
+		PrologueSlide.FxPreset.STORM:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/rain.ogg", -6.0)
+			_play_cutscene_loop(_cutscene_amb_b, "res://assets/audio/ambience/wind.ogg", -8.0)
+			if audio != null and audio.has_method(&"play_file"):
+				audio.call(&"play_file", "res://assets/audio/sfx/magic/lightning.ogg", &"SFX", -3.0, 0.0)
+		PrologueSlide.FxPreset.COCKPIT_ALARM:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/rain.ogg", -10.0)
+			_play_cutscene_loop(_cutscene_amb_b, "res://assets/audio/ambience/wind.ogg", -10.0)
+			if audio != null and audio.has_method(&"play_file"):
+				audio.call(&"play_file", "res://assets/audio/sfx/moments/alarm.ogg", &"SFX", -4.0, 0.0)
+		PrologueSlide.FxPreset.DIVE_CRASH:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/wind.ogg", -4.0)
+		PrologueSlide.FxPreset.MORNING_SMOKE:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -7.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"dawn_transition", -4.0, 0.0)
+		PrologueSlide.FxPreset.ENDING_FLARE:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -8.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"flare_launch", 0.0, 0.0)
+		PrologueSlide.FxPreset.ENDING_SHIP:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -6.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"ship_horn", -1.0, 0.0)
+		PrologueSlide.FxPreset.ENDING_SAIL_AWAY:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -7.0)
+			_play_cutscene_loop(_cutscene_amb_b, "res://assets/audio/ambience/ambience_beach_wind.ogg", -10.0)
+			if audio != null and audio.has_method(&"play_sting"):
+				audio.call(&"play_sting", &"music_victory", -6.0, 10.0)
+		PrologueSlide.FxPreset.ENDING_SUNRISE:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -8.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"dawn_transition", -4.0, 0.0)
+		PrologueSlide.FxPreset.GAMEOVER_CAMPFIRE:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_night.ogg", -7.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"campfire_out", -2.0, 0.0)
+		PrologueSlide.FxPreset.GAMEOVER_SHIP_PASS:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_ocean.ogg", -7.0)
+			if audio != null and audio.has_method(&"play"):
+				audio.call(&"play", &"ship_horn", -10.0, 0.0)
+		PrologueSlide.FxPreset.GAMEOVER_SILENT_ISLAND:
+			_play_cutscene_loop(_cutscene_amb_a, "res://assets/audio/ambience/ambience_beach_wind.ogg", -8.0)
+			if audio != null and audio.has_method(&"play_music"):
+				audio.call(&"play_music", &"music_game_over", -5.0)
 
 
 func _viewport_size() -> Vector2:

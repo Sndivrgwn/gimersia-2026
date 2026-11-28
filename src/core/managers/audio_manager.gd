@@ -128,6 +128,20 @@ func play_ui(key: StringName, volume_db: float = 0.0) -> AudioStreamPlayer:
 	return play(key, volume_db, 0.02)
 
 
+## Putar file audio langsung dari path resource (mis. SFX khusus cutscene).
+func play_file(path: String, bus_name: StringName = BUS_SFX, volume_db: float = 0.0, pitch_variance: float = 0.0) -> AudioStreamPlayer:
+	var stream := _load_stream(path)
+	if stream == null:
+		return null
+	var player := _acquire_sfx_player()
+	player.stream = stream
+	player.bus = bus_name
+	player.volume_db = volume_db
+	player.pitch_scale = _random_pitch(pitch_variance)
+	player.play()
+	return player
+
+
 ## Putar cue dengan batas jarak waktu minimum agar tidak spam per frame.
 func play_throttled(
 	key: StringName,
