@@ -117,13 +117,10 @@ func _on_victory() -> void:
 		_banner.visible = false
 	if _arrow != null:
 		_arrow.visible = false
-	var summary := RunSummary.block_for(self)
-	var rescue_line := _rescue_time_line()
-	_victory_text = VICTORY_DETAIL + rescue_line + summary
+	_victory_text = VICTORY_TITLE
 	if _victory_detail != null:
-		# Fase 5: ringkasan run ikut ditampilkan di panel Victory.
-		_victory_detail.text = _victory_text
-		_victory_detail.visible = not rescue_line.is_empty() or not summary.is_empty()
+		_victory_detail.text = ""
+		_victory_detail.visible = false
 	if _should_play_ending_cutscene() and _start_ending_cutscene():
 		return
 	_show_victory_panel()
