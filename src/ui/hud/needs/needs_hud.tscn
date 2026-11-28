@@ -1,79 +1,46 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud/needs/needs_hud.gd" id="1_hud"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/02_panel/panel_walnut_stitched.png" id="2_panel"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_track_empty.png" id="3_track"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_fill_health.png" id="4_fill_hp"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_fill_hunger.png" id="5_fill_hunger"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_fill_hydration.png" id="6_fill_thirst"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_fill_stamina.png" id="7_fill_stamina"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/07_icon/icon_health.png" id="8_icon_hp"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/07_icon/icon_hunger.png" id="9_icon_hunger"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/07_icon/icon_hydration.png" id="10_icon_thirst"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/07_icon/icon_stamina.png" id="11_icon_stamina"]
-[ext_resource type="FontFile" path="res://assets/fonts/nunito/nunito_variable.ttf" id="12_nunito"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/gauge_track.png" id="2_track"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/gauge_fill_hp.png" id="3_fill_hp"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/gauge_fill_stamina.png" id="4_fill_stamina"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/gauge_fill_thirst.png" id="5_fill_thirst"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/gauge_fill_hunger.png" id="6_fill_hunger"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/icon_gauge_hp.png" id="7_icon_hp"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/icon_gauge_stamina.png" id="8_icon_stamina"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/icon_gauge_thirst.png" id="9_icon_thirst"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/gauge/icon_gauge_hunger.png" id="10_icon_hunger"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="11_nunito_bold"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-texture = ExtResource("2_panel")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_track"]
-texture = ExtResource("3_track")
-texture_margin_left = 18.0
-texture_margin_top = 14.0
-texture_margin_right = 18.0
-texture_margin_bottom = 14.0
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_hp"]
-texture = ExtResource("4_fill_hp")
-texture_margin_left = 12.0
-texture_margin_top = 8.0
-texture_margin_right = 12.0
-texture_margin_bottom = 8.0
-expand_margin_left = -4.0
-expand_margin_top = -4.0
-expand_margin_right = -4.0
-expand_margin_bottom = -4.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_hunger"]
-texture = ExtResource("5_fill_hunger")
-texture_margin_left = 12.0
-texture_margin_top = 8.0
-texture_margin_right = 12.0
-texture_margin_bottom = 8.0
-expand_margin_left = -4.0
-expand_margin_top = -4.0
-expand_margin_right = -4.0
-expand_margin_bottom = -4.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_thirst"]
-texture = ExtResource("6_fill_thirst")
-texture_margin_left = 12.0
-texture_margin_top = 8.0
-texture_margin_right = 12.0
-texture_margin_bottom = 8.0
-expand_margin_left = -4.0
-expand_margin_top = -4.0
-expand_margin_right = -4.0
-expand_margin_bottom = -4.0
+texture = ExtResource("3_fill_hp")
+texture_margin_left = 8.0
+texture_margin_top = 5.0
+texture_margin_right = 8.0
+texture_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_stamina"]
-texture = ExtResource("7_fill_stamina")
-texture_margin_left = 12.0
-texture_margin_top = 8.0
-texture_margin_right = 12.0
-texture_margin_bottom = 8.0
-expand_margin_left = -4.0
-expand_margin_top = -4.0
-expand_margin_right = -4.0
-expand_margin_bottom = -4.0
+texture = ExtResource("4_fill_stamina")
+texture_margin_left = 8.0
+texture_margin_top = 5.0
+texture_margin_right = 8.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_thirst"]
+texture = ExtResource("5_fill_thirst")
+texture_margin_left = 8.0
+texture_margin_top = 5.0
+texture_margin_right = 8.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill_hunger"]
+texture = ExtResource("6_fill_hunger")
+texture_margin_left = 8.0
+texture_margin_top = 5.0
+texture_margin_right = 8.0
+texture_margin_bottom = 5.0
 
 [node name="NeedsHUD" type="CanvasLayer"]
 layer = 10
@@ -88,173 +55,329 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Root"]
+[node name="VBox" type="VBoxContainer" parent="Root"]
 texture_filter = 2
 layout_mode = 1
 anchors_preset = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 324.0
-offset_bottom = 216.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 218.0
+offset_bottom = 148.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_constants/separation = 2
 
-[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+[node name="HP" type="Control" parent="Root/VBox"]
+custom_minimum_size = Vector2(204, 32)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
+[node name="Frame" type="NinePatchRect" parent="Root/VBox/HP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_track")
+patch_margin_left = 14
+patch_margin_top = 10
+patch_margin_right = 14
+patch_margin_bottom = 12
 
-[node name="HP" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
-layout_mode = 2
+[node name="BarArea" type="MarginContainer" parent="Root/VBox/HP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 7
 
-[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBox/HP"]
-custom_minimum_size = Vector2(26, 26)
+[node name="Content" type="Control" parent="Root/VBox/HP/BarArea"]
 layout_mode = 2
-size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("8_icon_hp")
-expand_mode = 1
-stretch_mode = 5
 
-[node name="Bar" type="ProgressBar" parent="Root/Panel/Margin/VBox/HP"]
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+[node name="Bar" type="ProgressBar" parent="Root/VBox/HP/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxTexture_track")
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
 theme_override_styles/fill = SubResource("StyleBoxTexture_fill_hp")
-value = 100.0
+max_value = 200.0
+value = 80.0
 show_percentage = false
 
-[node name="Value" type="Label" parent="Root/Panel/Margin/VBox/HP"]
-custom_minimum_size = Vector2(38, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.968627, 0.945098, 0.898039, 1)
-theme_override_fonts/font = ExtResource("12_nunito")
-theme_override_font_sizes/font_size = 16
-text = "100"
-horizontal_alignment = 2
-
-[node name="Hunger" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Root/VBox/HP/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 20.0
+offset_bottom = 7.0
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBox/Hunger"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("9_icon_hunger")
+texture = ExtResource("7_icon_hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Root/Panel/Margin/VBox/Hunger"]
-visible = false
-layout_mode = 2
-text = "Hunger"
-
-[node name="Bar" type="ProgressBar" parent="Root/Panel/Margin/VBox/Hunger"]
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+[node name="Value" type="Label" parent="Root/VBox/HP/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxTexture_track")
-theme_override_styles/fill = SubResource("StyleBoxTexture_fill_hunger")
-value = 100.0
-show_percentage = false
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("11_nunito_bold")
+theme_override_font_sizes/font_size = 12
+text = "80 / 200"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Value" type="Label" parent="Root/Panel/Margin/VBox/Hunger"]
-custom_minimum_size = Vector2(38, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.968627, 0.945098, 0.898039, 1)
-theme_override_fonts/font = ExtResource("12_nunito")
-theme_override_font_sizes/font_size = 16
-text = "100"
-horizontal_alignment = 2
-
-[node name="Thirst" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+[node name="Fatigue" type="Control" parent="Root/VBox"]
+custom_minimum_size = Vector2(204, 32)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBox/Thirst"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
+[node name="Frame" type="NinePatchRect" parent="Root/VBox/Fatigue"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_track")
+patch_margin_left = 14
+patch_margin_top = 10
+patch_margin_right = 14
+patch_margin_bottom = 12
+
+[node name="BarArea" type="MarginContainer" parent="Root/VBox/Fatigue"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("10_icon_thirst")
-expand_mode = 1
-stretch_mode = 5
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 7
 
-[node name="Name" type="Label" parent="Root/Panel/Margin/VBox/Thirst"]
-visible = false
-layout_mode = 2
-text = "Thirst"
-
-[node name="Bar" type="ProgressBar" parent="Root/Panel/Margin/VBox/Thirst"]
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxTexture_track")
-theme_override_styles/fill = SubResource("StyleBoxTexture_fill_thirst")
-value = 100.0
-show_percentage = false
-
-[node name="Value" type="Label" parent="Root/Panel/Margin/VBox/Thirst"]
-custom_minimum_size = Vector2(38, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.968627, 0.945098, 0.898039, 1)
-theme_override_fonts/font = ExtResource("12_nunito")
-theme_override_font_sizes/font_size = 16
-text = "100"
-horizontal_alignment = 2
-
-[node name="Fatigue" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+[node name="Content" type="Control" parent="Root/VBox/Fatigue/BarArea"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBox/Fatigue"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
+[node name="Bar" type="ProgressBar" parent="Root/VBox/Fatigue/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("11_icon_stamina")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="Root/Panel/Margin/VBox/Fatigue"]
-visible = false
-layout_mode = 2
-text = "Fatigue"
-
-[node name="Bar" type="ProgressBar" parent="Root/Panel/Margin/VBox/Fatigue"]
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxTexture_track")
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
 theme_override_styles/fill = SubResource("StyleBoxTexture_fill_stamina")
-value = 100.0
+max_value = 800.0
+value = 80.0
 show_percentage = false
 
-[node name="Value" type="Label" parent="Root/Panel/Margin/VBox/Fatigue"]
-custom_minimum_size = Vector2(38, 0)
+[node name="Icon" type="TextureRect" parent="Root/VBox/Fatigue/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 20.0
+offset_bottom = 7.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_icon_stamina")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Root/VBox/Fatigue/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("11_nunito_bold")
+theme_override_font_sizes/font_size = 12
+text = "80 / 800"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Thirst" type="Control" parent="Root/VBox"]
+custom_minimum_size = Vector2(204, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.968627, 0.945098, 0.898039, 1)
-theme_override_fonts/font = ExtResource("12_nunito")
-theme_override_font_sizes/font_size = 16
-text = "100"
-horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Root/VBox/Thirst"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_track")
+patch_margin_left = 14
+patch_margin_top = 10
+patch_margin_right = 14
+patch_margin_bottom = 12
+
+[node name="BarArea" type="MarginContainer" parent="Root/VBox/Thirst"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 7
+
+[node name="Content" type="Control" parent="Root/VBox/Thirst/BarArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bar" type="ProgressBar" parent="Root/VBox/Thirst/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/fill = SubResource("StyleBoxTexture_fill_thirst")
+max_value = 800.0
+value = 80.0
+show_percentage = false
+
+[node name="Icon" type="TextureRect" parent="Root/VBox/Thirst/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 20.0
+offset_bottom = 7.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_icon_thirst")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Root/VBox/Thirst/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("11_nunito_bold")
+theme_override_font_sizes/font_size = 12
+text = "80 / 800"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hunger" type="Control" parent="Root/VBox"]
+custom_minimum_size = Vector2(204, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Root/VBox/Hunger"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_track")
+patch_margin_left = 14
+patch_margin_top = 10
+patch_margin_right = 14
+patch_margin_bottom = 12
+
+[node name="BarArea" type="MarginContainer" parent="Root/VBox/Hunger"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 7
+
+[node name="Content" type="Control" parent="Root/VBox/Hunger/BarArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bar" type="ProgressBar" parent="Root/VBox/Hunger/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/fill = SubResource("StyleBoxTexture_fill_hunger")
+max_value = 800.0
+value = 80.0
+show_percentage = false
+
+[node name="Icon" type="TextureRect" parent="Root/VBox/Hunger/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 20.0
+offset_bottom = 7.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_icon_hunger")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Root/VBox/Hunger/BarArea/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243137, 0.152941, 0.101961, 1)
+theme_override_fonts/font = ExtResource("11_nunito_bold")
+theme_override_font_sizes/font_size = 12
+text = "80 / 800"
+horizontal_alignment = 1
+vertical_alignment = 1

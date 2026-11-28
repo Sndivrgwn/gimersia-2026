@@ -79,12 +79,11 @@
 [ext_resource type="Script" uid="uid://ca6bqo3c0h4kw" path="res://src/components/inventory/hotbar_selection_component.gd" id="77_hotbar_sel"]
 [ext_resource type="Script" uid="uid://d3ivfj1okkklg" path="res://src/components/visual/held_item_visual.gd" id="78_held_visual"]
 [ext_resource type="Script" uid="uid://cxugiifto8lww" path="res://src/core/managers/daily_run_stats.gd" id="79_daily_stats"]
-[ext_resource type="Script" uid="uid://bghw1u8netfjk" path="res://src/ui/hud/goals/daily_goal_hud.gd" id="80_goalhud"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="80_goalhud"]
 [ext_resource type="Script" uid="uid://cqyfx1hlx7yo8" path="res://src/ui/hud/recap/dawn_recap_hud.gd" id="81_recaphud"]
 [ext_resource type="Script" uid="uid://df6xbvwi2p7qm" path="res://src/components/visual/player_light.gd" id="82_playerlight"]
 [ext_resource type="Script" uid="uid://dae3mq0eipayt" path="res://src/ui/hud/compass/loot_arrow.gd" id="83_lootarrow"]
 [ext_resource type="Script" uid="uid://c4j3qwgalha0b" path="res://src/components/combat/target_indicator.gd" id="84_target"]
-[ext_resource type="Script" path="res://src/ui/hud/inventory/weapon_hud.gd" id="85_weaponhud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h"]
 size = Vector2(5000, 100)
@@ -343,9 +342,6 @@ show_survival_label = false
 
 [node name="HotbarHUD" parent="." unique_id=2008170450 instance=ExtResource("13_hotbarhud")]
 
-[node name="WeaponHUD" type="CanvasLayer" parent="."]
-script = ExtResource("85_weaponhud")
-
 [node name="InteractionHUD" parent="." unique_id=2085878612 instance=ExtResource("15_interactionhud")]
 
 [node name="ChestPanel" type="CanvasLayer" parent="." unique_id=644270553]
@@ -381,8 +377,7 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("74_protection")
 
-[node name="DailyGoalHUD" type="CanvasLayer" parent="." unique_id=1188667271]
-script = ExtResource("80_goalhud")
+[node name="DailyGoalHUD" parent="." unique_id=1188667271 instance=ExtResource("80_goalhud")]
 
 [node name="DawnRecapHUD" type="CanvasLayer" parent="." unique_id=278427627 node_paths=PackedStringArray("stats")]
 script = ExtResource("81_recaphud")

@@ -7,6 +7,8 @@ extends CanvasLayer
 
 const PLAYER_GROUP := &"player"
 const INTERACTOR_NAME := "InteractorComponent"
+const WORLD_RIGHT_OFFSET := 28.0
+const VIEWPORT_MARGIN := 8.0
 
 ## Opsional; bila kosong dicari lewat grup "player" -> InteractorComponent.
 @export var interactor: InteractorComponent
@@ -18,10 +20,13 @@ const INTERACTOR_NAME := "InteractorComponent"
 @onready var _prompt: Label = $Root/Panel/Margin/VBox/PromptRow/Prompt
 @onready var _bar: ProgressBar = $Root/Panel/Margin/VBox/Bar
 @onready var _blocked: Label = $Root/Panel/Margin/VBox/Blocked
-var _repair_panel: Control
-var _repair_label: Label
-var _repair_bar: ProgressBar
-var _repair_blocked: Label
+@onready var _repair_panel: Control = get_node_or_null("Root/RepairPanel") as Control
+@onready var _repair_label: Label = get_node_or_null("Root/RepairPanel/VBox/Prompt") as Label
+@onready var _repair_bar: ProgressBar = get_node_or_null("Root/RepairPanel/VBox/Bar") as ProgressBar
+@onready var _repair_blocked: Label = get_node_or_null("Root/RepairPanel/VBox/Blocked") as Label
+
+var _current_target: Interactable
+var _current_repair_target: CampStructure
 
 
 func _ready() -> void:
@@ -46,11 +51,38 @@ func _ready() -> void:
 	_setup_repair()
 
 
+func _process(_delta: float) -> void:
+	if _panel != null and _panel.visible and is_instance_valid(_current_target):
+		_position_panel_near(_panel, _current_target)
+	if _repair_panel != null and _repair_panel.visible and is_instance_valid(_current_repair_target):
+		_position_panel_near(_repair_panel, _current_repair_target)
+
+
 func _on_target_changed(target: Interactable) -> void:
+	_current_target = target
 	_panel.visible = target != null
 	_blocked.text = ""
 	_blocked.visible = false
 	_prompt.text = "" if target == null else _format_prompt(target.get_prompt(interactor))
+	if target != null:
+		_panel.reset_size()
+		_position_panel_near(_panel, target)
+
+
+func _position_panel_near(panel: Control, target: Node) -> void:
+	if panel == null or not (target is CanvasItem):
+		return
+	var canvas_item := target as CanvasItem
+	if not canvas_item.is_inside_tree():
+		return
+	var screen_pos := canvas_item.get_global_transform_with_canvas().origin
+	var pos := Vector2(screen_pos.x + WORLD_RIGHT_OFFSET, screen_pos.y - panel.size.y * 0.5)
+	var vp := get_viewport()
+	if vp != null:
+		var vp_size := vp.get_visible_rect().size
+		pos.x = clampf(pos.x, VIEWPORT_MARGIN, maxf(VIEWPORT_MARGIN, vp_size.x - panel.size.x - VIEWPORT_MARGIN))
+		pos.y = clampf(pos.y, VIEWPORT_MARGIN, maxf(VIEWPORT_MARGIN, vp_size.y - panel.size.y - VIEWPORT_MARGIN))
+	panel.position = pos
 
 
 func _format_prompt(raw: String) -> String:
@@ -81,7 +113,6 @@ func _on_finished(_target: Interactable) -> void:
 # --- Repair (additive) ------------------------------------------------------
 
 func _setup_repair() -> void:
-	_build_repair_ui()
 	if repair_component == null:
 		repair_component = _find_repair_component()
 	if repair_component == null:
@@ -94,47 +125,8 @@ func _setup_repair() -> void:
 	_on_repair_target_changed(repair_component.get_target())
 
 
-func _build_repair_ui() -> void:
-	if _repair_panel != null:
-		return
-	var root := get_node_or_null("Root") as Control
-	if root == null:
-		return
-
-	_repair_panel = Control.new()
-	_repair_panel.name = "RepairPanel"
-	_repair_panel.position = Vector2(20.0, 218.0)
-	_repair_panel.size = Vector2(320.0, 56.0)
-	_repair_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_repair_panel.visible = false
-	root.add_child(_repair_panel)
-
-	_repair_label = Label.new()
-	_repair_label.name = "Prompt"
-	_repair_label.size = Vector2(300.0, 18.0)
-	_repair_label.add_theme_font_size_override("font_size", 12)
-	_repair_panel.add_child(_repair_label)
-
-	_repair_bar = ProgressBar.new()
-	_repair_bar.name = "Bar"
-	_repair_bar.position = Vector2(0.0, 20.0)
-	_repair_bar.size = Vector2(160.0, 10.0)
-	_repair_bar.max_value = 1.0
-	_repair_bar.value = 0.0
-	_repair_bar.show_percentage = false
-	_repair_bar.visible = false
-	_repair_panel.add_child(_repair_bar)
-
-	_repair_blocked = Label.new()
-	_repair_blocked.name = "Blocked"
-	_repair_blocked.position = Vector2(0.0, 32.0)
-	_repair_blocked.size = Vector2(300.0, 18.0)
-	_repair_blocked.add_theme_font_size_override("font_size", 11)
-	_repair_blocked.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45, 1.0))
-	_repair_panel.add_child(_repair_blocked)
-
-
 func _on_repair_target_changed(structure: CampStructure) -> void:
+	_current_repair_target = structure
 	if _repair_panel == null:
 		return
 	_repair_panel.visible = structure != null
@@ -146,6 +138,9 @@ func _on_repair_target_changed(structure: CampStructure) -> void:
 	if _repair_bar != null:
 		_repair_bar.value = 0.0
 		_repair_bar.visible = false
+	if structure != null:
+		_repair_panel.reset_size()
+		_position_panel_near(_repair_panel, structure)
 
 
 func _on_repair_progress(ratio: float) -> void:

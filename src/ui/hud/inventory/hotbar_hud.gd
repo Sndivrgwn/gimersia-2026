@@ -22,6 +22,9 @@ const SLOT_PATHS: Array[String] = [
 ## Opsional; bila kosong dicari lewat grup "player" -> InventoryComponent.
 @export var inventory: InventoryComponent
 @export var selection: HotbarSelectionComponent
+@export var selected_style: StyleBox
+
+@onready var _held_label: Label = get_node_or_null("Root/HeldLabel") as Label
 
 var _keys: Array[Label] = []
 var _names: Array[Label] = []
@@ -29,8 +32,6 @@ var _counts: Array[Label] = []
 var _icons: Array[TextureRect] = []
 var _slot_panels: Array[PanelContainer] = []
 var _slot_normal_style: StyleBox
-var _slot_selected_style: StyleBoxTexture
-var _held_label: Label
 var _selected_index: int = 0
 
 
@@ -60,20 +61,13 @@ func refresh() -> void:
 
 ## Mission 10 Phase 3: sorot slot terpilih + label nama/jumlah item di atas.
 func _refresh_selection() -> void:
-	if selection == null and inventory != null:
+	if selection == null and inventory != null and inventory.get_parent() != null:
 		set_selection(inventory.get_parent().get_node_or_null("HotbarSelectionComponent") as HotbarSelectionComponent)
-	if _held_label == null:
-		_build_held_label()
 	for index in _icons.size():
 		var selected := selection != null and selection.selected_index == index
 		_icons[index].modulate = Color(1, 1, 1, 1) if selected else Color(1, 1, 1, 0.72)
-		if index < _keys.size() and _keys[index] != null:
-			_keys[index].add_theme_color_override(
-				"font_color",
-				Color(1.0, 0.86, 0.35, 1.0) if selected else Color(0.88, 0.84, 0.76, 0.85)
-			)
 		if index < _slot_panels.size() and _slot_panels[index] != null:
-			var style := _slot_selected_style if selected and _slot_selected_style != null else _slot_normal_style
+			var style := selected_style if selected and selected_style != null else _slot_normal_style
 			if style != null:
 				_slot_panels[index].add_theme_stylebox_override(&"panel", style)
 			if selected and selection != null and selection.selected_index != _selected_index:
@@ -110,40 +104,7 @@ func get_selected_index() -> int:
 	return _selected_index
 
 
-func _build_held_label() -> void:
-	_held_label = Label.new()
-	_held_label.name = "HeldLabel"
-	_held_label.add_theme_font_size_override("font_size", 15)
-	_held_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82, 1.0))
-	_held_label.add_theme_color_override("font_outline_color", Color(0.14, 0.09, 0.05, 0.95))
-	_held_label.add_theme_constant_override("outline_size", 3)
-	_held_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_held_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_held_label.offset_top = -158.0
-	_held_label.offset_bottom = -136.0
-	_held_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_held_label)
-
-
 func _collect_slots() -> void:
-	var sel_path := "res://assets/textures/ui/05_slot/slot_item_selected.png"
-	if ResourceLoader.exists(sel_path):
-		var tex := load(sel_path) as Texture2D
-		if tex != null:
-			_slot_selected_style = StyleBoxTexture.new()
-			_slot_selected_style.texture = tex
-			_slot_selected_style.texture_margin_left = 14.0
-			_slot_selected_style.texture_margin_top = 14.0
-			_slot_selected_style.texture_margin_right = 14.0
-			_slot_selected_style.texture_margin_bottom = 14.0
-			_slot_selected_style.content_margin_left = 10.0
-			_slot_selected_style.content_margin_top = 10.0
-			_slot_selected_style.content_margin_right = 10.0
-			_slot_selected_style.content_margin_bottom = 10.0
-			_slot_selected_style.expand_margin_left = 4.0
-			_slot_selected_style.expand_margin_top = 4.0
-			_slot_selected_style.expand_margin_right = 4.0
-			_slot_selected_style.expand_margin_bottom = 4.0
 	for path in SLOT_PATHS:
 		var slot := get_node_or_null(path)
 		if slot == null:
@@ -169,11 +130,13 @@ func _refresh_slot(index: int) -> void:
 	if item == null or count <= 0:
 		_names[index].text = "-"
 		_counts[index].text = ""
+		_counts[index].visible = false
 		_icons[index].visible = false
 		return
 
 	_names[index].text = item.display_name
 	_counts[index].text = "x%d" % count
+	_counts[index].visible = true
 	var icon := item.get_icon()
 	_icons[index].visible = icon != null
 	if icon != null:
