@@ -1387,6 +1387,29 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `advance_hint` | String | Klik / Spasi: Lanjut  •  Esc: Lewati |
 | `fade_to_game_seconds` | float | 0.45 |
 
+### `res://src/data/configs/ui/gameover_config.tres`
+
+- Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `enabled` | bool | true |
+| `dev_skip` | bool | false |
+| `slides` | Array | [3 item] |
+| `next_scene_path` | String | res://src/ui/menus/main_menu_animated.tscn |
+| `background_color` | lain | (0.03, 0.03, 0.04, 1.0) |
+| `letterbox_height_ratio` | float | 0.09 |
+| `skip_enabled` | bool | true |
+| `skip_label` | String | Lewati >> |
+| `advance_hint` | String | Klik / Spasi: Lanjut  •  Esc: Lewati |
+| `fade_to_game_seconds` | float | 0.45 |
+
 ### `res://src/data/configs/ui/prologue_config.tres`
 
 - Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
@@ -1874,7 +1897,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Bambu |
 | `description` | String | Bambu ringan dari tepi sungai. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -1901,7 +1925,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Beri |
 | `description` | String | Buah beri hutan. +12 Hunger, +10 Fatigue. |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/berry.tres::Resource_ef... |
 | `use_result` | Resource | — |
@@ -1928,7 +1953,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Air Matang |
 | `description` | String | Air rebusan. +60 Thirst tanpa penalti Hunger. |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/boiled_water.tres::Reso... |
 | `use_result` | Resource | — |
@@ -1955,7 +1981,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Tulang |
 | `description` | String | Tulang hewan; bahan senjata dan kaldu. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -1982,7 +2009,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Kaldu Tulang |
 | `description` | String | Kaldu hangat. +35 Hunger, +40 Thirst, +1 HP/d... |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/bone_broth.tres::Resour... |
 | `use_result` | Resource | — |
@@ -2009,7 +2037,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Tombak Tulang |
 | `description` | String | Tombak bermata tulang. Menyebabkan Bleed (bel... |
 | `category` | int | 2 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2037,6 +2066,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `description` | String | Catatan pilot tentang penerbangan yang gagal ... |
 | `category` | int | 5 |
 | `max_stack` | int | 1 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2063,7 +2093,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Kelapa |
 | `description` | String | Kelapa segar. +10 Hunger, +30 Thirst, +10 Fat... |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/coconut.tres::Resource_... |
 | `use_result` | Resource | — |
@@ -2090,7 +2121,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Daging Matang |
 | `description` | String | Daging panggang. +45 Hunger, +15 HP. |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/cooked_meat.tres::Resou... |
 | `use_result` | Resource | — |
@@ -2117,7 +2149,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Serat |
 | `description` | String | Serat tumbuhan untuk ikatan dan kain. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2144,7 +2177,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Perban Herbal |
 | `description` | String | Perban dari serat dan beri. +35 HP. |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/herbal_bandage.tres::Re... |
 | `use_result` | Resource | — |
@@ -2171,7 +2205,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Kulit |
 | `description` | String | Kulit hewan; bahan armor dan wadah air. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2198,7 +2233,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Rompi Kulit |
 | `description` | String | Rompi kulit: -20% damage diterima, +15 max HP. |
 | `category` | int | 4 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2225,7 +2261,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Daging Mentah |
 | `description` | String | Daging mentah. +15 Hunger, -10 Thirst. Masak ... |
 | `category` | int | 1 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/raw_meat.tres::Resource... |
 | `use_result` | Resource | — |
@@ -2253,6 +2290,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `description` | String | Suar untuk memanggil kapal penyelamat di Hari... |
 | `category` | int | 5 |
 | `max_stack` | int | 1 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2279,7 +2317,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Batu |
 | `description` | String | Batu keras untuk alat dan struktur. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2306,7 +2345,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Kapak Batu |
 | `description` | String | Alat untuk menebang pohon. Hanya kepemilikan;... |
 | `category` | int | 3 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2333,7 +2373,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Beliung Batu |
 | `description` | String | Alat untuk menambang batu. Hanya kepemilikan;... |
 | `category` | int | 3 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2360,7 +2401,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Tombak Batu |
 | `description` | String | Tombak bermata batu. |
 | `category` | int | 2 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2387,7 +2429,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Obor |
 | `description` | String | Pilih di hotbar saat malam: cahaya pemain mel... |
 | `category` | int | 5 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2415,6 +2458,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `description` | String | Wadah air kulit berisi 3 tegukan. Pakai untuk... |
 | `category` | int | 1 |
 | `max_stack` | int | 1 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | (res://src/data/items/waterskin.tres::Resourc... |
 | `use_result` | Resource | (res://src/data/items/waterskin_empty.tres):<... |
@@ -2442,6 +2486,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `description` | String | Kantung air kulit yang sudah kosong. Isi ulan... |
 | `category` | int | 5 |
 | `max_stack` | int | 1 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2468,7 +2513,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Kayu |
 | `description` | String | Batang kayu untuk membangun dan membuat alat. |
 | `category` | int | 0 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2495,7 +2541,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `display_name` | String | Tombak Kayu |
 | `description` | String | Tombak kayu sederhana. |
 | `category` | int | 2 |
-| `max_stack` | int | 20 |
+| `max_stack` | int | 99 |
+| `weight` | float | 0.50 |
 | `icon` | Resource | — |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
@@ -2784,15 +2831,15 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | Field | Tipe | Nilai |
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
-| `content_margin_left` | float | 12.00 |
-| `content_margin_top` | float | 6.00 |
-| `content_margin_right` | float | 12.00 |
-| `content_margin_bottom` | float | 6.00 |
-| `texture` | Resource | (res://assets/textures/ui/03_button/button_pr... |
-| `texture_margin_left` | float | 22.00 |
-| `texture_margin_top` | float | 22.00 |
-| `texture_margin_right` | float | 22.00 |
-| `texture_margin_bottom` | float | 22.00 |
+| `content_margin_left` | float | 18.00 |
+| `content_margin_top` | float | 8.00 |
+| `content_margin_right` | float | 18.00 |
+| `content_margin_bottom` | float | 10.00 |
+| `texture` | Resource | (res://assets/textures/ui/03_button/button_cr... |
+| `texture_margin_left` | float | 18.00 |
+| `texture_margin_top` | float | 12.00 |
+| `texture_margin_right` | float | 18.00 |
+| `texture_margin_bottom` | float | 14.00 |
 | `expand_margin_left` | float | 0.00 |
 | `expand_margin_top` | float | 0.00 |
 | `expand_margin_right` | float | 0.00 |
@@ -2815,15 +2862,15 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | Field | Tipe | Nilai |
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
-| `content_margin_left` | float | 12.00 |
-| `content_margin_top` | float | 6.00 |
-| `content_margin_right` | float | 12.00 |
-| `content_margin_bottom` | float | 6.00 |
-| `texture` | Resource | (res://assets/textures/ui/03_button/button_pr... |
-| `texture_margin_left` | float | 22.00 |
-| `texture_margin_top` | float | 22.00 |
-| `texture_margin_right` | float | 22.00 |
-| `texture_margin_bottom` | float | 22.00 |
+| `content_margin_left` | float | 18.00 |
+| `content_margin_top` | float | 8.00 |
+| `content_margin_right` | float | 18.00 |
+| `content_margin_bottom` | float | 10.00 |
+| `texture` | Resource | (res://assets/textures/ui/03_button/button_cr... |
+| `texture_margin_left` | float | 18.00 |
+| `texture_margin_top` | float | 12.00 |
+| `texture_margin_right` | float | 18.00 |
+| `texture_margin_bottom` | float | 14.00 |
 | `expand_margin_left` | float | 0.00 |
 | `expand_margin_top` | float | 0.00 |
 | `expand_margin_right` | float | 0.00 |
@@ -2831,7 +2878,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `axis_stretch_horizontal` | int | 0 |
 | `axis_stretch_vertical` | int | 0 |
 | `region_rect` | lain | [P: (0.0, 0.0), S: (0.0, 0.0)] |
-| `modulate_color` | lain | (1.0, 1.0, 1.0, 1.0) |
+| `modulate_color` | lain | (1.06, 1.06, 1.02, 1.0) |
 | `draw_center` | bool | true |
 
 ### `res://src/ui/panels/inventory/styles/button_normal.tres`
@@ -2846,15 +2893,15 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | Field | Tipe | Nilai |
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
-| `content_margin_left` | float | 12.00 |
-| `content_margin_top` | float | 6.00 |
-| `content_margin_right` | float | 12.00 |
-| `content_margin_bottom` | float | 6.00 |
-| `texture` | Resource | (res://assets/textures/ui/03_button/button_pr... |
-| `texture_margin_left` | float | 22.00 |
-| `texture_margin_top` | float | 22.00 |
-| `texture_margin_right` | float | 22.00 |
-| `texture_margin_bottom` | float | 22.00 |
+| `content_margin_left` | float | 18.00 |
+| `content_margin_top` | float | 8.00 |
+| `content_margin_right` | float | 18.00 |
+| `content_margin_bottom` | float | 10.00 |
+| `texture` | Resource | (res://assets/textures/ui/03_button/button_cr... |
+| `texture_margin_left` | float | 18.00 |
+| `texture_margin_top` | float | 12.00 |
+| `texture_margin_right` | float | 18.00 |
+| `texture_margin_bottom` | float | 14.00 |
 | `expand_margin_left` | float | 0.00 |
 | `expand_margin_top` | float | 0.00 |
 | `expand_margin_right` | float | 0.00 |
@@ -2877,15 +2924,15 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | Field | Tipe | Nilai |
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
-| `content_margin_left` | float | 12.00 |
-| `content_margin_top` | float | 6.00 |
-| `content_margin_right` | float | 12.00 |
-| `content_margin_bottom` | float | 6.00 |
-| `texture` | Resource | (res://assets/textures/ui/03_button/button_pr... |
-| `texture_margin_left` | float | 22.00 |
-| `texture_margin_top` | float | 22.00 |
-| `texture_margin_right` | float | 22.00 |
-| `texture_margin_bottom` | float | 22.00 |
+| `content_margin_left` | float | 18.00 |
+| `content_margin_top` | float | 10.00 |
+| `content_margin_right` | float | 18.00 |
+| `content_margin_bottom` | float | 8.00 |
+| `texture` | Resource | (res://assets/textures/ui/03_button/button_cr... |
+| `texture_margin_left` | float | 18.00 |
+| `texture_margin_top` | float | 12.00 |
+| `texture_margin_right` | float | 18.00 |
+| `texture_margin_bottom` | float | 14.00 |
 | `expand_margin_left` | float | 0.00 |
 | `expand_margin_top` | float | 0.00 |
 | `expand_margin_right` | float | 0.00 |
@@ -2893,7 +2940,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `axis_stretch_horizontal` | int | 0 |
 | `axis_stretch_vertical` | int | 0 |
 | `region_rect` | lain | [P: (0.0, 0.0), S: (0.0, 0.0)] |
-| `modulate_color` | lain | (1.0, 1.0, 1.0, 1.0) |
+| `modulate_color` | lain | (0.92, 0.92, 0.9, 1.0) |
 | `draw_center` | bool | true |
 
 ### `res://src/ui/panels/inventory/styles/frame_cream.tres`
@@ -2970,9 +3017,9 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | Field | Tipe | Nilai |
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
-| `content_margin_left` | float | 28.00 |
+| `content_margin_left` | float | 22.00 |
 | `content_margin_top` | float | 14.00 |
-| `content_margin_right` | float | 28.00 |
+| `content_margin_right` | float | 22.00 |
 | `content_margin_bottom` | float | 14.00 |
 | `texture` | Resource | (res://assets/textures/ui/02_panel/panel_crea... |
 | `texture_margin_left` | float | 34.00 |
@@ -3372,6 +3419,14 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `CheckBox/styles/hover_pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
 | `CheckBox/styles/normal` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
 | `CheckBox/styles/pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
+| `ChipBad/base_type` | StringName | PanelContainer |
+| `ChipBad/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_chi... |
+| `ChipGood/base_type` | StringName | PanelContainer |
+| `ChipGood/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_chi... |
+| `ChipLabel/base_type` | StringName | Label |
+| `ChipLabel/colors/font_color` | lain | (0.243, 0.153, 0.102, 1.0) |
+| `ChipLabel/font_sizes/font_size` | int | 13 |
+| `ChipLabel/fonts/font` | Resource | (res://assets/fonts/nunito/Nunito-Bold.ttf):<... |
 | `CloseXButton/base_type` | StringName | Button |
 | `CloseXButton/styles/disabled` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
 | `CloseXButton/styles/focus` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
@@ -3394,6 +3449,10 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `DangerTitleLabel/colors/font_color` | lain | (0.898, 0.541, 0.451, 1.0) |
 | `DangerTitleLabel/font_sizes/font_size` | int | 40 |
 | `DangerTitleLabel/fonts/font` | Resource | (res://assets/fonts/fredoka/fredoka_variable.... |
+| `EndgameBodyLabel/base_type` | StringName | Label |
+| `EndgameBodyLabel/colors/font_color` | lain | (0.522, 0.427, 0.357, 1.0) |
+| `EndgameBodyLabel/font_sizes/font_size` | int | 20 |
+| `EndgameBodyLabel/fonts/font` | Resource | (res://assets/fonts/nunito/Nunito-Medium.ttf)... |
 | `EyebrowLabel/base_type` | StringName | Label |
 | `EyebrowLabel/colors/font_color` | lain | (0.922, 0.761, 0.451, 1.0) |
 | `EyebrowLabel/colors/font_outline_color` | lain | (0.243, 0.153, 0.102, 1.0) |
@@ -3425,6 +3484,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `PanelCard/base_type` | StringName | PanelContainer |
 | `PanelCard/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelContainer/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
+| `PanelJeda/base_type` | StringName | PanelContainer |
+| `PanelJeda/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelKontrol/base_type` | StringName | PanelContainer |
 | `PanelKontrol/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelPlain/base_type` | StringName | PanelContainer |
@@ -3459,6 +3520,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `SlotPanel/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_slo... |
 | `SlotPanelSelected/base_type` | StringName | PanelContainer |
 | `SlotPanelSelected/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_slo... |
+| `TooltipPanel/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_too... |
 | `VScrollBar/styles/grabber` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
 | `VScrollBar/styles/grabber_highlight` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
 | `VScrollBar/styles/grabber_pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |

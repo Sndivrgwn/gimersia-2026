@@ -240,6 +240,7 @@ func _bind_slide_textures(slide: PrologueSlide) -> void:
 			or slide.fx_preset == PrologueSlide.FxPreset.DIVE_CRASH
 			or slide.fx_preset == PrologueSlide.FxPreset.ENDING_FLARE
 			or slide.fx_preset == PrologueSlide.FxPreset.ENDING_SHIP
+			or slide.fx_preset == PrologueSlide.FxPreset.GAMEOVER_SHIP_PASS
 		)
 	)
 	_subject_texture.texture = slide.subject_texture

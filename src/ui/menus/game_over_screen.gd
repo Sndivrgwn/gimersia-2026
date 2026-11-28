@@ -10,12 +10,20 @@ signal main_menu_requested
 const TITLE := "Kalah"
 const DETAIL := "Tidak ada kesempatan respawn tersisa."
 const UiMotion := preload("res://src/ui/fx/ui_motion.gd")
+const GAMEOVER_CUTSCENE_PATH := "res://src/ui/menus/gameover_cutscene.tscn"
+const GAMEOVER_CONFIG_PATH := "res://src/data/configs/ui/gameover_config.tres"
+const ENV_SKIP_GAMEOVER := "GIMERSIA_SKIP_GAMEOVER"
+
+## Memaksa cutscene Game Over tetap diputar saat headless (khusus untuk unit test).
+var force_gameover_cutscene_in_headless: bool = false
 
 var _panel: Control
 var _title: Label
 var _detail: Label
 var _restart_button: Button
 var _menu_button: Button
+var _cutscene_layer: CanvasLayer
+var _cutscene: PrologueCutscene
 
 
 func _ready() -> void:
@@ -30,12 +38,70 @@ func _ready() -> void:
 # --- API --------------------------------------------------------------------
 
 func show_screen() -> void:
+	_refresh_detail()
+	if _should_play_gameover_cutscene() and _start_gameover_cutscene():
+		return
+	_reveal_panel()
+
+
+func _reveal_panel() -> void:
 	visible = true
 	if _panel != null:
 		UiMotion.pop_in(_panel)
-	_refresh_detail()
 	if _restart_button != null:
 		_restart_button.grab_focus()
+
+
+func is_gameover_cutscene_playing() -> bool:
+	return _cutscene != null and is_instance_valid(_cutscene)
+
+
+func get_gameover_cutscene() -> PrologueCutscene:
+	return _cutscene if is_instance_valid(_cutscene) else null
+
+
+func _should_play_gameover_cutscene() -> bool:
+	if OS.get_environment(ENV_SKIP_GAMEOVER) == "1":
+		return false
+	if DisplayServer.get_name() == "headless" and not force_gameover_cutscene_in_headless:
+		return false
+	if not ResourceLoader.exists(GAMEOVER_CUTSCENE_PATH):
+		return false
+	if ResourceLoader.exists(GAMEOVER_CONFIG_PATH):
+		var cfg := ResourceLoader.load(GAMEOVER_CONFIG_PATH) as PrologueConfig
+		if cfg != null and (not cfg.enabled or cfg.dev_skip or cfg.slides.is_empty()):
+			return false
+	return true
+
+
+func _start_gameover_cutscene() -> bool:
+	if is_gameover_cutscene_playing():
+		return true
+	var packed := ResourceLoader.load(GAMEOVER_CUTSCENE_PATH) as PackedScene
+	if packed == null:
+		return false
+	var cutscene := packed.instantiate() as PrologueCutscene
+	if cutscene == null:
+		return false
+	cutscene.overlay_mode = true
+	cutscene.finished.connect(_on_gameover_cutscene_finished, CONNECT_ONE_SHOT)
+
+	_cutscene_layer = CanvasLayer.new()
+	_cutscene_layer.name = "GameOverCutsceneLayer"
+	_cutscene_layer.layer = 35
+	_cutscene_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_cutscene_layer)
+	_cutscene_layer.add_child(cutscene)
+	_cutscene = cutscene
+	return true
+
+
+func _on_gameover_cutscene_finished(_skipped: bool) -> void:
+	if _cutscene_layer != null and is_instance_valid(_cutscene_layer):
+		_cutscene_layer.queue_free()
+	_cutscene_layer = null
+	_cutscene = null
+	_reveal_panel()
 
 
 func show_game_over() -> void:

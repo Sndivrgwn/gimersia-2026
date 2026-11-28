@@ -72,6 +72,12 @@ func _draw_background_fallback(s: Vector2) -> void:
 			_draw_bg_ending_sail_away(s)
 		PrologueSlide.FxPreset.ENDING_SUNRISE:
 			_draw_bg_ending_sunrise(s)
+		PrologueSlide.FxPreset.GAMEOVER_CAMPFIRE:
+			_draw_bg_gameover_campfire(s)
+		PrologueSlide.FxPreset.GAMEOVER_SHIP_PASS:
+			_draw_bg_gameover_ship_pass(s)
+		PrologueSlide.FxPreset.GAMEOVER_SILENT_ISLAND:
+			_draw_bg_gameover_silent_island(s)
 		_:
 			draw_rect(Rect2(Vector2.ZERO, s), Color(0.08, 0.09, 0.12, 1.0))
 
@@ -268,6 +274,9 @@ func _draw_subject_fallback(s: Vector2) -> void:
 	if preset == PrologueSlide.FxPreset.ENDING_SHIP:
 		_draw_subject_ship(s)
 		return
+	if preset == PrologueSlide.FxPreset.GAMEOVER_SHIP_PASS:
+		_draw_subject_ship_dark(s)
+		return
 	if preset != PrologueSlide.FxPreset.STORM and preset != PrologueSlide.FxPreset.DIVE_CRASH:
 		return
 	var c := s * 0.5
@@ -338,6 +347,12 @@ func _draw_atmosphere_overlay(s: Vector2) -> void:
 			_draw_ending_deck_and_birds(s)
 		PrologueSlide.FxPreset.ENDING_SUNRISE:
 			_draw_ending_sun_motes(s)
+		PrologueSlide.FxPreset.GAMEOVER_CAMPFIRE:
+			_draw_gameover_embers(s)
+		PrologueSlide.FxPreset.GAMEOVER_SHIP_PASS:
+			_draw_gameover_fog_and_beam(s)
+		PrologueSlide.FxPreset.GAMEOVER_SILENT_ISLAND:
+			_draw_gameover_drizzle_and_mist(s)
 
 
 func _draw_rain(s: Vector2, count: int, col: Color) -> void:
@@ -562,3 +577,151 @@ func _draw_ending_sun_motes(s: Vector2) -> void:
 		var sy := fmod(float(i) * 71.3 - elapsed * 18.0 + s.y * 4.0, s.y)
 		var pulse := 0.4 + 0.6 * sin(elapsed * 2.5 + float(i))
 		draw_circle(Vector2(sx, sy), 3.0 + float(i % 3), Color(1.0, 0.94, 0.72, 0.25 * pulse))
+
+
+# --- Game Over Background & Subject Fallbacks -------------------------------
+
+func _draw_bg_gameover_campfire(s: Vector2) -> void:
+	# Malam gelap dan dingin di camp
+	draw_rect(Rect2(Vector2.ZERO, s), Color(0.03, 0.04, 0.07, 1.0))
+	var horizon := s.y * 0.48
+	draw_rect(Rect2(Vector2(0.0, horizon), Vector2(s.x, s.y - horizon)), Color(0.06, 0.07, 0.08, 1.0))
+
+	# Siluet hutan malam mengelilingi camp
+	var trees := PackedVector2Array([Vector2(0.0, horizon + 12.0)])
+	for i in range(17):
+		var tx := float(i) * (s.x / 16.0)
+		var peak := 46.0 + float((i * 23) % 42)
+		trees.append(Vector2(tx, horizon - peak))
+	trees.append(Vector2(s.x, horizon + 12.0))
+	draw_colored_polygon(trees, Color(0.02, 0.03, 0.05, 1.0))
+
+	# Tumpukan kayu & batu api unggun di tengah-bawah
+	var cx := s.x * 0.50
+	var cy := s.y * 0.66
+	var ember_life := clampf(1.0 - progress * 1.15, 0.0, 1.0)
+	if ember_life > 0.01:
+		var flicker := 0.75 + 0.25 * sin(elapsed * 14.0)
+		draw_circle(Vector2(cx, cy), 140.0 * ember_life * flicker, Color(0.75, 0.24, 0.08, 0.22 * ember_life))
+		draw_circle(Vector2(cx, cy), 64.0 * ember_life * flicker, Color(0.95, 0.36, 0.10, 0.35 * ember_life))
+
+	# Batu melingkar + kayu hangus
+	for i in range(7):
+		var angle := float(i) * (TAU / 7.0)
+		var rx := cx + cos(angle) * 44.0
+		var ry := cy + sin(angle) * 20.0 + 8.0
+		draw_circle(Vector2(rx, ry), 11.0, Color(0.14, 0.14, 0.16, 1.0))
+	draw_line(Vector2(cx - 34.0, cy + 8.0), Vector2(cx + 30.0, cy - 4.0), Color(0.12, 0.10, 0.09, 1.0), 8.0)
+	draw_line(Vector2(cx - 28.0, cy - 6.0), Vector2(cx + 32.0, cy + 10.0), Color(0.10, 0.08, 0.08, 1.0), 8.0)
+	if ember_life > 0.05:
+		draw_circle(Vector2(cx, cy + 2.0), 14.0 * ember_life, Color(1.0, 0.32, 0.08, 0.85 * ember_life))
+
+
+func _draw_bg_gameover_ship_pass(s: Vector2) -> void:
+	# Langit malam berkabut & laut gelap
+	draw_rect(Rect2(Vector2.ZERO, s), Color(0.04, 0.06, 0.10, 1.0))
+	var horizon := s.y * 0.52
+	draw_rect(Rect2(Vector2(0.0, horizon), Vector2(s.x, s.y - horizon)), Color(0.03, 0.07, 0.12, 1.0))
+	# Siluet pantai gelap di bawah (Tiang Suar padam)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(0.0, s.y * 0.80),
+		Vector2(s.x * 0.40, s.y * 0.77),
+		Vector2(s.x * 0.75, s.y * 0.79),
+		Vector2(s.x, s.y * 0.82),
+		Vector2(s.x, s.y),
+		Vector2(0.0, s.y),
+	]), Color(0.05, 0.06, 0.07, 1.0))
+	# Tiang Suar gelap (tak ada suar menyala)
+	var bx := s.x * 0.24
+	var by := s.y * 0.82
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(bx - 12.0, by), Vector2(bx + 12.0, by),
+		Vector2(bx + 4.0, by - 76.0), Vector2(bx - 4.0, by - 76.0),
+	]), Color(0.02, 0.03, 0.04, 1.0))
+
+
+func _draw_bg_gameover_silent_island(s: Vector2) -> void:
+	# Langit mendung kelabu dingin
+	draw_rect(Rect2(Vector2.ZERO, s), Color(0.07, 0.09, 0.12, 1.0))
+	var horizon := s.y * 0.54
+	var tree_line := PackedVector2Array([Vector2(0.0, horizon + 18.0)])
+	for i in range(17):
+		var tx := float(i) * (s.x / 16.0)
+		var peak := 38.0 + float((i * 19) % 36)
+		tree_line.append(Vector2(tx, horizon - peak))
+	tree_line.append(Vector2(s.x, horizon + 18.0))
+	draw_colored_polygon(tree_line, Color(0.04, 0.06, 0.07, 1.0))
+
+	# Tanah gelap & puing pesawat sunyi
+	draw_rect(Rect2(Vector2(0.0, horizon), Vector2(s.x, s.y - horizon)), Color(0.08, 0.10, 0.09, 1.0))
+	var wx := s.x * 0.54
+	var wy := horizon + 74.0
+	var wreck := PackedVector2Array([
+		Vector2(wx - 130.0, wy + 24.0),
+		Vector2(wx - 95.0, wy - 24.0),
+		Vector2(wx + 88.0, wy - 44.0),
+		Vector2(wx + 125.0, wy - 96.0),
+		Vector2(wx + 148.0, wy - 92.0),
+		Vector2(wx + 128.0, wy + 6.0),
+		Vector2(wx - 110.0, wy + 36.0),
+	])
+	draw_colored_polygon(wreck, Color(0.24, 0.26, 0.29, 0.95))
+	draw_polyline(wreck, Color(0.10, 0.11, 0.13, 1.0), 3.0, true)
+
+
+func _draw_subject_ship_dark(s: Vector2) -> void:
+	var c := s * 0.5
+	var k := minf(s.x, s.y) / 180.0
+	# Siluet kapal penyelamat jauh di malam berkabut
+	draw_colored_polygon(_scale_pts([
+		Vector2(-105, 10), Vector2(105, 10), Vector2(82, 42), Vector2(-88, 42)
+	], c, k), Color(0.08, 0.10, 0.14, 0.92))
+	draw_colored_polygon(_scale_pts([
+		Vector2(-58, 10), Vector2(-46, -24), Vector2(44, -24), Vector2(58, 10)
+	], c, k), Color(0.16, 0.19, 0.24, 0.92))
+	# Lampu kabin redup
+	draw_rect(Rect2(c + Vector2(-28, -14) * k, Vector2(56, 8) * k), Color(0.95, 0.82, 0.52, 0.55))
+	draw_line(c + Vector2(0, -24) * k, c + Vector2(0, -52) * k, Color(0.22, 0.25, 0.30, 0.9), 2.5)
+	draw_circle(c + Vector2(0, -54) * k, 5.0 * k, Color(1.0, 0.90, 0.60, 0.7))
+
+
+# --- Game Over Atmosphere Overlays ------------------------------------------
+
+func _draw_gameover_embers(s: Vector2) -> void:
+	var ember_life := clampf(1.0 - progress * 1.1, 0.0, 1.0)
+	var origin := Vector2(s.x * 0.50, s.y * 0.65)
+	for i in range(10):
+		var t := fmod(elapsed * 0.45 + float(i) * 0.10, 1.0)
+		var p := origin + Vector2(sin(t * 6.0 + float(i)) * 28.0, -t * 180.0)
+		var alpha := sin(t * PI) * 0.75 * ember_life
+		if alpha > 0.01:
+			draw_circle(p, 2.5 + float(i % 2), Color(1.0, 0.46, 0.14, alpha))
+		else:
+			# Abu tipis tetap naik samar setelah bara padam
+			var ash_a := sin(t * PI) * 0.18
+			draw_circle(p, 4.0 + t * 8.0, Color(0.55, 0.56, 0.60, ash_a))
+
+
+func _draw_gameover_fog_and_beam(s: Vector2) -> void:
+	# Sorot lampu samar dari kapal menyapu laut gelap lalu memudar
+	var sweep := sin(elapsed * 1.1) * 90.0
+	var beam_alpha := clampf(1.0 - progress * 0.85, 0.0, 1.0) * 0.12
+	if beam_alpha > 0.005:
+		draw_colored_polygon(PackedVector2Array([
+			subject_screen_pos + Vector2(0.0, -14.0),
+			subject_screen_pos + Vector2(sweep - 70.0, 150.0),
+			subject_screen_pos + Vector2(sweep + 70.0, 150.0),
+		]), Color(0.95, 0.92, 0.75, beam_alpha))
+	# Kabut laut bergerak pelan di cakrawala
+	for i in range(5):
+		var fx := fmod(float(i) * (s.x * 0.30) - elapsed * 24.0 + s.x * 1.5, s.x * 1.5) - s.x * 0.25
+		var fy := s.y * (0.48 + float(i % 2) * 0.08)
+		draw_rect(Rect2(Vector2(fx, fy), Vector2(320.0, 44.0)), Color(0.55, 0.62, 0.72, 0.08))
+
+
+func _draw_gameover_drizzle_and_mist(s: Vector2) -> void:
+	_draw_rain(s, 36, Color(0.68, 0.76, 0.86, 0.22))
+	for i in range(4):
+		var fx := fmod(float(i) * (s.x * 0.34) + elapsed * 18.0, s.x * 1.4) - s.x * 0.2
+		var fy := s.y * (0.58 + float(i % 2) * 0.10)
+		draw_rect(Rect2(Vector2(fx, fy), Vector2(360.0, 56.0)), Color(0.60, 0.66, 0.74, 0.09))

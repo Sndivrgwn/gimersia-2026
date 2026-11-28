@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/prologue_cutscene.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://src/data/configs/ui/gameover_config.tres" id="2_gameover_cfg"]
+
+[node name="GameOverCutscene" instance=ExtResource("1_base")]
+config = ExtResource("2_gameover_cfg")
+env_skip_key = "GIMERSIA_SKIP_GAMEOVER"

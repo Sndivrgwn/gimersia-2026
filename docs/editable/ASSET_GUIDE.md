@@ -355,29 +355,29 @@ Satu file per item: `res://assets/icons/items/<id>.png` (`.webp` juga dibaca; `.
 
 | Ikon | Path file | Item | ID | Kategori | Stack | Ukuran disarankan | Dipakai di | Status file |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `icon_bamboo` | `res://assets/icons/items/bamboo.png` | Bambu | `bamboo` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_bone` | `res://assets/icons/items/bone.png` | Tulang | `bone` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_fiber` | `res://assets/icons/items/fiber.png` | Serat | `fiber` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_hide` | `res://assets/icons/items/hide.png` | Kulit | `hide` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_stone` | `res://assets/icons/items/stone.png` | Batu | `stone` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_wood` | `res://assets/icons/items/wood.png` | Kayu | `wood` | Resource | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_berry` | `res://assets/icons/items/berry.png` | Beri | `berry` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_boiled_water` | `res://assets/icons/items/boiled_water.png` | Air Matang | `boiled_water` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_bone_broth` | `res://assets/icons/items/bone_broth.png` | Kaldu Tulang | `bone_broth` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_coconut` | `res://assets/icons/items/coconut.png` | Kelapa | `coconut` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_cooked_meat` | `res://assets/icons/items/cooked_meat.png` | Daging Matang | `cooked_meat` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_herbal_bandage` | `res://assets/icons/items/herbal_bandage.png` | Perban Herbal | `herbal_bandage` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_raw_meat` | `res://assets/icons/items/raw_meat.png` | Daging Mentah | `raw_meat` | Consumable | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_bamboo` | `res://assets/icons/items/bamboo.png` | Bambu | `bamboo` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_bone` | `res://assets/icons/items/bone.png` | Tulang | `bone` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_fiber` | `res://assets/icons/items/fiber.png` | Serat | `fiber` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_hide` | `res://assets/icons/items/hide.png` | Kulit | `hide` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_stone` | `res://assets/icons/items/stone.png` | Batu | `stone` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_wood` | `res://assets/icons/items/wood.png` | Kayu | `wood` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_berry` | `res://assets/icons/items/berry.png` | Beri | `berry` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_boiled_water` | `res://assets/icons/items/boiled_water.png` | Air Matang | `boiled_water` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_bone_broth` | `res://assets/icons/items/bone_broth.png` | Kaldu Tulang | `bone_broth` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_coconut` | `res://assets/icons/items/coconut.png` | Kelapa | `coconut` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_cooked_meat` | `res://assets/icons/items/cooked_meat.png` | Daging Matang | `cooked_meat` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_herbal_bandage` | `res://assets/icons/items/herbal_bandage.png` | Perban Herbal | `herbal_bandage` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_raw_meat` | `res://assets/icons/items/raw_meat.png` | Daging Mentah | `raw_meat` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_waterskin` | `res://assets/icons/items/waterskin.png` | Kantung Air Kulit | `waterskin` | Consumable | 1 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_bone_spear` | `res://assets/icons/items/bone_spear.png` | Tombak Tulang | `bone_spear` | Weapon | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_stone_spear` | `res://assets/icons/items/stone_spear.png` | Tombak Batu | `stone_spear` | Weapon | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_wooden_spear` | `res://assets/icons/items/wooden_spear.png` | Tombak Kayu | `wooden_spear` | Weapon | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_stone_axe` | `res://assets/icons/items/stone_axe.png` | Kapak Batu | `stone_axe` | Tool | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_stone_pickaxe` | `res://assets/icons/items/stone_pickaxe.png` | Beliung Batu | `stone_pickaxe` | Tool | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_leather_vest` | `res://assets/icons/items/leather_vest.png` | Rompi Kulit | `leather_vest` | Armor | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_bone_spear` | `res://assets/icons/items/bone_spear.png` | Tombak Tulang | `bone_spear` | Weapon | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_stone_spear` | `res://assets/icons/items/stone_spear.png` | Tombak Batu | `stone_spear` | Weapon | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_wooden_spear` | `res://assets/icons/items/wooden_spear.png` | Tombak Kayu | `wooden_spear` | Weapon | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_stone_axe` | `res://assets/icons/items/stone_axe.png` | Kapak Batu | `stone_axe` | Tool | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_stone_pickaxe` | `res://assets/icons/items/stone_pickaxe.png` | Beliung Batu | `stone_pickaxe` | Tool | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_leather_vest` | `res://assets/icons/items/leather_vest.png` | Rompi Kulit | `leather_vest` | Armor | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_cockpit_notes` | `res://assets/icons/items/cockpit_notes.png` | Catatan Kokpit | `cockpit_notes` | Special | 1 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_signal_flare` | `res://assets/icons/items/signal_flare.png` | Suar Darurat | `signal_flare` | Special | 1 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_torch` | `res://assets/icons/items/torch.png` | Obor | `torch` | Special | 20 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_torch` | `res://assets/icons/items/torch.png` | Obor | `torch` | Special | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_waterskin_empty` | `res://assets/icons/items/waterskin_empty.png` | Kantung Air Kosong | `waterskin_empty` | Special | 1 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 
 ## Item di tangan (24 item)
@@ -438,12 +438,12 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | Kategori | Slot | Sudah ada file | Belum ada |
 | --- | --- | --- | --- |
 | Karakter | 3 | 3 | 0 |
-| Node resource | 9 | 0 | 9 |
+| Node resource | 9 | 1 | 8 |
 | Camp & struktur | 11 | 1 | 10 |
 | Dunia | 13 | 0 | 13 |
 | Efek | 4 | 0 | 4 |
 | UI & ikon | 29 | 2 | 27 |
-| **Total** | 69 | 6 | 63 |
+| **Total** | 69 | 7 | 62 |
 
 - Ikon item: **0/24** ada di `res://assets/icons/items/`.
 - Item di tangan: **0/24** ada di `res://assets/held/`.

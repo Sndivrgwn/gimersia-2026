@@ -2,8 +2,10 @@ extends GutTest
 
 const PROLOGUE_SCENE := preload("res://src/ui/menus/prologue_cutscene.tscn")
 const ENDING_SCENE := preload("res://src/ui/menus/ending_cutscene.tscn")
+const GAMEOVER_SCREEN_SCENE := preload("res://src/ui/menus/game_over_screen.tscn")
 const DEFAULT_CONFIG := preload("res://src/data/configs/ui/prologue_config.tres")
 const ENDING_CONFIG := preload("res://src/data/configs/ui/ending_config.tres")
+const GAMEOVER_CONFIG := preload("res://src/data/configs/ui/gameover_config.tres")
 
 
 class FakeLoader extends RefCounted:
@@ -181,3 +183,30 @@ func test_endgame_hud_plays_ending_cutscene_then_reveals_victory_panel() -> void
 
 	assert_false(hud.is_ending_cutscene_playing(), "Cutscene ending ditutup setelah selesai/skip")
 	assert_true(hud.is_victory_visible(), "Panel Victory tampil setelah cutscene ending selesai")
+
+
+func test_gameover_config_has_three_storyboard_slides() -> void:
+	assert_not_null(GAMEOVER_CONFIG, "gameover_config.tres harus dapat dimuat")
+	assert_true(GAMEOVER_CONFIG.enabled)
+	assert_eq(GAMEOVER_CONFIG.slides.size(), 3)
+	assert_eq(GAMEOVER_CONFIG.slides[0].id, &"gameover_campfire")
+	assert_eq(GAMEOVER_CONFIG.slides[1].id, &"gameover_ship_pass")
+	assert_eq(GAMEOVER_CONFIG.slides[2].id, &"gameover_silent_island")
+
+
+func test_game_over_screen_plays_cutscene_then_reveals_panel() -> void:
+	var screen := GAMEOVER_SCREEN_SCENE.instantiate() as GameOverScreen
+	screen.force_gameover_cutscene_in_headless = true
+	add_child_autofree(screen)
+
+	screen.show_screen()
+	assert_true(screen.is_gameover_cutscene_playing(), "Cutscene Game Over harus tampil saat kematian ke-4")
+	assert_false(screen.is_showing(), "Panel Game Over menunggu cutscene selesai")
+
+	var cutscene := screen.get_gameover_cutscene()
+	assert_not_null(cutscene)
+	assert_true(cutscene.overlay_mode)
+	cutscene.get_sequencer().skip_all()
+
+	assert_false(screen.is_gameover_cutscene_playing(), "Cutscene Game Over ditutup setelah selesai/skip")
+	assert_true(screen.is_showing(), "Panel Game Over tampil setelah cutscene selesai")
