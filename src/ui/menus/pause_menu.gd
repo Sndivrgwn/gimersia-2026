@@ -177,9 +177,14 @@ func _process(_delta: float) -> void:
 	_refresh_discoverability()
 
 
-## Label "Esc: Jeda" + tombol II: tersembunyi saat Jeda/layar mati/panel modal tampil.
+## Label "Esc: Jeda" + tombol II: tersembunyi saat Jeda/layar mati/panel modal tampil
+## atau saat pengaturan "Sembunyikan HUD" aktif.
 func _refresh_discoverability() -> void:
 	var show_hint := not is_open()
+	if show_hint:
+		var settings := SettingsService.find_service(self)
+		if settings != null and settings.is_hud_hidden():
+			show_hint = false
 	if show_hint:
 		for node in blockers:
 			if _is_blocking(node):

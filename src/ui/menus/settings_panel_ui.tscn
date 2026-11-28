@@ -83,6 +83,12 @@ unique_name_in_owner = true
 text = "Layar penuh"
 button_pressed = false
 
+[node name="HideHudCheck" type="CheckBox" parent="./Center/Card/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+text = "Sembunyikan HUD"
+button_pressed = false
+
 [node name="BackButton" type="Button" parent="./Center/Card/Column"]
 layout_mode = 2
 unique_name_in_owner = true

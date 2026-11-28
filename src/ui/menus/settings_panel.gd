@@ -9,12 +9,14 @@ const LABEL_INTENSITY := "Intensitas efek"
 const LABEL_SHAKE := "Guncangan layar"
 const LABEL_HINTS := "Tampilkan petunjuk"
 const LABEL_FULLSCREEN := "Layar penuh"
+const LABEL_HIDE_HUD := "Sembunyikan HUD"
 
 var service: SettingsService
 var _slider: HSlider
 var _shake: CheckBox
 var _hints: CheckBox
 var _fullscreen: CheckBox
+var _hide_hud: CheckBox
 var _building: bool = false
 
 
@@ -72,6 +74,8 @@ func refresh() -> void:
 		_hints.button_pressed = service.are_hints_enabled()
 	if _fullscreen != null:
 		_fullscreen.button_pressed = service.is_fullscreen()
+	if _hide_hud != null:
+		_hide_hud.button_pressed = service.is_hud_hidden()
 
 
 func get_slider() -> HSlider:
@@ -90,6 +94,10 @@ func get_fullscreen_toggle() -> CheckBox:
 	return _fullscreen
 
 
+func get_hide_hud_toggle() -> CheckBox:
+	return _hide_hud
+
+
 func _bind_scene_ui() -> void:
 	_building = true
 	var ui := get_node("Ui")
@@ -99,6 +107,9 @@ func _bind_scene_ui() -> void:
 	_fullscreen = ui.get_node_or_null("%FullscreenCheck") as CheckBox
 	if _fullscreen == null:
 		_fullscreen = ui.get_node_or_null("%Fullscreen") as CheckBox
+	_hide_hud = ui.get_node_or_null("%HideHudCheck") as CheckBox
+	if _hide_hud == null:
+		_hide_hud = ui.get_node_or_null("%HideHud") as CheckBox
 	var back := ui.get_node_or_null("%BackButton") as Button
 	if _slider != null:
 		_slider.min_value = SettingsService.JUICE_MIN
@@ -110,6 +121,8 @@ func _bind_scene_ui() -> void:
 		_hints.toggled.connect(_on_hints_toggled)
 	if _fullscreen != null:
 		_fullscreen.toggled.connect(_on_fullscreen_toggled)
+	if _hide_hud != null:
+		_hide_hud.toggled.connect(_on_hide_hud_toggled)
 	if back != null:
 		back.pressed.connect(close)
 
@@ -172,6 +185,13 @@ func _build() -> void:
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
 	box.add_child(_fullscreen)
 
+	_hide_hud = CheckBox.new()
+	_hide_hud.name = "HideHud"
+	_hide_hud.text = LABEL_HIDE_HUD
+	_hide_hud.button_pressed = false
+	_hide_hud.toggled.connect(_on_hide_hud_toggled)
+	box.add_child(_hide_hud)
+
 	var back := Button.new()
 	back.text = "Kembali"
 	back.pressed.connect(close)
@@ -196,3 +216,8 @@ func _on_hints_toggled(pressed: bool) -> void:
 func _on_fullscreen_toggled(pressed: bool) -> void:
 	if service != null:
 		service.set_value(&"fullscreen", pressed)
+
+
+func _on_hide_hud_toggled(pressed: bool) -> void:
+	if service != null:
+		service.set_value(&"hide_hud", pressed)

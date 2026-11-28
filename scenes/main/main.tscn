@@ -561,6 +561,7 @@ color = Color(0.9, 0.75, 0.3, 1)
 polygon = PackedVector2Array(-18, 10, 18, 10, 0, -30)
 
 [node name="Label" type="Label" parent="Beacon"]
+visible = false
 offset_left = -60.0
 offset_top = 12.0
 offset_right = 60.0
@@ -663,6 +664,7 @@ anchors_preset = 0
 script = ExtResource("74_recap")
 
 [node name="ProficiencyHUD" type="Control" parent="."]
+visible = false
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("75_proficiencyhud")
@@ -680,9 +682,11 @@ script = ExtResource("100_recaphud")
 stats = NodePath("../DailyRunStats")
 
 [node name="PlaceholderLabels" type="Control" parent="."]
+visible = false
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("96_placeholder")
+enabled = false
 
 [node name="BagPanel" parent="." instance=ExtResource("47_bagpanel")]
 

@@ -120,6 +120,16 @@ func _wire_pause_menu() -> void:
 			settings_panel.setup(settings)
 		if hint_manager != null:
 			hint_manager.settings = settings
+		_wire_hud_visibility(settings)
+
+
+func _wire_hud_visibility(settings: SettingsService) -> void:
+	var controller := get_node_or_null("HudVisibilityController") as HudVisibilityController
+	if controller == null:
+		controller = HudVisibilityController.new()
+		controller.name = "HudVisibilityController"
+		add_child(controller)
+	controller.setup(self, settings)
 
 
 func _ready() -> void:

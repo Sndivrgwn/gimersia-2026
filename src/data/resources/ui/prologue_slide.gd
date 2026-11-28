@@ -11,6 +11,10 @@ enum FxPreset {
 	COCKPIT_ALARM,
 	DIVE_CRASH,
 	MORNING_SMOKE,
+	ENDING_FLARE,
+	ENDING_SHIP,
+	ENDING_SAIL_AWAY,
+	ENDING_SUNRISE,
 }
 
 @export var id: StringName = &""

@@ -226,3 +226,32 @@ func test_hint_reset_and_disabled() -> void:
 	var quiet := _make_hints(service)
 	quiet.trigger(&"dusk")
 	assert_false(quiet.is_showing(), "hints off tidak menampilkan apa pun")
+
+
+func test_hide_hud_setting_and_controller() -> void:
+	var service := _make_settings()
+	assert_false(service.is_hud_hidden(), "default HUD tampil")
+
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	panel.setup(service)
+	panel.get_hide_hud_toggle().button_pressed = true
+	assert_true(service.is_hud_hidden(), "toggle pengaturan mengubah hide_hud")
+
+	var root := Node2D.new()
+	add_child_autofree(root)
+	var time_hud := CanvasLayer.new()
+	time_hud.name = "TimeHUD"
+	root.add_child(time_hud)
+	var pause_menu := CanvasLayer.new()
+	pause_menu.name = "PauseMenu"
+	root.add_child(pause_menu)
+
+	var controller := HudVisibilityController.new()
+	root.add_child(controller)
+	controller.setup(root, service)
+	assert_false(time_hud.visible, "HUD disembunyikan saat hide_hud aktif")
+	assert_true(pause_menu.visible, "PauseMenu tidak ikut disembunyikan")
+
+	service.set_value(&"hide_hud", false)
+	assert_true(time_hud.visible, "HUD pulih saat hide_hud dimatikan")

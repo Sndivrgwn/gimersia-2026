@@ -1364,6 +1364,29 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 
 ## src/data/configs/ui
 
+### `res://src/data/configs/ui/ending_config.tres`
+
+- Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `enabled` | bool | true |
+| `dev_skip` | bool | false |
+| `slides` | Array | [4 item] |
+| `next_scene_path` | String | res://src/ui/menus/main_menu_animated.tscn |
+| `background_color` | lain | (0.06, 0.05, 0.05, 1.0) |
+| `letterbox_height_ratio` | float | 0.09 |
+| `skip_enabled` | bool | true |
+| `skip_label` | String | Lewati >> |
+| `advance_hint` | String | Klik / Spasi: Lanjut  •  Esc: Lewati |
+| `fade_to_game_seconds` | float | 0.45 |
+
 ### `res://src/data/configs/ui/prologue_config.tres`
 
 - Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
@@ -3323,7 +3346,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `Button/colors/font_focus_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `Button/colors/font_hover_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `Button/colors/font_pressed_color` | lain | (0.243, 0.153, 0.102, 1.0) |
-| `Button/fonts/font` | Resource | (res://src/ui/theme/ui_theme_tex.tres::fv_nun... |
+| `Button/fonts/font` | Resource | (res://assets/fonts/nunito/Nunito-Medium.ttf)... |
 | `Button/styles/disabled` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |
 | `Button/styles/focus` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |
 | `Button/styles/hover` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_btn... |
@@ -3349,6 +3372,12 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `CheckBox/styles/hover_pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
 | `CheckBox/styles/normal` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
 | `CheckBox/styles/pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_emp... |
+| `CloseXButton/base_type` | StringName | Button |
+| `CloseXButton/styles/disabled` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
+| `CloseXButton/styles/focus` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
+| `CloseXButton/styles/hover` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
+| `CloseXButton/styles/normal` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
+| `CloseXButton/styles/pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_clo... |
 | `DangerButton/base_type` | StringName | Button |
 | `DangerButton/colors/font_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `DangerButton/colors/font_disabled_color` | lain | (0.522, 0.427, 0.357, 1.0) |
@@ -3384,6 +3413,10 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `HeroTitle/constants/outline_size` | int | 12 |
 | `HeroTitle/font_sizes/font_size` | int | 88 |
 | `HeroTitle/fonts/font` | Resource | (res://assets/fonts/fredoka/fredoka_variable.... |
+| `KontrolTitleLabel/base_type` | StringName | Label |
+| `KontrolTitleLabel/colors/font_color` | lain | (0.243, 0.153, 0.102, 1.0) |
+| `KontrolTitleLabel/font_sizes/font_size` | int | 32 |
+| `KontrolTitleLabel/fonts/font` | Resource | (res://assets/fonts/nunito/Nunito-ExtraBold.t... |
 | `Label/colors/font_color` | lain | (0.243, 0.153, 0.102, 1.0) |
 | `MutedLabel/base_type` | StringName | Label |
 | `MutedLabel/colors/font_color` | lain | (0.522, 0.427, 0.357, 1.0) |
@@ -3392,6 +3425,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `PanelCard/base_type` | StringName | PanelContainer |
 | `PanelCard/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelContainer/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
+| `PanelKontrol/base_type` | StringName | PanelContainer |
+| `PanelKontrol/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelPlain/base_type` | StringName | PanelContainer |
 | `PanelPlain/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_pan... |
 | `PanelWalnut/base_type` | StringName | PanelContainer |
@@ -3424,6 +3459,10 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `SlotPanel/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_slo... |
 | `SlotPanelSelected/base_type` | StringName | PanelContainer |
 | `SlotPanelSelected/styles/panel` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_slo... |
+| `VScrollBar/styles/grabber` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
+| `VScrollBar/styles/grabber_highlight` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
+| `VScrollBar/styles/grabber_pressed` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
+| `VScrollBar/styles/scroll` | Resource | (res://src/ui/theme/ui_theme_tex.tres::sb_vsc... |
 | `VersionLabel/base_type` | StringName | Label |
 | `VersionLabel/colors/font_color` | lain | (0.969, 0.945, 0.898, 1.0) |
 | `VersionLabel/colors/font_outline_color` | lain | (0.243, 0.153, 0.102, 1.0) |

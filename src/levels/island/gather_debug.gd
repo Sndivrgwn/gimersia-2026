@@ -201,6 +201,7 @@ func _build_hint() -> void:
 	_label.add_theme_font_size_override("font_size", 13)
 	_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.55, 1.0))
 	_label.text = HINT_OFF
+	_label.visible = false
 	layer.add_child(_label)
 
 
@@ -210,6 +211,7 @@ func _toggle() -> void:
 		_grant_tools()
 	if _label != null:
 		_label.text = HINT_ON if _enabled else HINT_OFF
+		_label.visible = _enabled
 
 
 func _grant_tools() -> void:

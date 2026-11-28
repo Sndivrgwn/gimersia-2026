@@ -37,7 +37,7 @@ func _ready() -> void:
 		VisualSlot.attach(
 			self,
 			StringName("blueprint_" + String(definition.id)),
-			[_placeholder.get_node_or_null("Outline"), _placeholder.get_node_or_null("Label")],
+			[_placeholder.get_node_or_null("Outline")],
 			_placeholder
 		)
 	_refresh_placeholder()
@@ -188,7 +188,7 @@ func _on_structure_destroyed() -> void:
 
 func _refresh_placeholder() -> void:
 	if _placeholder != null:
-		_placeholder.visible = _structure == null
+		_placeholder.visible = _enabled and _structure == null
 
 
 func _has_cost(interactor: Node) -> bool:
@@ -237,4 +237,5 @@ func _build_placeholder() -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 10)
 	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.7, 0.9))
+	label.visible = false
 	_placeholder.add_child(label)

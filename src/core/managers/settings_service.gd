@@ -15,6 +15,7 @@ const DEFAULTS := {
 	&"screenshake_enabled": true,
 	&"hints_enabled": true,
 	&"fullscreen": false,
+	&"hide_hud": false,
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()
@@ -70,6 +71,10 @@ func are_hints_enabled() -> bool:
 
 func is_fullscreen() -> bool:
 	return bool(get_value(&"fullscreen"))
+
+
+func is_hud_hidden() -> bool:
+	return bool(get_value(&"hide_hud"))
 
 
 ## Mode jendela hanya diubah di runtime; file project.godot tidak disentuh.

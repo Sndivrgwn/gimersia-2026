@@ -17,6 +17,7 @@ color = Color(1, 0.7, 0.25, 1)
 polygon = PackedVector2Array(-8, 2, 0, -22, 8, 2)
 
 [node name="Label" type="Label" parent="." unique_id=1528403189]
+visible = false
 offset_left = -50.0
 offset_top = -46.0
 offset_right = 50.0

@@ -171,18 +171,8 @@ func refresh_ring() -> void:
 		_drawer.segments = _result.get("fence_segments", [])
 		_drawer.slots = _result.get("core_slots", [])
 		_drawer.queue_redraw()
-	if _ring == null:
-		return
-	var radius := BasePlacementPreview.fence_radius(_fence_config())
-	var points := PackedVector2Array()
-	for index in RING_SEGMENTS:
-		var angle := TAU * float(index) / float(RING_SEGMENTS)
-		points.append(Vector2(cos(angle), sin(angle)) * radius)
-	_ring.points = points
-	_ring.visible = _preview_active
-	_ring.position = _preview_position - player.global_position if player != null else Vector2.ZERO
-	var valid := bool(_result.get("valid", false))
-	_ring.default_color = Color(0.3, 1.0, 0.4, 0.8) if valid else Color(1.0, 0.3, 0.3, 0.8)
+	if _ring != null:
+		_ring.visible = false
 
 
 func _update_preview() -> void:
@@ -231,4 +221,5 @@ func _ensure_ring() -> void:
 	_ring.name = "BasePreviewRing"
 	_ring.width = 2.0
 	_ring.z_index = 5
+	_ring.visible = false
 	add_child(_ring)

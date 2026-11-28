@@ -35,6 +35,10 @@ class DefaultLoader extends RefCounted:
 
 
 @export var config: PrologueConfig
+## Jika true, cutscene berjalan sebagai overlay di atas scene aktif (mis.
+## EndingCutscene di atas main.tscn) dan tidak mengganti scene atau merestart jam.
+@export var overlay_mode: bool = false
+@export var env_skip_key: String = ENV_SKIP
 
 ## Loader yang bisa di-inject di unit test sebelum _ready().
 var loader: RefCounted
@@ -70,9 +74,10 @@ var _was_skipped: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var clock := get_node_or_null("/root/DayNightManager")
-	if clock != null and clock.has_method(&"set_time_scale"):
-		clock.set_time_scale(0.0)
+	if not overlay_mode:
+		var clock := get_node_or_null("/root/DayNightManager")
+		if clock != null and clock.has_method(&"set_time_scale"):
+			clock.set_time_scale(0.0)
 
 	_active_config = _resolve_config()
 	if loader == null:
@@ -85,9 +90,11 @@ func _ready() -> void:
 	_sequencer.slide_started.connect(_on_slide_started)
 	_sequencer.finished.connect(_on_sequencer_finished)
 
-	_start_next_scene_preload()
+	if not overlay_mode:
+		_start_next_scene_preload()
 
-	var dev_or_env_skip := _active_config.dev_skip or OS.get_environment(ENV_SKIP) == "1"
+	var skip_env := env_skip_key if not env_skip_key.is_empty() else ENV_SKIP
+	var dev_or_env_skip := _active_config.dev_skip or OS.get_environment(skip_env) == "1"
 	if dev_or_env_skip or not _active_config.enabled or _active_config.slides.is_empty():
 		_sequencer.setup(_active_config)
 		if not _sequencer.is_finished():
@@ -228,7 +235,12 @@ func _bind_slide_textures(slide: PrologueSlide) -> void:
 	var has_subject_tex := slide.subject_texture != null
 	var has_subject_fallback := (
 		not has_subject_tex
-		and (slide.fx_preset == PrologueSlide.FxPreset.STORM or slide.fx_preset == PrologueSlide.FxPreset.DIVE_CRASH)
+		and (
+			slide.fx_preset == PrologueSlide.FxPreset.STORM
+			or slide.fx_preset == PrologueSlide.FxPreset.DIVE_CRASH
+			or slide.fx_preset == PrologueSlide.FxPreset.ENDING_FLARE
+			or slide.fx_preset == PrologueSlide.FxPreset.ENDING_SHIP
+		)
 	)
 	_subject_texture.texture = slide.subject_texture
 	_subject_texture.visible = has_subject_tex
@@ -350,6 +362,9 @@ func _tick_exit_transition(delta: float) -> void:
 
 func _try_finish_scene_switch() -> void:
 	if _switched:
+		return
+	if overlay_mode:
+		_switched = true
 		return
 	if _loading_started and not _next_path.is_empty():
 		var info: Dictionary = loader.call(&"status", _next_path)

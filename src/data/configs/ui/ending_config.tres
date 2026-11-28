@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="PrologueConfig" format=3]
+
+[ext_resource type="Script" path="res://src/data/resources/ui/prologue_slide.gd" id="1_slide"]
+[ext_resource type="Script" path="res://src/data/resources/ui/prologue_config.gd" id="2_config"]
+
+[sub_resource type="Resource" id="EndingSlide_flare"]
+script = ExtResource("1_slide")
+id = &"ending_flare"
+caption = "Suar menyala. Semoga mereka melihatnya..."
+duration = 5.0
+typewriter_cps = 32.0
+fade_in = 0.55
+fade_out = 0.45
+bg_zoom_from = 1.04
+bg_zoom_to = 1.12
+bg_pan_from = Vector2(0, 18)
+bg_pan_to = Vector2(0, -24)
+subject_start_pos = Vector2(0.50, 0.72)
+subject_end_pos = Vector2(0.50, 0.16)
+subject_start_scale = 0.9
+subject_end_scale = 0.65
+subject_start_rot_deg = 0.0
+subject_end_rot_deg = 0.0
+turbulence_amp = 2.0
+fx_preset = 5
+shake_intensity = 1.5
+
+[sub_resource type="Resource" id="EndingSlide_ship"]
+script = ExtResource("1_slide")
+id = &"ending_ship"
+caption = "Di cakrawala... kapal penyelamat datang!"
+duration = 5.5
+typewriter_cps = 30.0
+fade_in = 0.6
+fade_out = 0.45
+bg_zoom_from = 1.02
+bg_zoom_to = 1.08
+bg_pan_from = Vector2(-14, 0)
+bg_pan_to = Vector2(14, 0)
+subject_start_pos = Vector2(0.46, 0.50)
+subject_end_pos = Vector2(0.54, 0.56)
+subject_start_scale = 0.42
+subject_end_scale = 1.15
+subject_start_rot_deg = -1.5
+subject_end_rot_deg = 1.5
+turbulence_amp = 4.0
+fx_preset = 6
+shake_intensity = 0.0
+
+[sub_resource type="Resource" id="EndingSlide_sail"]
+script = ExtResource("1_slide")
+id = &"ending_sail_away"
+caption = "Tujuh hari yang takkan terlupakan."
+duration = 5.5
+typewriter_cps = 28.0
+fade_in = 0.6
+fade_out = 0.45
+bg_zoom_from = 1.16
+bg_zoom_to = 0.98
+bg_pan_from = Vector2(0, -6)
+bg_pan_to = Vector2(0, 8)
+subject_start_pos = Vector2(0.5, 0.5)
+subject_end_pos = Vector2(0.5, 0.5)
+subject_start_scale = 1.0
+subject_end_scale = 1.0
+subject_start_rot_deg = 0.0
+subject_end_rot_deg = 0.0
+turbulence_amp = 0.0
+fx_preset = 7
+shake_intensity = 0.0
+
+[sub_resource type="Resource" id="EndingSlide_sunrise"]
+script = ExtResource("1_slide")
+id = &"ending_sunrise"
+caption = "Kau berhasil bertahan hidup."
+duration = 4.5
+typewriter_cps = 26.0
+fade_in = 0.7
+fade_out = 0.6
+bg_zoom_from = 1.0
+bg_zoom_to = 1.08
+bg_pan_from = Vector2(0, 6)
+bg_pan_to = Vector2(0, -6)
+subject_start_pos = Vector2(0.5, 0.5)
+subject_end_pos = Vector2(0.5, 0.5)
+subject_start_scale = 1.0
+subject_end_scale = 1.0
+subject_start_rot_deg = 0.0
+subject_end_rot_deg = 0.0
+turbulence_amp = 0.0
+fx_preset = 8
+shake_intensity = 0.0
+
+[resource]
+script = ExtResource("2_config")
+enabled = true
+dev_skip = false
+slides = Array[ExtResource("1_slide")]([SubResource("EndingSlide_flare"), SubResource("EndingSlide_ship"), SubResource("EndingSlide_sail"), SubResource("EndingSlide_sunrise")])
+next_scene_path = "res://src/ui/menus/main_menu_animated.tscn"
+background_color = Color(0.06, 0.05, 0.05, 1)
+letterbox_height_ratio = 0.085
+skip_enabled = true
+skip_label = "Lewati >>"
+advance_hint = "Klik / Spasi: Lanjut  •  Esc: Lewati"
+fade_to_game_seconds = 0.45

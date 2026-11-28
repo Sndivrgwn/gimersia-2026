@@ -103,6 +103,7 @@ func _build_visual() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override("font_size", 10)
 	_label.text = "Loot"
+	_label.visible = false
 	add_child(_label)
 	VisualSlot.attach(self, &"loot_bag", [visual])
 

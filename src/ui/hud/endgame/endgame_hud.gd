@@ -10,6 +10,12 @@ signal main_menu_requested
 const ARROW_FORMAT := "%s  Beacon %d px"
 const VICTORY_TITLE := "SELAMAT!"
 const VICTORY_DETAIL := "Suar darurat menyala. Kapal penyelamat menemukanmu."
+const ENDING_CUTSCENE_PATH := "res://src/ui/menus/ending_cutscene.tscn"
+const ENDING_CONFIG_PATH := "res://src/data/configs/ui/ending_config.tres"
+const ENV_SKIP_ENDING := "GIMERSIA_SKIP_ENDING"
+
+## Memaksa cutscene ending tetap diputar saat headless (khusus untuk unit test).
+var force_ending_cutscene_in_headless: bool = false
 
 var _banner: Label
 var _arrow: Label
@@ -20,6 +26,8 @@ var _restart_button: Button
 var _menu_button: Button
 var _controller: EndgameController
 var _banner_timer: float = 0.0
+var _ending_layer: CanvasLayer
+var _ending_cutscene: PrologueCutscene
 
 
 func _ready() -> void:
@@ -48,6 +56,14 @@ func get_banner_text() -> String:
 
 func is_victory_visible() -> bool:
 	return _victory_panel != null and _victory_panel.visible
+
+
+func is_ending_cutscene_playing() -> bool:
+	return _ending_cutscene != null and is_instance_valid(_ending_cutscene)
+
+
+func get_ending_cutscene() -> PrologueCutscene:
+	return _ending_cutscene if is_instance_valid(_ending_cutscene) else null
 
 
 ## Teks panel Victory lengkap (dipakai tes).
@@ -150,12 +166,66 @@ func _on_rescue_ready() -> void:
 
 
 func _on_victory() -> void:
-	_victory_panel.visible = true
+	if _banner != null:
+		_banner.visible = false
+	if _arrow != null:
+		_arrow.visible = false
 	if _victory_detail != null:
 		# Fase 5: ringkasan run ikut ditampilkan di panel Victory.
 		_victory_detail.text = VICTORY_DETAIL + _rescue_time_line() + RunSummary.block_for(self)
+	if _should_play_ending_cutscene() and _start_ending_cutscene():
+		return
+	_show_victory_panel()
+
+
+func _show_victory_panel() -> void:
+	_victory_panel.visible = true
 	if _restart_button != null:
 		_restart_button.grab_focus()
+
+
+func _should_play_ending_cutscene() -> bool:
+	if OS.get_environment(ENV_SKIP_ENDING) == "1":
+		return false
+	if DisplayServer.get_name() == "headless" and not force_ending_cutscene_in_headless:
+		return false
+	if not ResourceLoader.exists(ENDING_CUTSCENE_PATH):
+		return false
+	if ResourceLoader.exists(ENDING_CONFIG_PATH):
+		var cfg := ResourceLoader.load(ENDING_CONFIG_PATH) as PrologueConfig
+		if cfg != null and (not cfg.enabled or cfg.dev_skip or cfg.slides.is_empty()):
+			return false
+	return true
+
+
+func _start_ending_cutscene() -> bool:
+	if is_ending_cutscene_playing():
+		return true
+	var packed := ResourceLoader.load(ENDING_CUTSCENE_PATH) as PackedScene
+	if packed == null:
+		return false
+	var cutscene := packed.instantiate() as PrologueCutscene
+	if cutscene == null:
+		return false
+	cutscene.overlay_mode = true
+	cutscene.finished.connect(_on_ending_cutscene_finished, CONNECT_ONE_SHOT)
+
+	_ending_layer = CanvasLayer.new()
+	_ending_layer.name = "EndingCutsceneLayer"
+	_ending_layer.layer = 35
+	_ending_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_ending_layer)
+	_ending_layer.add_child(cutscene)
+	_ending_cutscene = cutscene
+	return true
+
+
+func _on_ending_cutscene_finished(_skipped: bool) -> void:
+	if _ending_layer != null and is_instance_valid(_ending_layer):
+		_ending_layer.queue_free()
+	_ending_layer = null
+	_ending_cutscene = null
+	_show_victory_panel()
 
 
 ## Mission 12: "Diselamatkan Hari 7 pukul 06:00" bila jam tersedia.

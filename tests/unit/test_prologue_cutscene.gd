@@ -1,7 +1,9 @@
 extends GutTest
 
 const PROLOGUE_SCENE := preload("res://src/ui/menus/prologue_cutscene.tscn")
+const ENDING_SCENE := preload("res://src/ui/menus/ending_cutscene.tscn")
 const DEFAULT_CONFIG := preload("res://src/data/configs/ui/prologue_config.tres")
+const ENDING_CONFIG := preload("res://src/data/configs/ui/ending_config.tres")
 
 
 class FakeLoader extends RefCounted:
@@ -151,3 +153,31 @@ func test_cutscene_switches_from_polygon_fallback_to_custom_textures() -> void:
 	assert_false(subj_fallback.visible)
 	assert_true(subj_tex.visible)
 	assert_eq(subj_tex.texture, tex)
+
+
+func test_ending_config_has_four_storyboard_slides() -> void:
+	assert_not_null(ENDING_CONFIG, "ending_config.tres harus dapat dimuat")
+	assert_true(ENDING_CONFIG.enabled)
+	assert_eq(ENDING_CONFIG.slides.size(), 4)
+	assert_eq(ENDING_CONFIG.slides[0].id, &"ending_flare")
+	assert_eq(ENDING_CONFIG.slides[1].id, &"ending_ship")
+	assert_eq(ENDING_CONFIG.slides[2].id, &"ending_sail_away")
+	assert_eq(ENDING_CONFIG.slides[3].id, &"ending_sunrise")
+
+
+func test_endgame_hud_plays_ending_cutscene_then_reveals_victory_panel() -> void:
+	var hud := EndgameHUD.new()
+	hud.force_ending_cutscene_in_headless = true
+	add_child_autofree(hud)
+
+	hud.call(&"_on_victory")
+	assert_true(hud.is_ending_cutscene_playing(), "Cutscene ending harus tampil saat victory")
+	assert_false(hud.is_victory_visible(), "Panel Victory menunggu cutscene ending selesai")
+
+	var cutscene := hud.get_ending_cutscene()
+	assert_not_null(cutscene)
+	assert_true(cutscene.overlay_mode)
+	cutscene.get_sequencer().skip_all()
+
+	assert_false(hud.is_ending_cutscene_playing(), "Cutscene ending ditutup setelah selesai/skip")
+	assert_true(hud.is_victory_visible(), "Panel Victory tampil setelah cutscene ending selesai")
