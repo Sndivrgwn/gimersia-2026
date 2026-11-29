@@ -9,8 +9,8 @@ signal main_menu_requested
 
 const TITLE_DEATH := "Tewas"
 const TITLE_GAME_OVER := "Kalah"
-const HINT_DEATH := "Sisa kesempatan %d/3"
-const HINT_GAME_OVER := "Tidak ada kesempatan lagi"
+const HINT_DEATH := "Sisa Kesempatan Respawn: %d / 3"
+const HINT_GAME_OVER := "Tidak ada kesempatan respawn tersisa."
 const UiMotion := preload("res://src/ui/fx/ui_motion.gd")
 
 var _panel: Control
@@ -23,30 +23,49 @@ var _menu_button: Button
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 30
+	add_to_group(&"pause_blockers")
 	_bind_scene_ui()
 	UiSkin.apply_all(self)
 	UiSkin.add_canvas_background(self, &"ui_bg_death")
-	hide_screen()
+	hide_immediate()
 
 
 # --- API --------------------------------------------------------------------
 
 func show_death(respawns_remaining: int) -> void:
 	_title.text = TITLE_DEATH
-	_detail.text = HINT_DEATH % maxi(respawns_remaining, 0)
+	_detail.text = _format_detail(HINT_DEATH % maxi(respawns_remaining, 0))
 	_respawn_button.visible = true
 	visible = true
-	UiMotion.pop_in(_panel)
+	if _panel != null:
+		_panel.visible = true
+		UiMotion.pop_in(_panel)
 	_respawn_button.grab_focus()
 
 
 func show_game_over() -> void:
 	_title.text = TITLE_GAME_OVER
-	_detail.text = HINT_GAME_OVER
+	_detail.text = _format_detail(HINT_GAME_OVER)
 	_respawn_button.visible = false
 	visible = true
-	UiMotion.pop_in(_panel)
+	if _panel != null:
+		_panel.visible = true
+		UiMotion.pop_in(_panel)
 	_menu_button.grab_focus()
+
+
+func _format_detail(header: String) -> String:
+	var text := header + _death_time_line()
+	var summary := _summary_block()
+	if not summary.is_empty():
+		text += "\n\n" + summary
+	return text
+
+
+func hide_immediate() -> void:
+	visible = false
+	if _panel != null:
+		_panel.visible = false
 
 
 ## Teks detail lengkap (dipakai tes).

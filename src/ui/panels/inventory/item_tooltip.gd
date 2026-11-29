@@ -17,9 +17,12 @@ const EFFECT_FONT: FontFile = preload("res://assets/fonts/nunito/Nunito-Bold.ttf
 @onready var _divider: ColorRect = $VBox/Divider
 @onready var _desc: Label = $VBox/Desc
 @onready var _effects: VBoxContainer = $VBox/Effects
+@onready var _note: Label = get_node_or_null("VBox/Note") as Label
 
 var _item: ItemDefinition
 var _amount: int = 0
+var _note_text: String = ""
+var _note_color: Color = Color(0.98, 0.56, 0.46, 1.0)
 
 
 ## Panggil sebelum node masuk tree. `amount` <= 0 menyembunyikan jumlah.
@@ -28,6 +31,14 @@ func show_item(item: ItemDefinition, amount: int = 0) -> void:
 	_amount = amount
 	if is_node_ready():
 		_apply()
+
+
+## Tampilkan catatan tambahan (mis. kekurangan bahan atau status) di bawah tooltip.
+func set_note(text: String, color: Color = Color(0.98, 0.56, 0.46, 1.0)) -> void:
+	_note_text = text
+	_note_color = color
+	if is_node_ready():
+		_apply_note()
 
 
 func _ready() -> void:
@@ -68,7 +79,16 @@ func _apply() -> void:
 		line.add_theme_color_override(&"font_color", _effect_color(part))
 		_effects.add_child(line)
 	_effects.visible = _effects.get_child_count() > 0
-	_divider.visible = _desc.visible or _effects.visible
+	_apply_note()
+	_divider.visible = _desc.visible or _effects.visible or (_note != null and _note.visible)
+
+
+func _apply_note() -> void:
+	if _note == null:
+		return
+	_note.text = _note_text
+	_note.visible = not _note_text.is_empty()
+	_note.add_theme_color_override(&"font_color", _note_color)
 
 
 static func category_label(category: int) -> String:
