@@ -463,18 +463,90 @@ position = Vector2(-1800, -1800)
 [node name="NightSpawn16" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300024]
 position = Vector2(400, -2800)
 
+[node name="NightSpawn17" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300025]
+position = Vector2(-900, -1100)
+
+[node name="NightSpawn18" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300026]
+position = Vector2(-300, -1250)
+
+[node name="NightSpawn19" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300027]
+position = Vector2(350, -1250)
+
+[node name="NightSpawn20" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300028]
+position = Vector2(950, -1100)
+
+[node name="NightSpawn21" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300029]
+position = Vector2(-1100, -1450)
+
+[node name="NightSpawn22" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300030]
+position = Vector2(0, -1480)
+
+[node name="NightSpawn23" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300031]
+position = Vector2(800, -1450)
+
+[node name="NightSpawn24" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300032]
+position = Vector2(1300, -700)
+
+[node name="NightSpawn25" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300033]
+position = Vector2(1450, -250)
+
+[node name="NightSpawn26" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300034]
+position = Vector2(1450, 250)
+
+[node name="NightSpawn27" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300035]
+position = Vector2(1300, 750)
+
+[node name="NightSpawn28" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300036]
+position = Vector2(1100, 1050)
+
+[node name="NightSpawn29" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300037]
+position = Vector2(-900, 1100)
+
+[node name="NightSpawn30" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300038]
+position = Vector2(-400, 1280)
+
+[node name="NightSpawn31" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300039]
+position = Vector2(150, 1300)
+
+[node name="NightSpawn32" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300040]
+position = Vector2(650, 1250)
+
+[node name="NightSpawn33" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300041]
+position = Vector2(-1300, 1150)
+
+[node name="NightSpawn34" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300042]
+position = Vector2(1200, 1150)
+
+[node name="NightSpawn35" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300043]
+position = Vector2(-1350, -700)
+
+[node name="NightSpawn36" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300044]
+position = Vector2(-1450, -250)
+
+[node name="NightSpawn37" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300045]
+position = Vector2(-1450, 250)
+
+[node name="NightSpawn38" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300046]
+position = Vector2(-1350, 700)
+
+[node name="NightSpawn39" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300047]
+position = Vector2(-1700, -900)
+
+[node name="NightSpawn40" type="Marker2D" parent="World/Markers/NightSpawns" unique_id=100300048]
+position = Vector2(-1750, 100)
+
 [node name="WaterAccess" type="Node2D" parent="World/Markers" unique_id=100300015]
 
 [node name="WaterAccess1" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=100300016]
 position = Vector2(-2300, 900)
 
-[node name="WaterAccess2" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=100300025]
+[node name="WaterAccess2" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=201176154]
 position = Vector2(-2300, 1400)
 
-[node name="WaterAccess3" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=100300026]
+[node name="WaterAccess3" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=1479275300]
 position = Vector2(2400, 0)
 
-[node name="WaterAccess4" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=100300027]
+[node name="WaterAccess4" type="Marker2D" parent="World/Markers/WaterAccess" unique_id=574832702]
 position = Vector2(2400, 500)
 
 [node name="Resources" type="Node2D" parent="World" unique_id=100400001]
@@ -506,6 +578,7 @@ script = ExtResource("3_resarea")
 entries = Array[ExtResource("4_entry")]([SubResource("Res_bamboo")])
 
 [node name="ForestGathering" type="Polygon2D" parent="World/Resources" unique_id=100400006]
+rotation = -0.00022307214
 color = Color(0.9, 0.55, 0.2, 0.3)
 polygon = PackedVector2Array(-1800, -4500, -1000, -4700, -400, -4000, 100, -3500, 1200, -3700, 2300, -3300, 2700, -2300, 2400, -1300, 2100, -400, 2800, -200, 3500, -1300, 4800, -1400, 5900, -600, 6100, 800, 5600, 2100, 4300, 2600, 3100, 2100, 2700, 900, 2000, 700, 1500, 1400, 300, 1900, -1100, 1800, -2100, 1600, -2600, 2600, -1900, 3800, -1800, 5100, -2900, 5700, -4400, 5400, -5600, 4400, -6100, 2900, -5900, 1000, -6000, -900, -5300, -2300, -4200, -2500, -3500, -1400, -3200, 300, -2500, 800, -2200, -200, -2500, -1400, -2200, -2800, -2300, -3800)
 script = ExtResource("3_resarea")
@@ -694,6 +767,8 @@ script = ExtResource("94_freeze")
 [node name="FaunaQuota" type="Node" parent="." unique_id=1501946436 node_paths=PackedStringArray("fauna_parent")]
 script = ExtResource("51_quota")
 fauna_parent = NodePath("../Fauna")
+daytime_territorial_boars = 1
+final_stand_enabled = true
 guarantee_deer_at_rescue = true
 raid_config = ExtResource("93_raidconfig")
 
