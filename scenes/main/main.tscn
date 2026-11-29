@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://c3axgveewg300"]
+[gd_scene format=4 uid="uid://bkkq8mlw56bhv"]
 
 [ext_resource type="Script" uid="uid://db3m8ci5gcrjd" path="res://src/levels/world/authored_world.gd" id="1_world"]
 [ext_resource type="Script" uid="uid://da1elah2bo1gm" path="res://src/levels/world/zone_area.gd" id="2_zone"]
@@ -271,10 +271,10 @@ radius = 54.587738
 height = 229.99728
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ohrhu"]
-size = Vector2(16.144623, 83.62073)
+size = Vector2(15.320084, 84.83568)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f3vw3"]
-size = Vector2(33.986635, 64.61618)
+size = Vector2(33.986633, 64.61618)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot_selected"]
 content_margin_left = 6.0
@@ -626,24 +626,28 @@ tween_resource = SubResource("Resource_3ql0k")
 [node name="Wreckage" type="StaticBody2D" parent="." unique_id=110193083]
 position = Vector2(-200, -500)
 
+[node name="Sprite2D" type="Sprite2D" parent="Wreckage" unique_id=745660694]
+texture_filter = 1
+position = Vector2(464, -80)
+texture = ExtResource("41_xjab8")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wreckage" unique_id=1289641394]
-position = Vector2(-11, 1.9999924)
+position = Vector2(301, 146)
 rotation = 1.0821041
+scale = Vector2(3.5, 3.7)
 shape = SubResource("CapsuleShape2D_0nloj")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Wreckage" unique_id=1160899971]
-position = Vector2(110.79461, -9.927643)
+position = Vector2(720.55023, 86.72424)
 rotation = 1.7488198
+scale = Vector2(5, 7.0000005)
 shape = SubResource("RectangleShape2D_ohrhu")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Wreckage" unique_id=2104524548]
-position = Vector2(76.87298, -87.6626)
+position = Vector2(642.00006, -110)
 rotation = -3.0770154
+scale = Vector2(6, 8)
 shape = SubResource("RectangleShape2D_f3vw3")
-
-[node name="Sprite2D" type="Sprite2D" parent="Wreckage" unique_id=745660694]
-position = Vector2(25, -55)
-texture = ExtResource("41_xjab8")
 
 [node name="Suitcase" parent="." unique_id=727537127 instance=ExtResource("42_suitcase")]
 position = Vector2(-120, 40)
