@@ -310,6 +310,8 @@ script = ExtResource("48_hints")
 [node name="FaunaQuota" type="Node" parent="." unique_id=744994834 node_paths=PackedStringArray("fauna_parent")]
 script = ExtResource("25_quota")
 fauna_parent = NodePath("../Fauna")
+daytime_territorial_boars = 1
+final_stand_enabled = true
 guarantee_deer_at_rescue = true
 raid_config = ExtResource("72_raidconfig")
 

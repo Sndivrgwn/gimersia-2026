@@ -57,7 +57,8 @@ func step(delta: float) -> void:
 		_hurt_remaining > 0.0,
 		_attack_remaining > 0.0,
 		moving,
-		_is_sprinting()
+		_is_sprinting(),
+		_is_swimming()
 	)
 	var dir := _attack_dir if (state == &"attack" and not String(_attack_dir).is_empty()) else owner_facing(_last_dir)
 	push(state, dir)
@@ -72,6 +73,12 @@ func is_dead() -> bool:
 func _is_sprinting() -> bool:
 	if owner_node != null and owner_node.has_method(&"is_sprinting"):
 		return bool(owner_node.call(&"is_sprinting"))
+	return false
+
+
+func _is_swimming() -> bool:
+	if owner_node != null and owner_node.has_method(&"is_wading"):
+		return bool(owner_node.call(&"is_wading"))
 	return false
 
 

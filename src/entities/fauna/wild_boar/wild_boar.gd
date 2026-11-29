@@ -28,6 +28,8 @@ const TELEGRAPH_RING_POINTS := 24
 ## Mission 9: mode raid + tanda raider (ditulis RaidDirector secara additive).
 @export var raid_config: RaidConfig = DEFAULT_RAID_CONFIG
 var is_raider: bool = false
+## Gelombang terakhir (Final Stand) saat fase rescue 3 menit: terus memburu pemain.
+var final_stand_hunter: bool = false
 
 var state: int = State.WANDER
 
@@ -177,7 +179,7 @@ func _update_behavior(delta: float) -> void:
 	var chosen_position := (chosen as Node2D).global_position
 	var distance := global_position.distance_to(chosen_position)
 
-	if boar.smart_chase_enabled and chosen == target and distance > boar.lose_aggro_distance_px:
+	if not final_stand_hunter and boar.smart_chase_enabled and chosen == target and distance > boar.lose_aggro_distance_px:
 		_unregister_coordinator()
 		state = State.WANDER
 		_wander(scaled_delta)
@@ -297,6 +299,8 @@ func _choose_target(target: Node, boar: BoarConfig) -> Node:
 			return structure
 	if player_node != null and _player_alive():
 		var distance := global_position.distance_to(player_node.global_position)
+		if final_stand_hunter and can_be_auto_targeted():
+			return target
 		if distance <= boar.detect_radius * get_detection_multiplier(target) and can_be_auto_targeted():
 			return target
 	return null

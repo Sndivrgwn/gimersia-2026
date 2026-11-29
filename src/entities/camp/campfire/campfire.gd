@@ -274,6 +274,7 @@ func tick(delta: float) -> void:
 	if is_lit():
 		if time_scale > 0.0:
 			var rate := config.night_drain if _is_night() else config.day_drain
+			rate *= _weather_drain_multiplier()
 			_set_fuel(_fuel - rate * time_scale * delta)
 	_tick_light_fade(delta * maxf(time_scale, 0.0))
 	_update_rest(delta)
@@ -340,6 +341,16 @@ func _time_scale() -> float:
 	if clock == null or not clock.has_method("get_time_scale"):
 		return 1.0
 	return clock.get_time_scale()
+
+
+func _weather_drain_multiplier() -> float:
+	var tree := get_tree()
+	if tree == null:
+		return 1.0
+	var weather := tree.get_first_node_in_group(&"weather_manager")
+	if weather != null and weather.has_method(&"get_campfire_drain_multiplier"):
+		return float(weather.call(&"get_campfire_drain_multiplier"))
+	return 1.0
 
 
 func _is_night() -> bool:

@@ -54,15 +54,15 @@ func _all_slots() -> Array[AssetSlotDefinition]:
 func _character_slots() -> Array[AssetSlotDefinition]:
 	var slots: Array[AssetSlotDefinition] = []
 
-	slots.append(_slot(&"player", &"characters", "characters/player", ["idle", "walk", "sprint", "attack", "hurt", "death"], {
+	slots.append(_slot(&"player", &"characters", "characters/player", ["idle", "walk", "sprint", "swim", "attack", "hurt", "death"], {
 		"dirs": DIRS4,
 		"prefers_spriteframes": true,
 		"showcase": true,
 		"size": Vector2(26.0, 30.0),
 		"priority": 1,
 		"recommended": Vector2i(32, 32),
-		"loop": ["idle", "walk", "sprint"],
-		"fps": {"idle": 6.0, "walk": 10.0, "sprint": 12.0, "attack": 14.0, "hurt": 10.0, "death": 10.0},
+		"loop": ["idle", "walk", "sprint", "swim"],
+		"fps": {"idle": 6.0, "walk": 10.0, "sprint": 12.0, "swim": 8.0, "attack": 14.0, "hurt": 10.0, "death": 10.0},
 		"used_by": "src/entities/player/player.tscn (Player)",
 		"description": "Pemain yang dikendalikan; 4 arah.",
 		"notes": "State attack/hurt/death tidak berulang.",

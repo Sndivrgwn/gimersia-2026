@@ -84,7 +84,7 @@
 [ext_resource type="Resource" uid="uid://dwgkhr2di8687" path="res://src/data/configs/fauna/raid_config.tres" id="93_raidconfig"]
 [ext_resource type="Script" uid="uid://cbsy11r3ojgc4" path="res://src/core/managers/freeze_controller.gd" id="94_freeze"]
 [ext_resource type="Script" uid="uid://ct87yeue3a86x" path="res://src/ui/hud/placeholder/placeholder_labels.gd" id="96_placeholder"]
-[ext_resource type="PackedScene" path="res://src/ui/panels/station/station_panel.tscn" id="97_station"]
+[ext_resource type="PackedScene" uid="uid://bfynqatqw2sv5" path="res://src/ui/panels/station/station_panel.tscn" id="97_station"]
 [ext_resource type="Script" uid="uid://cxugiifto8lww" path="res://src/core/managers/daily_run_stats.gd" id="98_daily_stats"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="99_goalhud"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/compass/loot_arrow.tscn" id="101_lootarrow"]

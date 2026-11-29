@@ -5,5 +5,7 @@
 [resource]
 script = ExtResource("1_vejoo")
 move_speed_night = 150.0
+loot_ids = Array[StringName]([&"raw_meat", &"hide"])
+loot_counts = Array[int]([2, 1])
 blocks_player = true
 knockback_resistance = 0.35

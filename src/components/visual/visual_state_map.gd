@@ -9,13 +9,15 @@ const WILD_BOAR := "wild_boar"
 const ISLAND_DEER := "island_deer"
 
 
-static func player_state(dead: bool, hurt: bool, attacking: bool, moving: bool, sprinting: bool) -> StringName:
+static func player_state(dead: bool, hurt: bool, attacking: bool, moving: bool, sprinting: bool, swimming: bool = false) -> StringName:
 	if dead:
 		return &"death"
 	if hurt:
 		return &"hurt"
 	if attacking:
 		return &"attack"
+	if swimming:
+		return &"swim"
 	if not moving:
 		return &"idle"
 	return &"sprint" if sprinting else &"walk"

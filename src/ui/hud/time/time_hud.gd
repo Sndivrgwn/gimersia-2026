@@ -34,11 +34,14 @@ var _day_tween: Tween
 var _last_day: int = -1
 var _last_is_night: bool = false
 var _has_state: bool = false
+var _weather_label: Label
+var _weather_manager: Node
 
 
 func _ready() -> void:
 	_manager = get_node_or_null(MANAGER_PATH)
 	_configure_sun_arc()
+	_setup_weather_label()
 	if _manager == null:
 		push_warning("TimeHUD: DayNightManager autoload not found.")
 		_clock_label.text = "--:--"
@@ -57,6 +60,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _weather_manager == null:
+		_bind_weather_manager()
 	if not show_survival_label:
 		_survival_label.visible = false
 	_update_progress()
@@ -189,3 +194,42 @@ func _format_seconds(seconds: float) -> String:
 	var total := int(ceilf(maxf(seconds, 0.0)))
 	@warning_ignore("integer_division")
 	return "%02d:%02d" % [total / 60, total % 60]
+
+
+func _setup_weather_label() -> void:
+	var vbox := get_node_or_null("Root/Panel/Margin/VBox") as VBoxContainer
+	if vbox == null:
+		return
+	_weather_label = Label.new()
+	_weather_label.name = "WeatherLabel"
+	_weather_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_weather_label.add_theme_font_size_override("font_size", 11)
+	_weather_label.add_theme_color_override("font_color", DAY_PHASE_COLOR)
+	_weather_label.text = "Cerah"
+	vbox.add_child(_weather_label)
+	_bind_weather_manager()
+	# WeatherManager dibuat di _ready() parent (island.gd) setelah child _ready();
+	# coba bind ulang secara deferred jika belum ada saat ini.
+	if _weather_manager == null:
+		call_deferred(&"_bind_weather_manager")
+
+
+func _bind_weather_manager() -> void:
+	if _weather_manager != null and is_instance_valid(_weather_manager):
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+	var weather := tree.get_first_node_in_group(&"weather_manager")
+	if weather == null:
+		return
+	_weather_manager = weather
+	if weather.has_signal(&"weather_changed") and not weather.is_connected(&"weather_changed", _on_weather_changed):
+		weather.connect(&"weather_changed", _on_weather_changed)
+	if _weather_label != null and weather.has_method(&"get_weather_name"):
+		_weather_label.text = str(weather.call(&"get_weather_name"))
+
+
+func _on_weather_changed(_weather: int, weather_name: String, _description: String) -> void:
+	if _weather_label != null:
+		_weather_label.text = weather_name

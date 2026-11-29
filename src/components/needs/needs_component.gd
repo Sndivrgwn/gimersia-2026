@@ -197,7 +197,7 @@ func tick(delta: float) -> void:
 		var day := _day()
 		var hunger_rate := config.hunger_night_drain if night else config.hunger_day_drain
 		var thirst_rate := config.thirst_night_drain if night else config.thirst_day_drain
-		hunger_rate *= config.hunger_drain_scale(day)
+		hunger_rate *= config.hunger_drain_scale(day) * _weather_hunger_multiplier()
 		thirst_rate *= config.thirst_drain_scale(day)
 		_apply_value(Need.HUNGER, _values[Need.HUNGER] - hunger_rate * game_delta)
 		_apply_value(Need.THIRST, _values[Need.THIRST] - thirst_rate * game_delta)
@@ -207,16 +207,17 @@ func tick(delta: float) -> void:
 	# - sprint: nilai turun cepat (dikali faktor StatsComponent) DAN plafon turun;
 	# - jalan: nilai turun pelan, plafon tetap;
 	# - diam: nilai pulih sampai plafon.
+	var fatigue_weather := _weather_fatigue_multiplier()
 	if _is_sprinting:
 		var factor := 1.0
 		if stats != null:
 			factor = stats.get_sprint_fatigue_drain_factor()
-		_apply_value(Need.FATIGUE, _values[Need.FATIGUE] - config.fatigue_sprint_drain * factor * delta)
+		_apply_value(Need.FATIGUE, _values[Need.FATIGUE] - config.fatigue_sprint_drain * factor * fatigue_weather * delta)
 		if config.fatigue_sprint_cap_drain > 0.0:
 			_set_fatigue_cap(_fatigue_cap - config.fatigue_sprint_cap_drain * delta)
 	elif _is_moving():
 		if config.fatigue_walk_drain > 0.0:
-			_apply_value(Need.FATIGUE, _values[Need.FATIGUE] - config.fatigue_walk_drain * delta)
+			_apply_value(Need.FATIGUE, _values[Need.FATIGUE] - config.fatigue_walk_drain * fatigue_weather * delta)
 	else:
 		var idle_regen := get_idle_regen()
 		if idle_regen > 0.0:
@@ -463,6 +464,26 @@ func _time_scale() -> float:
 			push_warning("NeedsComponent: DayNightManager tidak ditemukan; drain memakai time_scale 1.0.")
 		return 1.0
 	return clock.get_time_scale()
+
+
+func _weather_hunger_multiplier() -> float:
+	var tree := get_tree()
+	if tree == null:
+		return 1.0
+	var weather := tree.get_first_node_in_group(&"weather_manager")
+	if weather != null and weather.has_method(&"get_hunger_drain_multiplier"):
+		return float(weather.call(&"get_hunger_drain_multiplier"))
+	return 1.0
+
+
+func _weather_fatigue_multiplier() -> float:
+	var tree := get_tree()
+	if tree == null:
+		return 1.0
+	var weather := tree.get_first_node_in_group(&"weather_manager")
+	if weather != null and weather.has_method(&"get_fatigue_drain_multiplier"):
+		return float(weather.call(&"get_fatigue_drain_multiplier"))
+	return 1.0
 
 
 func _is_night() -> bool:

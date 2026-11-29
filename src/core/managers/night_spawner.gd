@@ -15,6 +15,8 @@ const DEFAULT_RAID_CONFIG: RaidConfig = preload("res://src/data/configs/fauna/ra
 @export var fauna_parent: Node2D
 ## Mission 10 Phase 4: jarak bersih minimum ke pemain/badan fauna lain.
 @export var min_body_clearance: float = 60.0
+@export var min_spawn_distance: float = 600.0
+@export var max_spawn_distance: float = 1500.0
 @export var night_scaling: NightScalingConfig = DEFAULT_SCALING
 ## Mission 9: batas hostile malam + pengali interval spawn.
 @export var raid_config: RaidConfig = DEFAULT_RAID_CONFIG
@@ -154,6 +156,7 @@ func _spawn_position() -> Vector2:
 	if anchor != null:
 		base_center = anchor.get_center()
 		base_clear = anchor.get_ring_radius() + 100.0
+	var ring: Array[Vector2] = []
 	var far: Array[Vector2] = []
 	var all: Array[Vector2] = []
 	var raw: Array[Vector2] = []
@@ -171,10 +174,19 @@ func _spawn_position() -> Vector2:
 		if not SpawnClearance.is_clear(tree, marker.global_position, min_body_clearance):
 			continue
 		all.append(marker.global_position)
-		if marker.global_position.distance_to(player_position) >= 600.0:
+		var dist := marker.global_position.distance_to(player_position)
+		if dist >= min_spawn_distance:
 			far.append(marker.global_position)
+			if max_spawn_distance <= 0.0 or dist <= max_spawn_distance:
+				ring.append(marker.global_position)
+	if not ring.is_empty():
+		return ring[rng.randi_range(0, ring.size() - 1)]
 	if not far.is_empty():
-		return far[rng.randi_range(0, far.size() - 1)]
+		var nearest_far := far[0]
+		for point in far:
+			if point.distance_to(player_position) < nearest_far.distance_to(player_position):
+				nearest_far = point
+		return nearest_far
 	var pool: Array[Vector2] = all if not all.is_empty() else outside_base
 	if pool.is_empty():
 		pool = raw

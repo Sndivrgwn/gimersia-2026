@@ -23,9 +23,11 @@ func after_each() -> void:
 
 
 func test_player_state_priority() -> void:
-	assert_eq(VisualStateMap.player_state(true, true, true, true, true), &"death")
-	assert_eq(VisualStateMap.player_state(false, true, true, true, false), &"hurt")
-	assert_eq(VisualStateMap.player_state(false, false, true, true, false), &"attack")
+	assert_eq(VisualStateMap.player_state(true, true, true, true, true, true), &"death")
+	assert_eq(VisualStateMap.player_state(false, true, true, true, false, true), &"hurt")
+	assert_eq(VisualStateMap.player_state(false, false, true, true, false, true), &"attack")
+	assert_eq(VisualStateMap.player_state(false, false, false, false, false, true), &"swim")
+	assert_eq(VisualStateMap.player_state(false, false, false, true, false, true), &"swim")
 	assert_eq(VisualStateMap.player_state(false, false, false, false, false), &"idle")
 	assert_eq(VisualStateMap.player_state(false, false, false, true, false), &"walk")
 	assert_eq(VisualStateMap.player_state(false, false, false, true, true), &"sprint")
