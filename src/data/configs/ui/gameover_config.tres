@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://cmb72r8gbkiwf" path="res://src/data/resources/ui/prologue_slide.gd" id="1_slide"]
 [ext_resource type="Script" uid="uid://cswx066tigp6i" path="res://src/data/resources/ui/prologue_config.gd" id="2_config"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/gameover_campfire_out.png" id="3_campfire_out"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/gameover_sea_dark.png" id="4_sea_dark"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/ending_rescue_ship.png" id="5_rescue_ship"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/gameover_wreckage_silent.png" id="6_wreckage_silent"]
+[ext_resource type="Texture2D" uid="uid://cprcpfgg1dryr" path="res://assets/textures/ui/cutscene/gameover_campfire_out.png" id="3_campfire_out"]
+[ext_resource type="Texture2D" uid="uid://c1ci6q1spwavo" path="res://assets/textures/ui/cutscene/gameover_sea_dark.png" id="4_sea_dark"]
+[ext_resource type="Texture2D" uid="uid://dk2i8pp8dpnyf" path="res://assets/textures/ui/cutscene/ending_rescue_ship.png" id="5_rescue_ship"]
+[ext_resource type="Texture2D" uid="uid://bkgog5sg6bglw" path="res://assets/textures/ui/cutscene/gameover_wreckage_silent.png" id="6_wreckage_silent"]
 
 [sub_resource type="Resource" id="GameOverSlide_campfire"]
 script = ExtResource("1_slide")

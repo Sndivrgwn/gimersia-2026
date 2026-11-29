@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cmb72r8gbkiwf" path="res://src/data/resources/ui/prologue_slide.gd" id="1_slide"]
 [ext_resource type="Script" uid="uid://cswx066tigp6i" path="res://src/data/resources/ui/prologue_config.gd" id="2_config"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/plane-sceneAwal.png" id="3_plane"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/badai-sceneAwal.png" id="4_badai"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/kokpit-sceneAwal.png" id="5_kokpit"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/pulau-sceneAwal.png" id="6_pulau"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/cutscene/crash-sceneAwal.png" id="7_crash"]
+[ext_resource type="Texture2D" uid="uid://bqnc7eh47yvtw" path="res://assets/textures/ui/cutscene/plane-sceneAwal-removebg-preview.png" id="3_5k5xw"]
+[ext_resource type="Texture2D" uid="uid://b2ie0n2nuwicq" path="res://assets/textures/ui/cutscene/badai-sceneAwal.png" id="4_badai"]
+[ext_resource type="Texture2D" uid="uid://cwxaqoxy6g65w" path="res://assets/textures/ui/cutscene/kokpit-sceneAwal.png" id="5_kokpit"]
+[ext_resource type="Texture2D" uid="uid://bvi4p3so5ygsx" path="res://assets/textures/ui/cutscene/pulau-sceneAwal.png" id="6_pulau"]
+[ext_resource type="Texture2D" uid="uid://dgxbc3v4r0aom" path="res://assets/textures/ui/cutscene/crash-sceneAwal.png" id="7_crash"]
 
 [sub_resource type="Resource" id="PrologueSlide_storm"]
 script = ExtResource("1_slide")
@@ -14,8 +14,8 @@ id = &"storm"
 caption = "Badai datang terlalu cepat..."
 typewriter_cps = 32.0
 fade_in = 0.6
-background_texture = ExtResource("3_plane")
-foreground_texture = ExtResource("4_badai")
+background_texture = ExtResource("4_badai")
+subject_texture = ExtResource("3_5k5xw")
 bg_pan_from = Vector2(20, 0)
 bg_pan_to = Vector2(-40, 0)
 subject_start_pos = Vector2(0.28, 0.5)
@@ -33,7 +33,6 @@ duration = 5.5
 typewriter_cps = 30.0
 fade_in = 0.45
 fade_out = 0.4
-background_texture = ExtResource("4_badai")
 foreground_texture = ExtResource("5_kokpit")
 bg_zoom_from = 1.02
 bg_zoom_to = 1.14
@@ -56,6 +55,7 @@ typewriter_cps = 40.0
 fade_in = 0.35
 fade_out = 0.15
 background_texture = ExtResource("6_pulau")
+subject_texture = ExtResource("3_5k5xw")
 bg_zoom_from = 1.02
 bg_zoom_to = 1.38
 bg_pan_from = Vector2(0, -16)

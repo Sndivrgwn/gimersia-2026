@@ -441,12 +441,12 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | Kategori | Slot | Sudah ada file | Belum ada |
 | --- | --- | --- | --- |
 | Karakter | 3 | 3 | 0 |
-| Node resource | 9 | 1 | 8 |
-| Camp & struktur | 11 | 1 | 10 |
+| Node resource | 9 | 2 | 7 |
+| Camp & struktur | 11 | 2 | 9 |
 | Dunia | 13 | 0 | 13 |
 | Efek | 4 | 0 | 4 |
 | UI & ikon | 29 | 2 | 27 |
-| **Total** | 69 | 7 | 62 |
+| **Total** | 69 | 9 | 60 |
 
 - Ikon item: **0/25** ada di `res://assets/icons/items/`.
 - Item di tangan: **0/25** ada di `res://assets/held/`.

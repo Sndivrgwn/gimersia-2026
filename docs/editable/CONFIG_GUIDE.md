@@ -1454,6 +1454,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `show_loading_bar` | bool | true |
 | `loading_label` | String | Memuat... |
 | `bar_smooth_speed` | float | 1.50 |
+| `post_sequence_wait_seconds` | float | 1.00 |
 | `min_total_seconds` | float | 2.00 |
 | `max_wait_seconds` | float | 15.00 |
 | `next_scene_path` | String | res://src/ui/menus/main_menu_animated.tscn |

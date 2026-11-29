@@ -83,9 +83,13 @@ func test_default_config_has_four_storyboard_slides() -> void:
 	assert_eq(DEFAULT_CONFIG.slides[2].id, &"dive")
 	assert_eq(DEFAULT_CONFIG.slides[3].id, &"wreckage")
 	for slide in DEFAULT_CONFIG.slides:
-		assert_not_null(slide.background_texture, "Slide prolog %s harus punya background_texture" % String(slide.id))
-	assert_not_null(DEFAULT_CONFIG.slides[0].foreground_texture, "storm harus punya foreground_texture")
+		assert_true(
+			slide.background_texture != null or slide.foreground_texture != null,
+			"Slide prolog %s harus punya gambar background atau foreground" % String(slide.id)
+		)
+	assert_not_null(DEFAULT_CONFIG.slides[0].subject_texture, "storm harus punya subject_texture (pesawat)")
 	assert_not_null(DEFAULT_CONFIG.slides[1].foreground_texture, "cockpit harus punya foreground_texture")
+	assert_not_null(DEFAULT_CONFIG.slides[2].subject_texture, "dive harus punya subject_texture (pesawat)")
 
 
 func test_sequencer_plays_through_slides_and_blackout() -> void:
