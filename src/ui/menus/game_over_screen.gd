@@ -9,9 +9,12 @@ signal main_menu_requested
 
 const TITLE := "Kalah"
 const DETAIL := "Tidak ada kesempatan lagi"
+const RESCUE_FAILED_TITLE := "Terlambat"
+const RESCUE_FAILED_DETAIL := "Waktu 3 menit habis sebelum suar darurat dinyalakan."
 const UiMotion := preload("res://src/ui/fx/ui_motion.gd")
 const GAMEOVER_CUTSCENE_PATH := "res://src/ui/menus/gameover_cutscene.tscn"
 const GAMEOVER_CONFIG_PATH := "res://src/data/configs/ui/gameover_config.tres"
+const GAMEOVER_TIMEOUT_CONFIG_PATH := "res://src/data/configs/ui/gameover_timeout_config.tres"
 const ENV_SKIP_GAMEOVER := "GIMERSIA_SKIP_GAMEOVER"
 
 ## Memaksa cutscene Game Over tetap diputar saat headless (khusus untuk unit test).
@@ -24,6 +27,9 @@ var _restart_button: Button
 var _menu_button: Button
 var _cutscene_layer: CanvasLayer
 var _cutscene: PrologueCutscene
+var _active_title: String = TITLE
+var _active_detail: String = DETAIL
+var _active_config_path: String = GAMEOVER_CONFIG_PATH
 
 
 func _ready() -> void:
@@ -37,7 +43,14 @@ func _ready() -> void:
 
 # --- API --------------------------------------------------------------------
 
-func show_screen() -> void:
+func show_screen(
+	title: String = TITLE,
+	detail: String = DETAIL,
+	config_path: String = GAMEOVER_CONFIG_PATH
+) -> void:
+	_active_title = title
+	_active_detail = detail
+	_active_config_path = config_path
 	_refresh_detail()
 	if _should_play_gameover_cutscene() and _start_gameover_cutscene():
 		return
@@ -67,8 +80,8 @@ func _should_play_gameover_cutscene() -> bool:
 		return false
 	if not ResourceLoader.exists(GAMEOVER_CUTSCENE_PATH):
 		return false
-	if ResourceLoader.exists(GAMEOVER_CONFIG_PATH):
-		var cfg := ResourceLoader.load(GAMEOVER_CONFIG_PATH) as PrologueConfig
+	if ResourceLoader.exists(_active_config_path):
+		var cfg := ResourceLoader.load(_active_config_path) as PrologueConfig
 		if cfg != null and (not cfg.enabled or cfg.dev_skip or cfg.slides.is_empty()):
 			return false
 	return true
@@ -83,6 +96,10 @@ func _start_gameover_cutscene() -> bool:
 	var cutscene := packed.instantiate() as PrologueCutscene
 	if cutscene == null:
 		return false
+	if _active_config_path != GAMEOVER_CONFIG_PATH and ResourceLoader.exists(_active_config_path):
+		var custom_cfg := ResourceLoader.load(_active_config_path) as PrologueConfig
+		if custom_cfg != null:
+			cutscene.config = custom_cfg
 	cutscene.overlay_mode = true
 	cutscene.finished.connect(_on_gameover_cutscene_finished, CONNECT_ONE_SHOT)
 
@@ -108,6 +125,10 @@ func show_game_over() -> void:
 	show_screen()
 
 
+func show_rescue_failed() -> void:
+	show_screen(RESCUE_FAILED_TITLE, RESCUE_FAILED_DETAIL, GAMEOVER_TIMEOUT_CONFIG_PATH)
+
+
 ## Teks detail lengkap (dipakai tes).
 func get_detail_text() -> String:
 	return "" if _detail == null else _detail.text
@@ -115,8 +136,10 @@ func get_detail_text() -> String:
 
 ## Fase 5: ringkasan run dari DailyRunStats.
 func _refresh_detail() -> void:
+	if _title != null:
+		_title.text = _active_title
 	if _detail != null:
-		_detail.text = DETAIL
+		_detail.text = _active_detail
 
 
 func hide_screen() -> void:

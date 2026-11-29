@@ -10,23 +10,24 @@ category = &"characters"
 folder = "characters/player"
 description_id = "Pemain yang dikendalikan; 4 arah."
 used_by = "src/entities/player/player.tscn (Player)"
-states = PackedStringArray("idle", "walk", "sprint", "attack", "hurt", "death")
+states = PackedStringArray("idle", "walk", "sprint", "swim", "attack", "hurt", "death")
 directions = 1
 display_size = Vector2(26, 30)
-loop_states = PackedStringArray("idle", "walk", "sprint")
+loop_states = PackedStringArray("idle", "walk", "sprint", "swim")
 fps = {
 "attack": 14.0,
 "death": 10.0,
 "hurt": 10.0,
 "idle": 6.0,
 "sprint": 12.0,
+"swim": 8.0,
 "walk": 10.0
 }
 priority = 1
 recommended_px = Vector2i(32, 32)
 notes = "State attack/hurt/death tidak berulang."
 prefers_spriteframes = true
-recommended_animations = PackedStringArray("idle_down", "idle_up", "idle_left", "idle_right", "walk_down", "walk_up", "walk_left", "walk_right", "sprint_down", "sprint_up", "sprint_left", "sprint_right", "attack_down", "attack_up", "attack_left", "attack_right", "hurt_down", "hurt_up", "hurt_left", "hurt_right", "death_down", "death_up", "death_left", "death_right")
+recommended_animations = PackedStringArray("idle_down", "idle_up", "idle_left", "idle_right", "walk_down", "walk_up", "walk_left", "walk_right", "sprint_down", "sprint_up", "sprint_left", "sprint_right", "swim_down", "swim_up", "swim_left", "swim_right", "attack_down", "attack_up", "attack_left", "attack_right", "hurt_down", "hurt_up", "hurt_left", "hurt_right", "death_down", "death_up", "death_left", "death_right")
 showcase = true
 
 [sub_resource type="Resource" id="Resource_cmmpw"]

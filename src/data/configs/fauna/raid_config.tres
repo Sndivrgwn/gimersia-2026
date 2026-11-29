@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_fivto")
-day_boar_cap = 2
-day_deer_cap = 3
-night_active_hostile_cap = Array[int]([3, 4, 5, 6, 7, 9, 12])
+raids_per_night = Array[int]([1, 2, 2, 2, 3, 3, 4])
+day_boar_cap = 10
+day_deer_cap = 20
+night_active_hostile_cap = Array[int]([20, 20, 20, 20, 20, 30, 30])
+spawn_interval_multiplier = 0.75

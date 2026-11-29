@@ -430,7 +430,10 @@ func drop_loot() -> void:
 	if config == null or config.loot_ids.is_empty():
 		return
 	var tree := get_tree()
-	if tree == null or tree.current_scene == null:
+	if tree == null:
+		return
+	var spawn_parent: Node = tree.current_scene if tree.current_scene != null else get_parent()
+	if spawn_parent == null:
 		return
 	if _pickup_scene == null:
 		_pickup_scene = load(PICKUP_SCENE_PATH) as PackedScene
@@ -447,9 +450,13 @@ func drop_loot() -> void:
 		if pickup is ItemPickup:
 			(pickup as ItemPickup).item = item
 			(pickup as ItemPickup).count = count
-		tree.current_scene.add_child(pickup)
+		spawn_parent.add_child(pickup)
 		if pickup is Node2D:
-			(pickup as Node2D).global_position = global_position
+			var spread := Vector2.ZERO
+			if config.loot_ids.size() > 1:
+				var half := float(config.loot_ids.size() - 1) * 0.5
+				spread = Vector2((float(index) - half) * 20.0, 0.0)
+			(pickup as Node2D).global_position = global_position + spread
 
 
 # --- Visual -----------------------------------------------------------------

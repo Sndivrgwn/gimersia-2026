@@ -436,6 +436,7 @@ func _bind_island_controllers() -> void:
 	var endgame := _island.get_node_or_null("EndgameController") as EndgameController
 	if endgame != null:
 		_connect_once(endgame, &"rescue_ready", _on_rescue_ready)
+		_connect_once(endgame, &"rescue_failed", _on_game_over)
 		_connect_once(endgame, &"victory", _on_victory)
 		_connect_once(endgame, &"banner_shown", _on_banner_shown)
 

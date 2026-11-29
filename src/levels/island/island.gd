@@ -1,6 +1,8 @@
 extends Node2D
 
 const ScreenFade := preload("res://src/ui/fx/screen_fade.gd")
+const WeatherManagerScript := preload("res://src/core/managers/weather_manager.gd")
+const WeatherOverlayScript := preload("res://src/ui/fx/weather_overlay.gd")
 
 ## Fade masuk singkat; sisa transisi dibawa zoom-out -> zoom-in kamera
 ## (`CameraFeel`), jadi pemain bisa main lebih cepat.
@@ -30,6 +32,7 @@ const INTRO_FADE_TIME := 0.28
 ## Fase simpan-lanjut: setelah game over/victory save dihapus, jangan buat lagi
 ## saat pemain menutup jendela.
 var _save_disabled: bool = false
+var _game_ended: bool = false
 
 
 func _wire_hud() -> void:
@@ -138,6 +141,7 @@ func _ready() -> void:
 	_wire_save_hooks()
 	_wire_quit_save()
 	_wire_audio(player as Node2D)
+	_wire_weather()
 	if SaveService.consume_pending_load():
 		SaveService.load_island(self)
 	UiSkin.apply_all(self)
@@ -165,6 +169,28 @@ func _wire_audio(player: Node2D) -> void:
 	bridge.name = "IslandAudioBridge"
 	bridge.setup(self, player)
 	add_child(bridge)
+
+
+func _wire_weather() -> void:
+	var weather := get_node_or_null("WeatherManager")
+	if weather == null:
+		weather = WeatherManagerScript.new()
+		weather.name = "WeatherManager"
+		add_child(weather)
+	if get_node_or_null("WeatherOverlay") == null:
+		var overlay := WeatherOverlayScript.new()
+		overlay.name = "WeatherOverlay"
+		add_child(overlay)
+	if weather.has_signal(&"weather_changed") and not weather.is_connected(&"weather_changed", _on_weather_changed):
+		weather.connect(&"weather_changed", _on_weather_changed)
+
+
+func _on_weather_changed(weather: int, weather_name: String, description: String) -> void:
+	if weather == WeatherManagerScript.Weather.CLEAR:
+		return
+	var toast := get_node_or_null("ToastHUD")
+	if toast != null and toast.has_method(&"show_toast"):
+		toast.call(&"show_toast", "Cuaca: %s — %s" % [weather_name, description])
 
 
 func _wire_save_hooks() -> void:
@@ -225,8 +251,12 @@ func _exit_tree() -> void:
 
 
 func _on_run_victory() -> void:
+	_game_ended = true
 	SaveService.clear_save()
 	_save_disabled = true
+	var quota := get_node_or_null("FaunaQuota") as FaunaQuota
+	if quota != null:
+		quota.stop_final_stand()
 
 
 ## Satu baris attach per slot world; tanpa art tidak ada yang berubah.
@@ -251,6 +281,8 @@ func _wire_endgame(player: Node2D) -> void:
 	if _endgame != null:
 		_endgame.player = player
 		_endgame.beacon = _beacon
+		if _endgame.has_signal(&"rescue_failed") and not _endgame.rescue_failed.is_connected(_on_rescue_failed):
+			_endgame.rescue_failed.connect(_on_rescue_failed)
 
 	if _death != null:
 		_death.player = player
@@ -282,6 +314,9 @@ func _on_player_died(respawns_remaining: int) -> void:
 
 
 func _on_game_over() -> void:
+	if _game_ended:
+		return
+	_game_ended = true
 	SaveService.clear_save()
 	_save_disabled = true
 	_close_all_active_ui_for_death()
@@ -289,6 +324,27 @@ func _on_game_over() -> void:
 		_death_screen.hide_immediate()
 	if _game_over_screen != null:
 		_game_over_screen.show_screen()
+	elif _death_screen != null:
+		_death_screen.show_game_over()
+
+
+func _on_rescue_failed() -> void:
+	if _game_ended:
+		return
+	_game_ended = true
+	SaveService.clear_save()
+	_save_disabled = true
+	var quota := get_node_or_null("FaunaQuota") as FaunaQuota
+	if quota != null:
+		quota.stop_final_stand()
+	_close_all_active_ui_for_death()
+	var freezer := FreezeController.find_controller(self)
+	if freezer != null:
+		freezer.request(FreezeController.REASON_DEATH)
+	if _death_screen != null:
+		_death_screen.hide_immediate()
+	if _game_over_screen != null:
+		_game_over_screen.show_rescue_failed()
 	elif _death_screen != null:
 		_death_screen.show_game_over()
 

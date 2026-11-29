@@ -8,6 +8,7 @@ signal restart_requested
 signal main_menu_requested
 
 const ARROW_FORMAT := "%s  Beacon %d px"
+const ARROW_TIMER_FORMAT := "%s  Beacon %d px  (%02d:%02d)"
 const VICTORY_TITLE := "Kapal penyelamat menemukanmu"
 const VICTORY_DETAIL := "Suar darurat menyala. Kapal penyelamat menemukanmu."
 const ENDING_CUTSCENE_PATH := "res://src/ui/menus/ending_cutscene.tscn"
@@ -44,6 +45,7 @@ func _ready() -> void:
 	if _controller != null:
 		_controller.banner_shown.connect(_on_banner_shown)
 		_controller.rescue_ready.connect(_on_rescue_ready)
+		_controller.rescue_failed.connect(_on_rescue_failed)
 		_controller.victory.connect(_on_victory)
 
 
@@ -110,6 +112,13 @@ func _on_banner_shown(text: String) -> void:
 func _on_rescue_ready() -> void:
 	if _arrow != null:
 		_arrow.visible = true
+
+
+func _on_rescue_failed() -> void:
+	if _banner != null:
+		_banner.visible = false
+	if _arrow != null:
+		_arrow.visible = false
 
 
 func _on_victory() -> void:
@@ -205,4 +214,10 @@ func _tick_arrow() -> void:
 		return
 	_arrow.visible = true
 	var direction := _controller.get_beacon_direction()
-	_arrow.text = ARROW_FORMAT % [Dir4.glyph(direction), int(round(_controller.get_beacon_distance()))]
+	var distance := int(round(_controller.get_beacon_distance()))
+	if _controller.is_rescue_timer_active():
+		var rem := int(ceilf(maxf(_controller.get_rescue_time_remaining(), 0.0)))
+		@warning_ignore("integer_division")
+		_arrow.text = ARROW_TIMER_FORMAT % [Dir4.glyph(direction), distance, rem / 60, rem % 60]
+	else:
+		_arrow.text = ARROW_FORMAT % [Dir4.glyph(direction), distance]

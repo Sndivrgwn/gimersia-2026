@@ -9,25 +9,37 @@ extends Node
 
 signal banner_shown(text: String)
 signal rescue_ready
+signal rescue_failed
 signal victory
 
 const BANNER_TEXT := (
 	"Kapal penyelamat terlihat di cakrawala! Siapkan Suar Darurat dan "
 	+ "bertahanlah melewati malam terakhir..."
 )
-const RESCUE_TEXT := "Fajar! Beacon aktif - nyalakan Suar Darurat di Signal Beacon."
+const RESCUE_TEXT := "Fajar! Beacon aktif - nyalakan Suar Darurat di Signal Beacon dalam 3 menit!"
+const RESCUE_TIME_LIMIT := 180.0
 const PLAYER_GROUP := &"player"
 
 @export var clock: Node
 @export var player: Node
 @export var beacon: SignalBeacon
+@export var rescue_time_limit: float = RESCUE_TIME_LIMIT
 
 var _bound: bool = false
+var _rescue_timer_active: bool = false
+var _rescue_time_remaining: float = 0.0
+var _rescue_failed_emitted: bool = false
+var _victory_emitted: bool = false
 
 
 func _ready() -> void:
 	add_to_group(&"endgame_controller")
 	_bind()
+
+
+func _process(delta: float) -> void:
+	if _rescue_timer_active:
+		advance_rescue_timer(delta)
 
 
 func setup(p_clock: Node, p_player: Node, p_beacon: SignalBeacon) -> void:
@@ -36,6 +48,25 @@ func setup(p_clock: Node, p_player: Node, p_beacon: SignalBeacon) -> void:
 	beacon = p_beacon
 	_bound = false
 	_bind()
+
+
+## Majukan timer batas waktu menyalakan suar saat fase rescue (juga dipakai unit test).
+func advance_rescue_timer(delta: float) -> void:
+	if not _rescue_timer_active or delta <= 0.0:
+		return
+	_rescue_time_remaining = maxf(_rescue_time_remaining - delta, 0.0)
+	if _rescue_time_remaining <= 0.0:
+		_rescue_timer_active = false
+		_rescue_failed_emitted = true
+		rescue_failed.emit()
+
+
+func get_rescue_time_remaining() -> float:
+	return _rescue_time_remaining
+
+
+func is_rescue_timer_active() -> bool:
+	return _rescue_timer_active
 
 
 # --- Read API ---------------------------------------------------------------
@@ -106,7 +137,15 @@ func _bind() -> void:
 	if beacon != null and not beacon.victory_triggered.is_connected(_on_beacon_victory):
 		beacon.victory_triggered.connect(_on_beacon_victory)
 
+	if is_rescue_active() and not _rescue_timer_active and not _victory_emitted and not _rescue_failed_emitted:
+		_start_rescue_timer()
+
 	_bound = true
+
+
+func _start_rescue_timer() -> void:
+	_rescue_time_remaining = maxf(rescue_time_limit, 0.0)
+	_rescue_timer_active = true
 
 
 func _on_day_started(day: int) -> void:
@@ -120,9 +159,13 @@ func _on_day_started(day: int) -> void:
 
 
 func _on_rescue_started() -> void:
+	if not _victory_emitted and not _rescue_failed_emitted:
+		_start_rescue_timer()
 	rescue_ready.emit()
 	banner_shown.emit(RESCUE_TEXT)
 
 
 func _on_beacon_victory() -> void:
+	_rescue_timer_active = false
+	_victory_emitted = true
 	victory.emit()

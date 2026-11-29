@@ -75,3 +75,34 @@ func test_beacon_victory_is_forwarded() -> void:
 	watch_signals(_endgame)
 	_beacon.interact(null)
 	assert_signal_emitted(_endgame, "victory")
+
+
+func test_rescue_timeout_emits_rescue_failed_after_3_minutes() -> void:
+	watch_signals(_endgame)
+	_clock.trigger_rescue()
+	assert_true(_endgame.is_rescue_timer_active(), "Timer suar harus aktif saat rescue dimulai")
+	assert_almost_eq(_endgame.get_rescue_time_remaining(), 180.0, 0.01)
+
+	_endgame.advance_rescue_timer(179.0)
+	assert_signal_not_emitted(_endgame, "rescue_failed")
+	assert_true(_endgame.is_rescue_timer_active())
+
+	_endgame.advance_rescue_timer(1.5)
+	assert_signal_emitted(_endgame, "rescue_failed")
+	assert_false(_endgame.is_rescue_timer_active())
+
+
+func test_victory_stops_rescue_timer() -> void:
+	_clock.trigger_rescue()
+	var inventory := InventoryComponent.new()
+	add_child_autofree(inventory)
+	inventory.add_item(ItemCatalog.SIGNAL_FLARE, 1)
+	_beacon.inventory = inventory
+
+	watch_signals(_endgame)
+	_beacon.interact(null)
+	assert_signal_emitted(_endgame, "victory")
+	assert_false(_endgame.is_rescue_timer_active(), "Timer suar harus berhenti setelah victory")
+
+	_endgame.advance_rescue_timer(200.0)
+	assert_signal_not_emitted(_endgame, "rescue_failed")

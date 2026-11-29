@@ -177,3 +177,26 @@ func test_resource_node_disables_idle_processing_and_syncs_state() -> void:
 	assert_eq(slot.get_state(), &"depleted")
 	res._set_depleted(false)
 	assert_eq(slot.get_state(), &"full")
+
+
+func test_player_visual_switches_to_swim_when_wading() -> void:
+	var player := PLAYER_SCENE.instantiate() as Player
+	add_child_autofree(player)
+	var slot := player.get_node_or_null("VisualSlot") as VisualSlot
+	var driver := slot.get_node_or_null("Driver") as PlayerVisual
+	assert_not_null(slot)
+	assert_not_null(driver)
+
+	player.set_wading(true)
+	driver.step(0.016)
+	assert_eq(slot.get_state(), &"swim", "Saat di air harus memakai animasi swim")
+
+	player.set_wading(false)
+	driver.step(0.016)
+	assert_eq(slot.get_state(), &"idle", "Keluar dari air kembali ke idle")
+
+	var frames := load("res://assets/characters/player/player.tres") as SpriteFrames
+	assert_not_null(frames)
+	for anim in ["swim_down", "swim_left", "swim_right", "swim_up"]:
+		assert_true(frames.has_animation(anim), "player.tres harus punya animasi %s" % anim)
+		assert_gt(frames.get_frame_count(anim), 0, "%s tidak boleh kosong" % anim)
