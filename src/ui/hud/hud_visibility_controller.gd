@@ -8,7 +8,6 @@ const HUD_NODE_PATHS: Array[String] = [
 	"TimeHUD",
 	"NeedsHUD",
 	"HotbarHUD",
-	"WeaponHUD",
 	"InteractionHUD",
 	"NightBanner",
 	"RaidWarningHUD",

@@ -64,6 +64,10 @@ func get_overlay() -> ColorRect:
 	return _overlay
 
 
+func reset_vignette() -> void:
+	_set_strength(0.0)
+
+
 func _build() -> void:
 	var shader := Shader.new()
 	shader.code = SHADER_CODE

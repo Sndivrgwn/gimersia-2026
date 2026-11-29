@@ -11,6 +11,14 @@
 [ext_resource type="FontFile" uid="uid://2ftdhp53tugk" path="res://assets/fonts/nunito/Nunito-ExtraBold.ttf" id="9_extrabold"]
 [ext_resource type="FontFile" uid="uid://7xutna77hmh5" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="10_bold"]
 [ext_resource type="FontFile" uid="uid://dbwk2s1m8jq3u" path="res://assets/fonts/nunito/Nunito-Medium.ttf" id="11_medium"]
+[ext_resource type="Texture2D" uid="uid://cyr6y463nuxqk" path="res://assets/textures/ui/05_slot/slot_item.png" id="12_slot"]
+[ext_resource type="Texture2D" uid="uid://dti3wl8roy43b" path="res://assets/textures/ui/05_slot/slot_item_selected.png" id="13_slot_sel"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/07_icon/icon_swap.svg" id="14_swap_icon"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/03_button/button_pill_2x1_normal.svg" id="15_btn_sec_n"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/03_button/button_pill_2x1_hover.svg" id="16_btn_sec_h"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/03_button/button_pill_2x1_pressed.svg" id="17_btn_sec_p"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/03_button/button_pill_2x1_disabled.svg" id="18_btn_sec_d"]
+[ext_resource type="Script" path="res://src/ui/panels/inventory/styled_tooltip_button.gd" id="19_tooltip_btn"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 content_margin_left = 0.0
@@ -83,6 +91,83 @@ texture_margin_top = 34.0
 texture_margin_right = 34.0
 texture_margin_bottom = 34.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_equip_slot"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("12_slot")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_equip_slot_active"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("13_slot_sel")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_swap_normal"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("15_btn_sec_n")
+texture_margin_left = 16.0
+texture_margin_top = 12.0
+texture_margin_right = 16.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_swap_hover"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("16_btn_sec_h")
+texture_margin_left = 16.0
+texture_margin_top = 12.0
+texture_margin_right = 16.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_swap_pressed"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("17_btn_sec_p")
+texture_margin_left = 16.0
+texture_margin_top = 12.0
+texture_margin_right = 16.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_swap_disabled"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("18_btn_sec_d")
+texture_margin_left = 16.0
+texture_margin_top = 12.0
+texture_margin_right = 16.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_equipbar_bg"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+texture = ExtResource("4_walnut")
+texture_margin_left = 34.0
+texture_margin_top = 34.0
+texture_margin_right = 34.0
+texture_margin_bottom = 34.0
+
 [node name="BagPanel" type="CanvasLayer" unique_id=1143112565]
 layer = 20
 script = ExtResource("1_panel")
@@ -108,17 +193,17 @@ color = Color(0.122, 0.082, 0.063, 0.5)
 
 [node name="Frame" type="PanelContainer" parent="Root" unique_id=1648562877]
 texture_filter = 2
-custom_minimum_size = Vector2(820, 530)
+custom_minimum_size = Vector2(880, 568)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -410.0
-offset_top = -265.0
-offset_right = 410.0
-offset_bottom = 265.0
+offset_left = -440.0
+offset_top = -284.0
+offset_right = 440.0
+offset_bottom = 284.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
@@ -248,10 +333,10 @@ tabs_visible = false
 [node name="TAS" type="MarginContainer" parent="Root/Frame/Margin/VBox/Tabs" unique_id=1072083013]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 metadata/_tab_index = 0
 
 [node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS" unique_id=1703583464]
@@ -270,55 +355,189 @@ theme_override_constants/h_separation = 18
 theme_override_constants/v_separation = 16
 columns = 6
 
-[node name="ToolsBar" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox" unique_id=59648020]
-visible = false
+[node name="ToolsBar" type="PanelContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox" unique_id=59648020]
+visible = true
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_equipbar_bg")
 
-[node name="WeaponIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1842749818]
+[node name="EquipHBox" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=59648021]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="WeaponSlot" type="PanelContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox" unique_id=1842749818]
+custom_minimum_size = Vector2(260, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_equip_slot")
+
+[node name="WeaponHBox" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot" unique_id=11111111]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="WeaponIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot/WeaponHBox" unique_id=1367873001]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WeaponValue" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1367873334]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.969, 0.945, 0.898, 1)
-theme_override_fonts/font = ExtResource("11_medium")
-theme_override_font_sizes/font_size = 13
-text = "Senjata: -"
-
-[node name="WeaponCycleButton" type="Button" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1837331924]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 34)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 13
-text = "Ganti"
-
-[node name="Spacer" type="Control" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1585846987]
+[node name="WeaponVBox" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot/WeaponHBox" unique_id=11111112]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 1
 
-[node name="PreserveHotbarCheck" type="CheckBox" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1636034729]
+[node name="WeaponLabel" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot/WeaponHBox/WeaponVBox" unique_id=11111113]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("11_medium")
+theme_override_font_sizes/font_size = 11
+text = "SENJATA"
+
+[node name="WeaponValue" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot/WeaponHBox/WeaponVBox" unique_id=1367873334]
 unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 14
+text = "-"
+text_overrun_behavior = 3
+
+[node name="WeaponCycleButton" type="Button" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/WeaponSlot/WeaponHBox" unique_id=1837331924]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 34)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Ganti Senjata"
+theme_override_styles/normal = SubResource("StyleBoxTexture_swap_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_swap_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_swap_hover")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_swap_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tabbar")
+icon = ExtResource("14_swap_icon")
+icon_alignment = 1
+script = ExtResource("19_tooltip_btn")
+tooltip_title = "Ganti Senjata"
+tooltip_body = "Beralih atau lepas senjata yang terpasang dari tas."
+
+[node name="ToolSlotAx" type="PanelContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox" unique_id=22222222]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_equip_slot")
+
+[node name="AxHBox" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotAx" unique_id=22222223]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AxIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotAx/AxHBox" unique_id=22222224]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AxVBox" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotAx/AxHBox" unique_id=22222225]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="AxLabel" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotAx/AxHBox/AxVBox" unique_id=22222226]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("11_medium")
+theme_override_font_sizes/font_size = 11
+text = "KAPAK"
+
+[node name="AxValue" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotAx/AxHBox/AxVBox" unique_id=22222227]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 14
+text = "-"
+text_overrun_behavior = 3
+
+[node name="ToolSlotPick" type="PanelContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox" unique_id=33333331]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_equip_slot")
+
+[node name="PickHBox" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotPick" unique_id=33333332]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="PickIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotPick/PickHBox" unique_id=33333333]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PickVBox" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotPick/PickHBox" unique_id=33333334]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="PickLabel" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotPick/PickHBox/PickVBox" unique_id=33333335]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("11_medium")
+theme_override_font_sizes/font_size = 11
+text = "BELIUNG"
+
+[node name="PickValue" type="Label" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox/ToolSlotPick/PickHBox/PickVBox" unique_id=33333336]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 14
+text = "-"
+text_overrun_behavior = 3
+
+[node name="PreserveHotbarCheck" type="CheckBox" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox" unique_id=1636034729]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.969, 0.945, 0.898, 1)
 theme_override_fonts/font = ExtResource("11_medium")
 theme_override_font_sizes/font_size = 13
 text = "Jaga Hotbar"
 
-[node name="SortButton" type="Button" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar" unique_id=1496508641]
+[node name="SortButton" type="Button" parent="Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar/EquipHBox" unique_id=1496508641]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 34)
+custom_minimum_size = Vector2(138, 48)
 layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Urutkan Tas"
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 14
+text = "Urutkan"
+script = ExtResource("19_tooltip_btn")
+tooltip_title = "Urutkan Tas"
+tooltip_body = "Rapikan isi tas dan gabungkan tumpukan item yang sama."
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 13
 text = "Urutkan"

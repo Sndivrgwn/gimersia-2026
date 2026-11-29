@@ -99,7 +99,6 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="99_goalhud"]
 [ext_resource type="Script" uid="uid://cqyfx1hlx7yo8" path="res://src/ui/hud/recap/dawn_recap_hud.gd" id="100_recaphud"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/compass/loot_arrow.tscn" id="101_lootarrow"]
-[ext_resource type="Script" uid="uid://dwh5ys77ve1vq" path="res://src/ui/hud/inventory/weapon_hud.gd" id="102_weaponhud"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_water"]
 texture = ExtResource("16_water")
@@ -732,9 +731,6 @@ show_survival_label = false
 
 [node name="HotbarHUD" parent="." unique_id=583875847 instance=ExtResource("46_hotbarhud")]
 selected_style = SubResource("StyleBoxTexture_slot_selected")
-
-[node name="WeaponHUD" type="CanvasLayer" parent="." unique_id=1088053146]
-script = ExtResource("102_weaponhud")
 
 [node name="InteractionHUD" parent="." unique_id=510370609 instance=ExtResource("48_interactionhud")]
 

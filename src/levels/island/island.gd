@@ -247,6 +247,7 @@ func _wire_endgame(player: Node2D) -> void:
 
 func _on_player_died(respawns_remaining: int) -> void:
 	if respawns_remaining < 0:
+<<<<<<< Updated upstream
 		SaveService.clear_save()
 	var tree := get_tree()
 	if DisplayServer.get_name() == "headless" or tree == null:
@@ -267,18 +268,28 @@ func _on_player_died(respawns_remaining: int) -> void:
 		elif _death_screen != null:
 			_death_screen.show_death(respawns_remaining)
 	)
+=======
+		_on_game_over()
+	else:
+		_close_all_active_ui_for_death()
+		_death_screen.show_death(respawns_remaining)
+>>>>>>> Stashed changes
 
 
 func _on_game_over() -> void:
 	SaveService.clear_save()
+<<<<<<< Updated upstream
 	if _death_ui_pending:
 		return
 	_show_game_over_ui()
 
 
 func _show_game_over_ui() -> void:
+=======
+	_close_all_active_ui_for_death()
+>>>>>>> Stashed changes
 	if _death_screen != null:
-		_death_screen.hide_screen()
+		_death_screen.hide_immediate()
 	if _game_over_screen != null:
 		_game_over_screen.show_screen()
 	elif _death_screen != null:
@@ -289,8 +300,51 @@ func _on_respawn_requested() -> void:
 	_death_ui_pending = false
 	if _death == null:
 		return
-	if _death.respawn() and _death_screen != null:
-		_death_screen.hide_screen()
+	if _death.respawn():
+		_reset_ui_for_respawn()
+
+
+func _close_all_active_ui_for_death() -> void:
+	var bag := find_child("BagPanel", true, false)
+	if bag != null:
+		if bag.has_method(&"close_note_modal"):
+			bag.call(&"close_note_modal")
+		if bag.has_method(&"close"):
+			bag.call(&"close")
+	var guard := 0
+	while UiBackStack.close_top(self) and guard < 16:
+		guard += 1
+	for node_name in ["PauseMenu", "ChestPanel", "StationPanel"]:
+		var panel := find_child(node_name, true, false)
+		if panel != null and panel.has_method(&"close"):
+			panel.call(&"close")
+	var toast := get_node_or_null("ToastHUD")
+	if toast != null and toast.has_method(&"clear_toasts"):
+		toast.call(&"clear_toasts")
+	for banner_name in ["NightBanner", "RaidWarningHUD", "DawnRecapHUD", "RespawnRecapHUD"]:
+		var banner := find_child(banner_name, true, false)
+		if banner != null:
+			if banner.has_method(&"close"):
+				banner.call(&"close")
+			elif "visible" in banner:
+				banner.set("visible", false)
+
+
+func _reset_ui_for_respawn() -> void:
+	if _death_screen != null:
+		_death_screen.hide_immediate()
+	var toast := get_node_or_null("ToastHUD")
+	if toast != null and toast.has_method(&"clear_toasts"):
+		toast.call(&"clear_toasts")
+	var vignette := get_node_or_null("LowHpVignette")
+	if vignette != null and vignette.has_method(&"reset_vignette"):
+		vignette.call(&"reset_vignette")
+	var base_hud := find_child("BaseHUD", true, false)
+	if base_hud != null and base_hud.has_method(&"refresh"):
+		base_hud.call(&"refresh")
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 
 
 func _on_restart_requested() -> void:
