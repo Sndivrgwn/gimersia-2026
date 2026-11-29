@@ -45,6 +45,8 @@ static var _fire_cache: Array = []
 var health: HealthComponent
 var temperament: int = Temperament.NEUTRAL
 var raid_camp: bool = false
+## Arah hadap terakhir untuk animasi 4 arah (dibaca VisualDriver.owner_facing).
+var facing_direction: Vector2 = Vector2.DOWN
 
 ## Bisa diganti tes dengan RNG ber-seed.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -187,8 +189,10 @@ func tick(delta: float) -> void:
 
 	if _flee_remaining > 0.0:
 		_tick_flee(delta)
-		return
-	_update_behavior(delta)
+	else:
+		_update_behavior(delta)
+	if velocity.length_squared() > 1.0:
+		facing_direction = velocity.normalized()
 
 
 ## Dipanggil sekali; aman dipanggil berkali-kali.
