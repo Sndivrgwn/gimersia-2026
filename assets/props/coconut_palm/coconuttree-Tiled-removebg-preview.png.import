@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pl06cjiih72c"
-path="res://.godot/imported/camp-tile.png-5ac0a0bd25bdbf56fd9267e64599d50d.ctex"
+uid="uid://8brvainjd7b4"
+path="res://.godot/imported/coconuttree-Tiled-removebg-preview.png-89812a85086bdd0f46b168d00d69e949.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tileset/camp-tile.png"
-dest_files=["res://.godot/imported/camp-tile.png-5ac0a0bd25bdbf56fd9267e64599d50d.ctex"]
+source_file="res://assets/props/coconut_palm/coconuttree-Tiled-removebg-preview.png"
+dest_files=["res://.godot/imported/coconuttree-Tiled-removebg-preview.png-89812a85086bdd0f46b168d00d69e949.ctex"]
 
 [params]
 

@@ -1,0 +1,14 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/workbench/default.png" id="1_workbench"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_workbench")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 6.0
+}]

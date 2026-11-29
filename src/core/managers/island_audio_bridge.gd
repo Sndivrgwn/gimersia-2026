@@ -672,7 +672,7 @@ func _on_item_used(item: ItemDefinition, _slot_index: int) -> void:
 	var audio := _audio()
 	if audio == null or item == null:
 		return
-	var fx: ItemEffect = item.effect as ItemEffect
+	var fx: ItemEffect = item.consume_effect
 	if fx == null:
 		audio.play(&"player_use_item", -2.0, 0.04)
 		return
