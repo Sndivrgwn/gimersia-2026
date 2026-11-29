@@ -210,7 +210,7 @@ func _attach_world_visuals() -> void:
 		VisualSlot.attach(ground, &"ground_river", [ground.get_node_or_null("River")])
 		VisualSlot.attach(ground, &"ground_camp", [ground.get_node_or_null("Camp")])
 	var wreckage := get_node_or_null("Wreckage")
-	if wreckage != null:
+	if wreckage != null and wreckage.get_node_or_null("Visual") != null:
 		VisualSlot.attach(wreckage, &"plane_wreckage", [wreckage.get_node_or_null("Visual")])
 
 

@@ -67,10 +67,8 @@ static func fence_radius(fence_config: FenceConfig) -> float:
 ## Dalam pulau dan di luar margin pantai.
 static func inside_island(point: Vector2, site_config: BaseSiteConfig) -> bool:
 	var margin := site_config.coast_margin if site_config != null else BaseSiteConfig.new().coast_margin
-	return absf(point.x) <= IslandZones.HALF_SIZE - margin \
-		and absf(point.y) <= IslandZones.HALF_SIZE - margin
+	return WorldRules.is_walkable(point) and WorldRules.distance_to_coast(point) >= margin
 
 
 static func inside_river(point: Vector2) -> bool:
-	return point.x >= BaseSiteRules.RIVER_MIN_X and point.x <= BaseSiteRules.RIVER_MAX_X \
-		and absf(point.y) <= BaseSiteRules.RIVER_HALF_Y
+	return WorldRules.distance_to_zone(point, IslandZones.Zone.RIVER) <= 0.0

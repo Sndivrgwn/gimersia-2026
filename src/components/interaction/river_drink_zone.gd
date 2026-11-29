@@ -33,10 +33,7 @@ func _process(delta: float) -> void:
 static func is_river_water(point: Vector2, edge_margin: float = EDGE_MARGIN) -> bool:
 	if IslandZones.zone_at(point) == IslandZones.Zone.RIVER:
 		return true
-	if absf(point.y) > IslandZones.BEACH_EDGE:
-		return false
-	return point.x >= IslandZones.RIVER_MIN_X - edge_margin \
-		and point.x <= IslandZones.RIVER_MAX_X + edge_margin
+	return WorldRules.distance_to_zone(point, IslandZones.Zone.RIVER) <= edge_margin
 
 
 func get_prompt(interactor: Node) -> String:

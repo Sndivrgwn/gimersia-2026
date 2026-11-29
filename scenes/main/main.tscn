@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://bkkq8mlw56bhv"]
+[gd_scene format=4 uid="uid://c3axgveewg300"]
 
 [ext_resource type="Script" uid="uid://db3m8ci5gcrjd" path="res://src/levels/world/authored_world.gd" id="1_world"]
 [ext_resource type="Script" uid="uid://da1elah2bo1gm" path="res://src/levels/world/zone_area.gd" id="2_zone"]
@@ -171,47 +171,47 @@ sources/0 = SubResource("TileSetAtlasSource_hills")
 [sub_resource type="Resource" id="Res_twig"]
 script = ExtResource("4_entry")
 definition = ExtResource("5_twig")
-count = 15
+count = 50
 
 [sub_resource type="Resource" id="Res_srock"]
 script = ExtResource("4_entry")
 definition = ExtResource("6_srock")
-count = 12
+count = 50
 
 [sub_resource type="Resource" id="Res_fiber"]
 script = ExtResource("4_entry")
 definition = ExtResource("7_fiber")
-count = 10
+count = 50
 
 [sub_resource type="Resource" id="Res_berry"]
 script = ExtResource("4_entry")
 definition = ExtResource("8_berry")
-count = 8
+count = 50
 
 [sub_resource type="Resource" id="Res_stree"]
 script = ExtResource("4_entry")
 definition = ExtResource("9_stree")
-count = 10
+count = 50
 
 [sub_resource type="Resource" id="Res_coconut"]
 script = ExtResource("4_entry")
 definition = ExtResource("13_coconut")
-count = 20
+count = 50
 
 [sub_resource type="Resource" id="Res_wsrock"]
 script = ExtResource("4_entry")
 definition = ExtResource("6_srock")
-count = 20
+count = 50
 
 [sub_resource type="Resource" id="Res_wbrock"]
 script = ExtResource("4_entry")
 definition = ExtResource("11_brock")
-count = 12
+count = 30
 
 [sub_resource type="Resource" id="Res_bamboo"]
 script = ExtResource("4_entry")
 definition = ExtResource("12_bamboo")
-count = 20
+count = 50
 
 [sub_resource type="Resource" id="Res_ftree"]
 script = ExtResource("4_entry")
@@ -226,27 +226,27 @@ count = 40
 [sub_resource type="Resource" id="Res_fberry"]
 script = ExtResource("4_entry")
 definition = ExtResource("8_berry")
-count = 30
+count = 50
 
 [sub_resource type="Resource" id="Resource_5jc7q"]
 script = ExtResource("4_entry")
 definition = ExtResource("13_coconut")
-count = 6
+count = 30
 
 [sub_resource type="Resource" id="Resource_vj05m"]
 script = ExtResource("4_entry")
 definition = ExtResource("13_coconut")
-count = 14
+count = 30
 
 [sub_resource type="Resource" id="Resource_gutk0"]
 script = ExtResource("4_entry")
 definition = ExtResource("6_srock")
-count = 8
+count = 30
 
 [sub_resource type="Resource" id="Resource_e4mo3"]
 script = ExtResource("4_entry")
 definition = ExtResource("12_bamboo")
-count = 12
+count = 30
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_decor"]
 texture = ExtResource("18_decor")
@@ -492,6 +492,8 @@ position = Vector2(2400, 500)
 [node name="Resources" type="Node2D" parent="World" unique_id=100400001]
 
 [node name="CampGathering" type="Polygon2D" parent="World/Resources" unique_id=100400002]
+position = Vector2(-102.00012, -547.9999)
+scale = Vector2(1.64, 1.4088001)
 color = Color(0.9, 0.55, 0.2, 0.3)
 polygon = PackedVector2Array(1350, 0, 1324.1, 243.9, 1247.2, 478.4, 1122.5, 694.5, 954.6, 883.9, 750, 1039.3, 516.6, 1154.8, 263.4, 1226, 0, 1250, -263.4, 1226, -516.6, 1154.8, -750, 1039.3, -954.6, 883.9, -1122.5, 694.5, -1247.2, 478.4, -1324.1, 243.9, -1350, 0, -1324.1, -243.9, -1247.2, -478.4, -1122.5, -694.5, -954.6, -883.9, -750, -1039.3, -516.6, -1154.8, -263.4, -1226, 0, -1250, 263.4, -1226, 516.6, -1154.8, 750, -1039.3, 954.6, -883.9, 1122.5, -694.5, 1247.2, -478.4, 1324.1, -243.9)
 script = ExtResource("3_resarea")
