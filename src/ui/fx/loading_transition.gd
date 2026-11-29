@@ -1,22 +1,30 @@
 extends RefCounted
 
-## Transisi loading untuk memulai ulang run ("Coba lagi" / Hari baru).
+## Transisi loading untuk memulai ulang run ("Coba lagi" di layar Game Over).
 ##
-## Alurnya sama dengan MULAI di menu utama: layar menggelap, muncul layar loading
-## (label + progress bar), scene dimuat di thread, lalu scene diganti. Scene baru
-## memainkan fade masuknya sendiri (`island.gd` -> `ScreenFade.fade_in`), jadi
-## pergantiannya tidak terlihat sebagai potongan keras.
+## Meniru persis transisi MULAI di menu utama: layar menggelap ke warna espresso,
+## kotak loading kecil di kanan bawah ("Memuat pulau..." + bar) muncul, progress
+## bar naik dengan smoothing `move_toward(..., delta * 260.0)`, lalu scene pulau
+## dimuat di thread dan diganti. Scene baru memainkan fade masuknya sendiri
+## (`island.gd` -> `ScreenFade.fade_in`) dengan warna yang sama, jadi pergantian
+## scene tidak terlihat sebagai kedip.
 ##
-## Di headless (tes GUT) tidak ada UI: scene langsung dimuat dan callback dipanggil.
+## Di headless (tes GUT) tidak ada UI: scene langsung dimuat, callback dipanggil.
 
-const MIN_SHOW_SECONDS := 0.5
-const LOAD_TIMEOUT_SECONDS := 20.0
+const GAME_SCENE := "res://scenes/main/main.tscn"
+const ENTER_BG_COLOR := Color(0.122, 0.082, 0.063, 1.0)
+const START_FADE_TIME := 0.30
+const LOADING_LABEL := "Memuat pulau..."
+## Setelah data siap tapi scene masih dibangun (main thread beku beberapa detik).
+const PREPARING_LABEL := "Menyiapkan pulau..."
+const FONT_PATH := "res://assets/fonts/nunito/Nunito-Medium.ttf"
+const LOAD_TIMEOUT_SECONDS := 25.0
 
 
 ## Muat `path` di thread sambil menampilkan layar loading, lalu panggil
 ## `on_ready(packed_or_null)`. `packed` null berarti pemanggil sebaiknya
 ## memakai `change_scene_to_file()` sebagai jalan mundur.
-static func load_then(tree: SceneTree, path: String, on_ready: Callable, caption: String = "Memuat pulau...") -> void:
+static func load_then(tree: SceneTree, path: String, on_ready: Callable) -> void:
 	if path.is_empty() or not on_ready.is_valid():
 		return
 	if tree == null or tree.current_scene == null or DisplayServer.get_name() == "headless":
@@ -25,33 +33,31 @@ static func load_then(tree: SceneTree, path: String, on_ready: Callable, caption
 	var driver := Driver.new()
 	driver.tree = tree
 	driver.path = path
-	driver.caption = caption
 	driver.on_ready = on_ready
 	driver.name = "LoadingTransition"
 	tree.current_scene.add_child(driver)
 
 
 class Driver extends Node:
-	const MIN_SHOW_SECONDS := 0.5
-	const LOAD_TIMEOUT_SECONDS := 20.0
-	const FADE_TIME := 0.2
 	const LAYER := 95
-	const BG_COLOR := Color(0.122, 0.078, 0.055, 1.0)
-	const TRACK_COLOR := Color(0.14, 0.1, 0.08, 0.85)
-	const ACCENT_COLOR := Color(0.922, 0.761, 0.451, 1.0)
-	const TEXT_COLOR := Color(0.968627, 0.945098, 0.898039, 0.9)
-	const FONT_PATH := "res://assets/fonts/nunito/Nunito-Medium.ttf"
+	const LOAD_TIMEOUT_SECONDS := 25.0
+	const BAR_MIN := 10.0
+	const BAR_SMOOTH_SPEED := 260.0
 
 	var tree: SceneTree
 	var path: String = ""
-	var caption: String = "Memuat pulau..."
 	var on_ready: Callable
 
-	var _content: Control
-	var _bar: ProgressBar
+	var _fade: ColorRect
+	var _loading_box: VBoxContainer
+	var _loading_bar: ProgressBar
+	var _loading_label: Label
 	var _elapsed: float = 0.0
+	var _fade_done: bool = false
 	var _requested: bool = false
 	var _finished: bool = false
+	var _prepared: bool = false
+	var _prepared_frames: int = 0
 
 
 	func _ready() -> void:
@@ -62,7 +68,8 @@ class Driver extends Node:
 		var tween := create_tween()
 		tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		tween.set_ignore_time_scale(true)
-		tween.tween_property(_content, "modulate:a", 1.0, FADE_TIME).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(_fade, "color:a", 1.0, START_FADE_TIME).set_trans(Tween.TRANS_SINE)
+		tween.finished.connect(func() -> void: _fade_done = true, CONNECT_ONE_SHOT)
 
 
 	func _process(delta: float) -> void:
@@ -71,23 +78,43 @@ class Driver extends Node:
 		_elapsed += delta
 		var progress: Array = []
 		var status := ResourceLoader.load_threaded_get_status(path, progress) if _requested else ResourceLoader.THREAD_LOAD_FAILED
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			if _bar != null and progress.size() > 0:
-				_bar.value = clampf(float(progress[0]), 0.0, 1.0)
-			return
-		if _elapsed < MIN_SHOW_SECONDS:
-			return
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			_finish()
+		# Bar sengaja ditahan di bawah 100 % sampai scene benar-benar dipasang:
+		# build pulau memblokir main thread beberapa detik, dan bar 100 % yang
+		# diam terasa seperti loading selesai tapi macet.
+		var target := 98.0
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS and not progress.is_empty():
+			target = clampf(float(progress[0]) * 100.0, 5.0, 95.0)
+		elif status == ResourceLoader.THREAD_LOAD_LOADED:
+			target = 98.0
+			_mark_preparing()
 		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE or _elapsed >= LOAD_TIMEOUT_SECONDS:
 			_finish()
+			return
+
+		if _loading_bar != null:
+			_loading_bar.value = move_toward(_loading_bar.value, target, delta * BAR_SMOOTH_SPEED)
+
+		# Beri 2 frame supaya label "Menyiapkan pulau..." sempat tergambar
+		# sebelum main thread sibuk membangun scene.
+		if _prepared:
+			_prepared_frames += 1
+		if status == ResourceLoader.THREAD_LOAD_LOADED and _fade_done and _prepared and _prepared_frames >= 2:
+			_finish()
+
+
+	func _mark_preparing() -> void:
+		if _prepared:
+			return
+		_prepared = true
+		if _loading_label != null:
+			_loading_label.text = PREPARING_LABEL
 
 
 	func _finish() -> void:
 		_finished = true
 		set_process(false)
-		if _bar != null:
-			_bar.value = 1.0
+		if _loading_bar != null:
+			_loading_bar.value = 100.0
 		var packed: PackedScene = null
 		if _requested:
 			packed = ResourceLoader.load_threaded_get(path) as PackedScene
@@ -97,6 +124,7 @@ class Driver extends Node:
 			on_ready.call(packed)
 
 
+	## Sama dengan `_build_loading_ui()` di `main_menu.gd`: kotak kanan bawah.
 	func _build_ui() -> void:
 		var layer := CanvasLayer.new()
 		layer.name = "LoadingScreen"
@@ -104,58 +132,53 @@ class Driver extends Node:
 		layer.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(layer)
 
-		_content = Control.new()
-		_content.name = "Content"
-		_content.modulate = Color(1, 1, 1, 0)
-		_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_content.mouse_filter = Control.MOUSE_FILTER_STOP
-		layer.add_child(_content)
+		_fade = ColorRect.new()
+		_fade.name = "Fade"
+		_fade.color = Color(ENTER_BG_COLOR.r, ENTER_BG_COLOR.g, ENTER_BG_COLOR.b, 0.0)
+		_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+		_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_fade)
 
-		var bg := ColorRect.new()
-		bg.name = "Background"
-		bg.color = BG_COLOR
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_content.add_child(bg)
+		_loading_box = VBoxContainer.new()
+		_loading_box.name = "LoadingBox"
+		_loading_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_loading_box.add_theme_constant_override("separation", 6)
+		_loading_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_loading_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_loading_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_loading_box.offset_left = -280.0
+		_loading_box.offset_top = -68.0
+		_loading_box.offset_right = -32.0
+		_loading_box.offset_bottom = -28.0
+		layer.add_child(_loading_box)
 
-		var center := CenterContainer.new()
-		center.name = "Center"
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_content.add_child(center)
-
-		var box := VBoxContainer.new()
-		box.name = "Box"
-		box.add_theme_constant_override("separation", 10)
-		center.add_child(box)
-
-		var label := Label.new()
-		label.name = "LoadingLabel"
-		label.text = caption
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 14)
-		label.add_theme_color_override("font_color", TEXT_COLOR)
+		_loading_label = Label.new()
+		_loading_label.name = "LoadingLabel"
+		_loading_label.text = LOADING_LABEL
+		_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_loading_label.add_theme_font_size_override("font_size", 12)
 		var font := load(FONT_PATH) as Font
 		if font != null:
-			label.add_theme_font_override("font", font)
-		box.add_child(label)
+			_loading_label.add_theme_font_override("font", font)
+		_loading_label.add_theme_color_override("font_color", Color(0.968627, 0.945098, 0.898039, 0.9))
+		_loading_box.add_child(_loading_label)
 
-		_bar = ProgressBar.new()
-		_bar.name = "LoadingBar"
-		_bar.min_value = 0.0
-		_bar.max_value = 1.0
-		_bar.value = 0.0
-		_bar.show_percentage = false
-		_bar.custom_minimum_size = Vector2(248.0, 8.0)
-		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_loading_bar = ProgressBar.new()
+		_loading_bar.name = "LoadingBar"
+		_loading_bar.min_value = 0.0
+		_loading_bar.max_value = 100.0
+		_loading_bar.value = BAR_MIN
+		_loading_bar.show_percentage = false
+		_loading_bar.custom_minimum_size = Vector2(248.0, 8.0)
+		_loading_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		var track := StyleBoxFlat.new()
-		track.bg_color = TRACK_COLOR
-		track.set_corner_radius_all(4)
-		_bar.add_theme_stylebox_override("background", track)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0.14, 0.1, 0.08, 0.85)
+		bg.set_corner_radius_all(4)
+		_loading_bar.add_theme_stylebox_override("background", bg)
 
 		var fill := StyleBoxFlat.new()
-		fill.bg_color = ACCENT_COLOR
+		fill.bg_color = Color(0.922, 0.761, 0.451, 1.0)
 		fill.set_corner_radius_all(4)
-		_bar.add_theme_stylebox_override("fill", fill)
-		box.add_child(_bar)
+		_loading_bar.add_theme_stylebox_override("fill", fill)
+		_loading_box.add_child(_loading_bar)

@@ -3,6 +3,7 @@ extends Node
 
 const ScreenFade := preload("res://src/ui/fx/screen_fade.gd")
 const LoadingTransition := preload("res://src/ui/fx/loading_transition.gd")
+const EnterTransition := preload("res://src/ui/fx/enter_transition.gd")
 
 ## Titik masuk untuk alur antar-scene (Menu Utama / Mulai Baru).
 ##
@@ -47,18 +48,24 @@ func _restart_with_loading() -> void:
 	var tree := get_tree()
 	if tree == null:
 		return
-	LoadingTransition.load_then(tree, GAME_SCENE, _on_restart_scene_ready, "Memuat ulang pulau...")
+	LoadingTransition.load_then(tree, GAME_SCENE, _on_restart_scene_ready)
 
 
 ## Dipanggil setelah scene siap (atau null bila pemuatan gagal).
+## Sama seperti MULAI: iris wipe dipasang di root sebelum ganti scene, lalu
+## membesar setelah frame pertama scene baru (pulau juga menambahkan zoom kamera).
 func _on_restart_scene_ready(scene: PackedScene) -> void:
 	var tree := get_tree()
 	if tree == null:
 		return
+	var overlay := EnterTransition.mount(tree)
 	if scene != null:
 		tree.change_scene_to_packed(scene)
 	else:
 		tree.change_scene_to_file(GAME_SCENE)
+	if overlay != null:
+		overlay.start_after_next_frame()
+
 
 
 func _release_all_freeze() -> void:

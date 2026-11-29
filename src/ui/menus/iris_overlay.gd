@@ -8,6 +8,8 @@ signal finished
 
 ## Lebih tinggi dari semua CanvasLayer UI/FX proyek (ScreenFade = 90, PauseMenu = 40).
 const OVERLAY_LAYER := 100
+## Batas delta per frame supaya animasi tidak habis saat frame pertama berat.
+const MAX_STEP := 0.1
 const SHADER_PATH := "res://src/ui/menus/iris_transition.gdshader"
 
 var _config: SplashConfig
@@ -98,7 +100,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _valid or not _started or _transition == null or _transition.is_finished():
 		return
-	_transition.tick(delta)
+	# Frame pertama scene baru bisa sangat berat (build pulau beberapa detik);
+	# delta raksasa itu dulu menyelesaikan iris dalam satu frame sehingga wipe
+	# tidak terlihat. Di-clamp agar animasinya tetap terlihat.
+	_transition.tick(minf(delta, MAX_STEP))
 	_update_uniforms()
 
 

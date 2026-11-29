@@ -30,6 +30,7 @@ const FADE_TIME := 0.22
 ## Mulai game: transisi ke warna espresso hangat lalu dibuka iris wipe di pulau.
 const START_FADE_TIME := 0.30
 const ENTER_BG_COLOR := Color(0.122, 0.082, 0.063, 1.0)
+const EnterTransition := preload("res://src/ui/fx/enter_transition.gd")
 
 @onready var _start_button: Button = %StartButton
 @onready var _controls_button: Button = %ControlsButton
@@ -315,24 +316,9 @@ func _animate_exit_ui() -> void:
 		ui_tween.tween_property(_version_label, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_SINE)
 
 
+## Konfigurasi iris tinggal di `EnterTransition` supaya sama dengan "Coba Lagi".
 func _mount_enter_iris() -> IrisOverlay:
-	var tree := get_tree()
-	if tree == null or tree.root == null:
-		return null
-	var cfg := SplashConfig.new()
-	cfg.background_color = ENTER_BG_COLOR
-	cfg.transition_duration = 0.85
-	cfg.transition_softness = 0.04
-	cfg.transition_hold_before = 0.12
-	cfg.transition_start_radius = 0.0
-	cfg.transition_ease = SplashConfig.TransitionEase.EASE_OUT
-	cfg.transition_block_input = true
-	var overlay := IrisOverlay.new()
-	if not overlay.setup(cfg):
-		overlay.free()
-		return null
-	tree.root.add_child(overlay)
-	return overlay
+	return EnterTransition.mount(get_tree())
 
 
 func _finish_enter_game(scene: PackedScene) -> void:
