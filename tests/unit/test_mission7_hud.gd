@@ -12,11 +12,6 @@ class StubClock extends Node:
 	func get_time_scale() -> float: return 1.0
 	func set_time_scale(value: float) -> void: pass
 
-class StubEndgame extends Node:
-	var rescue := true
-	func is_rescue_active() -> bool: return rescue
-
-
 class StubSpawner extends Node:
 	var hostile := 2
 	func get_hostile_count() -> int: return hostile
@@ -45,7 +40,7 @@ func test_proficiency_rows_flash_red_three_seconds() -> void:
 	assert_false(hud.is_row_flashing(1), "flash 3 s")
 
 
-func test_night_banner_texts_and_skip_dawn() -> void:
+func test_night_banner_texts_and_dismiss() -> void:
 	var banner := NightBanner.new()
 	add_child_autofree(banner)
 	banner.show_night(4)
@@ -53,18 +48,9 @@ func test_night_banner_texts_and_skip_dawn() -> void:
 	assert_false(banner.get_text().contains("Ember Snuff"), "ember snuff dari malam 5")
 	banner.show_night(5)
 	assert_string_contains(banner.get_text(), "Ember Snuff aktif")
-	banner.show_dawn(3)
-	assert_string_contains(banner.get_text(), "Fajar hari 3 - kamu selamat dari malam 2")
 	banner.tick(NightBanner.SHOW_TIME + 0.1)
 	assert_false(banner.is_showing())
-
-	var endgame := StubEndgame.new()
-	add_child_autofree(endgame)
-	banner.endgame = endgame
-	banner.show_night(7)
-	var before := banner.get_text()
-	banner._on_day_started(7)
-	assert_eq(banner.get_text(), before, "banner rescue menang, fajar dilewati")
+	assert_false(banner.get_text().contains("Fajar"), "transisi pagi tidak memunculkan popup")
 
 
 func test_survival_hud_values_and_day_hidden() -> void:

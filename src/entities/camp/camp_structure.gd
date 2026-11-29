@@ -19,6 +19,8 @@ const GROUP := &"camp_structure"
 const DEFAULT_MAX_HP := 100.0
 const HP_BAR_SIZE := Vector2(48.0, 6.0)
 const HP_BAR_OFFSET := Vector2(-24.0, -34.0)
+const HP_BAR_SCENE: PackedScene = preload("res://src/ui/hud/fx/enemy_hp_bar.tscn")
+const HP_BAR_THEMED_OFFSET := Vector2(-19.2, -34.0)
 
 ## Definisi struktur (HP, biaya, prioritas aggro). Diisi pemanggil.
 @export var definition: StructureDefinition
@@ -26,6 +28,7 @@ const HP_BAR_OFFSET := Vector2(-24.0, -34.0)
 var max_hp: float = DEFAULT_MAX_HP
 var current_hp: float = DEFAULT_MAX_HP
 
+var _hp_bar_root: Control
 var _hp_bar: ProgressBar
 
 
@@ -117,23 +120,41 @@ func repair(amount: float) -> float:
 # --- Internal ---------------------------------------------------------------
 
 func _ensure_hp_bar() -> void:
-	if _hp_bar != null:
+	if _hp_bar != null and is_instance_valid(_hp_bar):
 		return
-	_hp_bar = get_node_or_null("HpBar") as ProgressBar
-	if _hp_bar == null:
-		_hp_bar = ProgressBar.new()
-		_hp_bar.name = "HpBar"
-		_hp_bar.position = HP_BAR_OFFSET
-		_hp_bar.size = HP_BAR_SIZE
-		_hp_bar.show_percentage = false
-		_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_hp_bar)
+	var existing_root := get_node_or_null("HpBar")
+	if existing_root is Control and not (existing_root is ProgressBar):
+		_hp_bar_root = existing_root as Control
+		_hp_bar = _hp_bar_root.get_node_or_null("BarArea/Content/Bar") as ProgressBar
+	elif existing_root is ProgressBar:
+		_hp_bar = existing_root as ProgressBar
+		_hp_bar_root = _hp_bar
+	else:
+		var inst := HP_BAR_SCENE.instantiate() as Control
+		if inst != null:
+			inst.name = "HpBar"
+			inst.position = HP_BAR_THEMED_OFFSET
+			add_child(inst)
+			_hp_bar_root = inst
+			_hp_bar = inst.get_node_or_null("BarArea/Content/Bar") as ProgressBar
+		if _hp_bar == null:
+			_hp_bar = ProgressBar.new()
+			_hp_bar.name = "HpBar"
+			_hp_bar.position = HP_BAR_OFFSET
+			_hp_bar.size = HP_BAR_SIZE
+			_hp_bar.show_percentage = false
+			_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_hp_bar)
+			_hp_bar_root = _hp_bar
 	_refresh_hp_bar()
 
 
 func _refresh_hp_bar() -> void:
 	if _hp_bar == null:
 		return
+	var shown := is_damaged()
 	_hp_bar.max_value = maxf(max_hp, 1.0)
 	_hp_bar.value = current_hp
-	_hp_bar.visible = is_damaged()
+	_hp_bar.visible = shown
+	if _hp_bar_root != null and _hp_bar_root != _hp_bar:
+		_hp_bar_root.visible = shown

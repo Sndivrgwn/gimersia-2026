@@ -55,11 +55,7 @@ func show_game_over() -> void:
 
 
 func _format_detail(header: String) -> String:
-	var text := header + _death_time_line()
-	var summary := _summary_block()
-	if not summary.is_empty():
-		text += "\n\n" + summary
-	return text
+	return header + _death_time_line()
 
 
 func hide_immediate() -> void:

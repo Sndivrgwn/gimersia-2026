@@ -9,6 +9,7 @@ const PLAYER_GROUP := &"player"
 const INTERACTOR_NAME := "InteractorComponent"
 const WORLD_RIGHT_OFFSET := 28.0
 const VIEWPORT_MARGIN := 8.0
+const PANEL_STACK_GAP := 6.0
 
 ## Opsional; bila kosong dicari lewat grup "player" -> InteractorComponent.
 @export var interactor: InteractorComponent
@@ -52,10 +53,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _panel != null and _panel.visible and is_instance_valid(_current_target):
-		_position_panel_near(_panel, _current_target)
-	if _repair_panel != null and _repair_panel.visible and is_instance_valid(_current_repair_target):
-		_position_panel_near(_repair_panel, _current_repair_target)
+	_refresh_panel_positions()
 
 
 func _on_target_changed(target: Interactable) -> void:
@@ -66,7 +64,26 @@ func _on_target_changed(target: Interactable) -> void:
 	_prompt.text = "" if target == null else _format_prompt(target.get_prompt(interactor))
 	if target != null:
 		_panel.reset_size()
-		_position_panel_near(_panel, target)
+	_refresh_panel_positions()
+
+
+func _refresh_panel_positions() -> void:
+	if _panel != null and _panel.visible and is_instance_valid(_current_target):
+		_position_panel_near(_panel, _current_target)
+	if _repair_panel != null and _repair_panel.visible and is_instance_valid(_current_repair_target):
+		_position_panel_near(_repair_panel, _current_repair_target)
+		if _panel != null and _panel.visible:
+			var panel_rect := Rect2(_panel.position, _panel.size)
+			var repair_rect := Rect2(_repair_panel.position, _repair_panel.size)
+			if panel_rect.intersects(repair_rect):
+				var below_y := _panel.position.y + _panel.size.y + PANEL_STACK_GAP
+				var above_y := _panel.position.y - _repair_panel.size.y - PANEL_STACK_GAP
+				var vp := get_viewport()
+				var vp_height := vp.get_visible_rect().size.y if vp != null else 1080.0
+				if below_y + _repair_panel.size.y + VIEWPORT_MARGIN <= vp_height or above_y < VIEWPORT_MARGIN:
+					_repair_panel.position.y = minf(below_y, maxf(VIEWPORT_MARGIN, vp_height - _repair_panel.size.y - VIEWPORT_MARGIN))
+				else:
+					_repair_panel.position.y = above_y
 
 
 func _position_panel_near(panel: Control, target: Node) -> void:
@@ -140,7 +157,7 @@ func _on_repair_target_changed(structure: CampStructure) -> void:
 		_repair_bar.visible = false
 	if structure != null:
 		_repair_panel.reset_size()
-		_position_panel_near(_repair_panel, structure)
+	_refresh_panel_positions()
 
 
 func _on_repair_progress(ratio: float) -> void:

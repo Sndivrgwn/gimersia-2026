@@ -194,18 +194,19 @@ theme_override_constants/separation = 10
 [node name="RefuelBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
 unique_name_in_owner = true
 texture_filter = 2
-custom_minimum_size = Vector2(192, 64)
+custom_minimum_size = Vector2(156, 56)
 layout_mode = 2
+tooltip_text = "Isi 2 kayu"
 theme_type_variation = &"SecondaryButton"
 theme_override_fonts/font = ExtResource("9_bold")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
-text = "Isi Bahan Bakar (2 Kayu)"
+text = "Isi Kayu"
 
 [node name="FlintBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
 unique_name_in_owner = true
 texture_filter = 2
-custom_minimum_size = Vector2(192, 64)
+custom_minimum_size = Vector2(156, 56)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_fonts/font = ExtResource("9_bold")
@@ -217,13 +218,26 @@ text = "Gesek Batu"
 unique_name_in_owner = true
 visible = false
 texture_filter = 2
-custom_minimum_size = Vector2(192, 64)
+custom_minimum_size = Vector2(156, 56)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_fonts/font = ExtResource("9_bold")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "Jaga Malam"
+
+[node name="FenceBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 2
+custom_minimum_size = Vector2(156, 56)
+layout_mode = 2
+tooltip_text = "Pasang pagar kayu (1 Kayu, 1 Serat)"
+theme_type_variation = &"SecondaryButton"
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Pagar Kayu"
 
 [node name="CraftProgress" type="ProgressBar" parent="Root/Center/Frame/Margin/VBox"]
 unique_name_in_owner = true

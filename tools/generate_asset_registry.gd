@@ -258,9 +258,9 @@ func _world_slots() -> Array[AssetSlotDefinition]:
 	}))
 
 	slots.append(_slot(&"emergency_suitcase", &"world", "props/emergency_suitcase", ["closed", "open"], {
-		"size": Vector2(40.0, 32.0),
+		"size": Vector2(26.0, 20.0),
 		"priority": 1,
-		"recommended": Vector2i(48, 40),
+		"recommended": Vector2i(28, 22),
 		"loop": [],
 		"fps": {"closed": 6.0, "open": 6.0},
 		"used_by": "src/entities/props/suitcase/emergency_suitcase.tscn",
@@ -287,9 +287,9 @@ func _world_slots() -> Array[AssetSlotDefinition]:
 	}))
 
 	slots.append(_slot(&"loot_bag", &"world", "props/loot_bag", ["default"], {
-		"size": Vector2(30.0, 22.0),
+		"size": Vector2(16.0, 14.0),
 		"priority": 2,
-		"recommended": Vector2i(32, 24),
+		"recommended": Vector2i(18, 16),
 		"used_by": "src/entities/props/loot_bag/loot_bag.gd",
 		"description": "Karung loot di lokasi kematian.",
 	}))

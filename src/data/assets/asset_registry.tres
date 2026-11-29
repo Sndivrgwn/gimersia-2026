@@ -586,14 +586,14 @@ folder = "props/emergency_suitcase"
 description_id = "Koper darurat; open setelah diambil."
 used_by = "src/entities/props/suitcase/emergency_suitcase.tscn"
 states = PackedStringArray("closed", "open")
-display_size = Vector2(40, 32)
+display_size = Vector2(26, 20)
 loop_states = PackedStringArray()
 fps = {
 "closed": 6.0,
 "open": 6.0
 }
 priority = 1
-recommended_px = Vector2i(48, 40)
+recommended_px = Vector2i(28, 22)
 recommended_animations = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6ck2d"]
@@ -636,10 +636,10 @@ folder = "props/loot_bag"
 description_id = "Karung loot di lokasi kematian."
 used_by = "src/entities/props/loot_bag/loot_bag.gd"
 states = PackedStringArray("default")
-display_size = Vector2(30, 22)
+display_size = Vector2(16, 14)
 loop_states = PackedStringArray()
 priority = 2
-recommended_px = Vector2i(32, 24)
+recommended_px = Vector2i(18, 16)
 recommended_animations = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_cm01d"]

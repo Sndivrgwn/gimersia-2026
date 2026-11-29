@@ -339,6 +339,22 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `resource_local_to_scene` | bool | false |
 
 
+## assets/props/workbench
+
+### `res://assets/props/workbench/workbench.tres`
+
+- Kelas: `Resource`
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+
+
 ## src/data/assets
 
 ### `res://src/data/assets/asset_registry.tres`
@@ -1068,7 +1084,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | --- | --- | --- |
 | `resource_local_to_scene` | bool | false |
 | `max_days` | int | 7 |
-| `cycle_duration` | float | 600.00 |
+| `cycle_duration` | float | 300.00 |
 | `time_scale` | float | 1.00 |
 | `periods` | Array | [3 item] |
 
@@ -2460,7 +2476,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `category` | int | 0 |
 | `max_stack` | int | 99 |
 | `weight` | float | 0.25 |
-| `icon` | Resource | — |
+| `icon` | Resource | (res://assets/textures/ui/07_icon/stick.png):... |
 | `consume_effect` | Resource | — |
 | `use_result` | Resource | — |
 | `use_charges` | int | 1 |

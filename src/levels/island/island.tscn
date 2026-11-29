@@ -47,7 +47,6 @@
 [ext_resource type="Script" uid="uid://bmmjckuxn2yy5" path="res://src/ui/hud/hints/hint_manager.gd" id="48_hints"]
 [ext_resource type="Script" uid="uid://dbne1rnfm8yk7" path="res://src/ui/panels/chest/chest_panel.gd" id="49_chestpanel"]
 [ext_resource type="Script" uid="uid://00f14nunpcyl" path="res://src/ui/hud/night/night_banner.gd" id="50_nightbanner"]
-[ext_resource type="Script" uid="uid://1mgu4p6wc0gk" path="res://src/ui/hud/night/night_survival_hud.gd" id="51_survivalhud"]
 [ext_resource type="Script" uid="uid://bt842lnwkhwx1" path="res://src/ui/hud/respawn_recap/respawn_recap_hud.gd" id="52_recap"]
 [ext_resource type="Script" uid="uid://ft8qembq6kil" path="res://src/ui/hud/proficiency/proficiency_hud.gd" id="53_proficiencyhud"]
 [ext_resource type="Script" uid="uid://de2cjo0vj7qct" path="res://src/components/status/status_effects_component.gd" id="54_statuseffects"]
@@ -76,7 +75,6 @@
 [ext_resource type="Script" uid="uid://d3ivfj1okkklg" path="res://src/components/visual/held_item_visual.gd" id="78_held_visual"]
 [ext_resource type="Script" uid="uid://cxugiifto8lww" path="res://src/core/managers/daily_run_stats.gd" id="79_daily_stats"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="80_goalhud"]
-[ext_resource type="Script" uid="uid://cqyfx1hlx7yo8" path="res://src/ui/hud/recap/dawn_recap_hud.gd" id="81_recaphud"]
 [ext_resource type="Script" uid="uid://df6xbvwi2p7qm" path="res://src/components/visual/player_light.gd" id="82_playerlight"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/compass/loot_arrow.tscn" id="83_lootarrow"]
 [ext_resource type="Script" uid="uid://c4j3qwgalha0b" path="res://src/components/combat/target_indicator.gd" id="84_target"]
@@ -351,11 +349,6 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("71_raidhud")
 
-[node name="NightSurvivalHUD" type="Control" parent="." unique_id=1922141417]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("51_survivalhud")
-
 [node name="RespawnRecapHUD" type="Control" parent="." unique_id=1340576128]
 layout_mode = 3
 anchors_preset = 0
@@ -370,10 +363,6 @@ script = ExtResource("53_proficiencyhud")
 [node name="ProtectionHUD" parent="." unique_id=1040638048 instance=ExtResource("74_protection")]
 
 [node name="DailyGoalHUD" parent="." unique_id=1188667271 instance=ExtResource("80_goalhud")]
-
-[node name="DawnRecapHUD" type="CanvasLayer" parent="." unique_id=278427627 node_paths=PackedStringArray("stats")]
-script = ExtResource("81_recaphud")
-stats = NodePath("../DailyRunStats")
 
 [node name="PlaceholderLabels" type="Control" parent="." unique_id=92868284]
 visible = false

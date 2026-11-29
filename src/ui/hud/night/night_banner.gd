@@ -1,14 +1,15 @@
 class_name NightBanner
 extends Control
 
-## Mission 7: banner malam/fajar 4 s.
+## Mission 7: banner malam 4 s.
+##
+## Popup fajar (malam -> pagi) sengaja tidak ditampilkan: transisi pagi sudah
+## diwakili jam HUD, dan banner lama muncul di sudut tanpa tempat yang benar.
 
 const SHOW_TIME := 4.0
 const EMBER_SNUFF_DAY := 5
-const DAY7 := 7
 
 @export var clock: Node
-@export var endgame: Node
 
 var _timer: float = 0.0
 var _text: String = ""
@@ -51,8 +52,6 @@ func _connect() -> void:
 		return
 	if clock.has_signal(&"night_started") and not clock.night_started.is_connected(_on_night_started):
 		clock.night_started.connect(_on_night_started)
-	if clock.has_signal(&"day_started") and not clock.day_started.is_connected(_on_day_started):
-		clock.day_started.connect(_on_day_started)
 
 
 func _process(delta: float) -> void:
@@ -71,31 +70,9 @@ func _on_night_started(day: int) -> void:
 	show_night(day)
 
 
-func _on_day_started(day: int) -> void:
-	if _should_skip_dawn():
-		return
-	show_dawn(day)
-
-
 func show_night(day: int) -> void:
 	var suffix := " - Ember Snuff aktif" if day >= EMBER_SNUFF_DAY else ""
 	_show("Malam %d dimulai%s" % [day, suffix])
-
-
-func show_dawn(day: int) -> void:
-	if day > DAY7:
-		return
-	_show("Fajar hari %d - kamu selamat dari malam %d" % [day, day - 1])
-
-
-func _should_skip_dawn() -> bool:
-	if endgame == null:
-		endgame = get_tree().get_first_node_in_group(&"endgame_controller") if get_tree() != null else null
-	if endgame == null:
-		return false
-	if endgame.has_method(&"is_rescue_active") and endgame.is_rescue_active():
-		return true
-	return false
 
 
 func _show(text: String) -> void:

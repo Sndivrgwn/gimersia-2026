@@ -69,35 +69,24 @@
 [ext_resource type="PackedScene" path="res://src/ui/menus/pause_menu.tscn" id="67_pause"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/settings_panel.tscn" id="68_settings_panel"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/help_panel.tscn" id="69_help"]
-[ext_resource type="Script" uid="uid://bmmjckuxn2yy5" path="res://src/ui/hud/hints/hint_manager.gd" id="70_hints"]
 [ext_resource type="Script" uid="uid://dbne1rnfm8yk7" path="res://src/ui/panels/chest/chest_panel.gd" id="71_chestpanel"]
-[ext_resource type="Script" uid="uid://00f14nunpcyl" path="res://src/ui/hud/night/night_banner.gd" id="72_nightbanner"]
-[ext_resource type="Script" uid="uid://1mgu4p6wc0gk" path="res://src/ui/hud/night/night_survival_hud.gd" id="73_survivalhud"]
-[ext_resource type="Script" uid="uid://bt842lnwkhwx1" path="res://src/ui/hud/respawn_recap/respawn_recap_hud.gd" id="74_recap"]
-[ext_resource type="Script" uid="uid://ft8qembq6kil" path="res://src/ui/hud/proficiency/proficiency_hud.gd" id="75_proficiencyhud"]
-[ext_resource type="Script" uid="uid://bf6fho0vx8jbq" path="res://src/ui/hud/status/status_effect_hud.gd" id="76_statuseffecthud"]
 [ext_resource type="Script" uid="uid://b7tekvtmq2qv5" path="res://src/levels/components/environment/ambient_life.gd" id="78_ambient"]
 [ext_resource type="Texture2D" uid="uid://bhse8no1gg5lu" path="res://assets/textures/ui/hotbar/hotbar_slot_selected.png" id="78_fdcjx"]
 [ext_resource type="Script" uid="uid://dy566ipr1hiju" path="res://src/components/camera/camera_feel.gd" id="79_camerafeel"]
 [ext_resource type="Script" uid="uid://cr2tp4yggd2rg" path="res://src/levels/world/world_controller.gd" id="80_worldctrl"]
 [ext_resource type="Script" uid="uid://bfm2vgxjn8ulo" path="res://src/ui/fx/low_hp_vignette.gd" id="81_lowhp"]
-[ext_resource type="Script" uid="uid://bmuj61xhbk1t4" path="res://src/ui/hud/hints/opening_sequence.gd" id="83_opening"]
 [ext_resource type="PackedScene" uid="uid://nygl7bidutgh" path="res://src/ui/hud/compass/camp_arrow.tscn" id="84_camparrow"]
 [ext_resource type="Script" uid="uid://1u7msjs1xd4p" path="res://src/ui/fx/death_fx.gd" id="86_deathfx"]
 [ext_resource type="Script" uid="uid://djy3seqsblkf4" path="res://src/ui/fx/victory_fx.gd" id="87_victoryfx"]
-[ext_resource type="Script" uid="uid://3r3eltrdfmvp" path="res://src/ui/hud/toast/toast_hud.gd" id="88_toast"]
 [ext_resource type="Script" uid="uid://3i1f6v1u33yu" path="res://src/ui/hud/fx/damage_numbers.gd" id="89_damage"]
 [ext_resource type="Script" uid="uid://o5rr60gk1hpc" path="res://src/ui/hud/fx/hit_direction.gd" id="90_hitdir"]
 [ext_resource type="Script" uid="uid://q3grep0os33m" path="res://src/core/managers/raid_director.gd" id="91_raid"]
-[ext_resource type="Script" uid="uid://d1o2x6whk8dqd" path="res://src/ui/hud/night/raid_warning_hud.gd" id="92_raidhud"]
 [ext_resource type="Resource" uid="uid://dwgkhr2di8687" path="res://src/data/configs/fauna/raid_config.tres" id="93_raidconfig"]
 [ext_resource type="Script" uid="uid://cbsy11r3ojgc4" path="res://src/core/managers/freeze_controller.gd" id="94_freeze"]
-[ext_resource type="PackedScene" path="res://src/ui/hud/protection/protection_hud.tscn" id="95_protection"]
 [ext_resource type="Script" uid="uid://ct87yeue3a86x" path="res://src/ui/hud/placeholder/placeholder_labels.gd" id="96_placeholder"]
 [ext_resource type="PackedScene" path="res://src/ui/panels/station/station_panel.tscn" id="97_station"]
 [ext_resource type="Script" uid="uid://cxugiifto8lww" path="res://src/core/managers/daily_run_stats.gd" id="98_daily_stats"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/goals/daily_goal_hud.tscn" id="99_goalhud"]
-[ext_resource type="Script" uid="uid://cqyfx1hlx7yo8" path="res://src/ui/hud/recap/dawn_recap_hud.gd" id="100_recaphud"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/compass/loot_arrow.tscn" id="101_lootarrow"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_water"]
@@ -702,9 +691,6 @@ script = ExtResource("94_freeze")
 
 [node name="HelpPanel" parent="PauseMenu" unique_id=331694323 instance=ExtResource("69_help")]
 
-[node name="HintManager" type="Node" parent="." unique_id=1579726302]
-script = ExtResource("70_hints")
-
 [node name="FaunaQuota" type="Node" parent="." unique_id=1501946436 node_paths=PackedStringArray("fauna_parent")]
 script = ExtResource("51_quota")
 fauna_parent = NodePath("../Fauna")
@@ -738,39 +724,7 @@ selected_style = SubResource("StyleBoxTexture_slot_selected")
 [node name="ChestPanel" type="CanvasLayer" parent="." unique_id=858835458]
 script = ExtResource("71_chestpanel")
 
-[node name="NightBanner" type="Control" parent="." unique_id=1301311901]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("72_nightbanner")
-
-[node name="RaidWarningHUD" type="Control" parent="." unique_id=708799656]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("92_raidhud")
-
-[node name="NightSurvivalHUD" type="Control" parent="." unique_id=386293233]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("73_survivalhud")
-
-[node name="RespawnRecapHUD" type="Control" parent="." unique_id=2041077401]
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("74_recap")
-
-[node name="ProficiencyHUD" type="Control" parent="." unique_id=291485437]
-visible = false
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("75_proficiencyhud")
-
-[node name="ProtectionHUD" parent="." unique_id=1039148631 instance=ExtResource("95_protection")]
-
 [node name="DailyGoalHUD" parent="." unique_id=695634878 instance=ExtResource("99_goalhud")]
-
-[node name="DawnRecapHUD" type="CanvasLayer" parent="." unique_id=1621830857 node_paths=PackedStringArray("stats")]
-script = ExtResource("100_recaphud")
-stats = NodePath("../DailyRunStats")
 
 [node name="PlaceholderLabels" type="Control" parent="." unique_id=1311784063]
 visible = false
@@ -800,9 +754,6 @@ script = ExtResource("54_endgame")
 
 [node name="FireStarterHUD" parent="." unique_id=1139294336 instance=ExtResource("65_fshud")]
 
-[node name="StatusEffectHUD" type="CanvasLayer" parent="." unique_id=1743084861]
-script = ExtResource("76_statuseffecthud")
-
 [node name="AmbientLife" type="Node2D" parent="." unique_id=43116006]
 script = ExtResource("78_ambient")
 
@@ -811,9 +762,6 @@ script = ExtResource("79_camerafeel")
 
 [node name="LowHpVignette" type="CanvasLayer" parent="." unique_id=217378116]
 script = ExtResource("81_lowhp")
-
-[node name="OpeningSequence" type="Node" parent="." unique_id=839073414]
-script = ExtResource("83_opening")
 
 [node name="CampArrow" parent="." unique_id=938286033 instance=ExtResource("84_camparrow")]
 
@@ -824,9 +772,6 @@ script = ExtResource("86_deathfx")
 
 [node name="VictoryFX" type="Node" parent="." unique_id=1232320444]
 script = ExtResource("87_victoryfx")
-
-[node name="ToastHUD" type="CanvasLayer" parent="." unique_id=725183235]
-script = ExtResource("88_toast")
 
 [node name="DamageNumbers" type="CanvasLayer" parent="." unique_id=1560753139]
 script = ExtResource("89_damage")

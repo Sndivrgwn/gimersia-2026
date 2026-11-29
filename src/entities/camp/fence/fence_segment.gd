@@ -5,6 +5,7 @@ extends CampStructure
 ## fisik ada di StaticBody2D child pada FENCE_LAYER supaya fauna tertahan.
 
 const SEGMENT_GROUP := &"fence_segment"
+const FENCE_REGION_WIDTH := 48.0
 
 @export var segment_length: float = 66.0
 @export var thickness: float = 10.0
@@ -20,6 +21,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	super()
 	_ensure_body()
+	_ensure_visual()
 
 
 func get_body() -> StaticBody2D:
@@ -57,3 +59,10 @@ func _ensure_body() -> void:
 	shape.shape = rectangle
 	_body.add_child(shape)
 	add_child(_body)
+
+
+func _ensure_visual() -> void:
+	var visual := get_node_or_null("Visual") as Sprite2D
+	if visual == null:
+		return
+	visual.scale.x = segment_length / FENCE_REGION_WIDTH

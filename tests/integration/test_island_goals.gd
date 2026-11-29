@@ -42,15 +42,14 @@ func test_goal_line_moves_to_next_day() -> void:
 	assert_false(text.contains("bangun api unggun"), "tujuan hari 1 tidak tersisa")
 
 
-func test_dawn_recap_shows_previous_day() -> void:
-	var recap := _harness.island.get_node_or_null("DawnRecapHUD")
-	assert_not_null(recap, "DawnRecapHUD terpasang di island")
-	assert_false(recap.is_open(), "tidak ada rekap di hari 1")
+func test_dawn_has_no_popup() -> void:
+	assert_null(_harness.island.get_node_or_null("DawnRecapHUD"), "panel rekap fajar dihapus dari island")
+	var banner := _harness.island.get_node_or_null("NightBanner")
+	assert_not_null(banner, "NightBanner terpasang di island")
 	_skip_phase()
 	_skip_phase()
-	assert_true(recap.is_open(), "rekap muncul saat fajar hari 2")
-	assert_eq(recap.get_title_text(), "Hari 1 selesai")
-	assert_string_contains(recap.get_body_text(), "resource")
+	var text: String = banner.call(&"get_text")
+	assert_false(text.contains("Fajar"), "transisi malam -> pagi tidak memunculkan banner")
 
 
 func _skip_phase() -> void:

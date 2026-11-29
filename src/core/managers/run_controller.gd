@@ -2,6 +2,7 @@ class_name RunController
 extends Node
 
 const ScreenFade := preload("res://src/ui/fx/screen_fade.gd")
+const LoadingTransition := preload("res://src/ui/fx/loading_transition.gd")
 
 ## Titik masuk untuk alur antar-scene (Menu Utama / Mulai Baru).
 ##
@@ -26,16 +27,48 @@ func _ready() -> void:
 
 ## Keluar ke Menu Utama: bekukan jam game lalu minta pindah scene.
 func request_main_menu() -> void:
+	_release_all_freeze()
 	_freeze_clock()
 	main_menu_requested.emit()
 	_change_scene(MENU_SCENE)
 
 
 ## Mulai run baru: reset jam ke Hari 1 siang lalu minta pindah scene.
+## Memakai fade + layar loading yang sama seperti MULAI di menu utama.
 func request_restart() -> void:
+	_release_all_freeze()
 	_restart_clock()
 	restart_requested.emit()
-	_change_scene(GAME_SCENE)
+	_restart_with_loading()
+
+
+## "Coba lagi": fade ke layar loading, muat pulau di thread, lalu ganti scene.
+func _restart_with_loading() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	LoadingTransition.load_then(tree, GAME_SCENE, _on_restart_scene_ready, "Memuat ulang pulau...")
+
+
+## Dipanggil setelah scene siap (atau null bila pemuatan gagal).
+func _on_restart_scene_ready(scene: PackedScene) -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	if scene != null:
+		tree.change_scene_to_packed(scene)
+	else:
+		tree.change_scene_to_file(GAME_SCENE)
+
+
+func _release_all_freeze() -> void:
+	var freezer := FreezeController.find_controller(self)
+	if freezer != null:
+		for reason in freezer.get_reasons():
+			freezer.release(reason)
+	var tree := get_tree()
+	if tree != null:
+		tree.paused = false
 
 
 ## Bisa ditimpa tes agar tidak benar-benar mengganti scene.

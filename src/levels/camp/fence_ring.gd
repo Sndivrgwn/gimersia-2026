@@ -6,12 +6,27 @@ extends Node2D
 
 signal segment_built(index: int)
 
+const GROUP := &"fence_ring"
+
 @export var definition: StructureDefinition
 @export var config: FenceConfig
 
 var _slots: Array[BlueprintSlot] = []
 var _anchor: CampAnchor
 var _built: Dictionary = {}
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
+
+
+static func find_ring(context: Node) -> FenceRing:
+	if context == null:
+		return null
+	var tree := context.get_tree()
+	if tree == null:
+		return null
+	return tree.get_first_node_in_group(GROUP) as FenceRing
 
 
 func _ready() -> void:
@@ -90,6 +105,25 @@ func get_segments() -> Array[FenceSegment]:
 
 func get_built_count() -> int:
 	return get_segments().size()
+
+
+func get_total_count() -> int:
+	return _slots.size()
+
+
+func get_next_unbuilt_slot() -> BlueprintSlot:
+	for slot in _slots:
+		if slot != null and is_instance_valid(slot) and not slot.is_built():
+			return slot
+	return null
+
+
+func get_damaged_segments() -> Array[FenceSegment]:
+	var result: Array[FenceSegment] = []
+	for segment in get_segments():
+		if segment != null and is_instance_valid(segment) and segment.is_damaged():
+			result.append(segment)
+	return result
 
 
 ## Rotasi ring yang benar-benar dipakai (0 bila anchor belum ada).

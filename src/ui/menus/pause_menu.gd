@@ -515,5 +515,6 @@ func request_help() -> void:
 
 
 func request_main_menu() -> void:
+	_exiting_to_menu = false
 	close()
 	main_menu_requested.emit()

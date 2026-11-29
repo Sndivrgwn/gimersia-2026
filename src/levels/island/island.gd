@@ -33,19 +33,7 @@ var _save_disabled: bool = false
 
 
 func _wire_hud() -> void:
-	var spawner := find_child("NightSpawner", true, false)
-	var quota := find_child("FaunaQuota", true, false)
 	var death := find_child("DeathController", true, false)
-	var endgame := find_child("EndgameController", true, false)
-	var banner := find_child("NightBanner", true, false) as NightBanner
-	if banner != null:
-		banner.endgame = endgame
-	var survival := find_child("NightSurvivalHUD", true, false) as NightSurvivalHUD
-	if survival != null:
-		survival.spawner = spawner
-		survival.quota = quota
-		if spawner != null:
-			survival.scaling = spawner.get("scaling") as NightScalingConfig
 	var recap := find_child("RespawnRecapHUD", true, false) as RespawnRecapHUD
 	if death != null and recap != null and death.has_signal(&"debuff_applied"):
 		death.debuff_applied.connect(recap.show_recap)
@@ -329,7 +317,7 @@ func _close_all_active_ui_for_death() -> void:
 	var toast := get_node_or_null("ToastHUD")
 	if toast != null and toast.has_method(&"clear_toasts"):
 		toast.call(&"clear_toasts")
-	for banner_name in ["NightBanner", "RaidWarningHUD", "DawnRecapHUD", "RespawnRecapHUD"]:
+	for banner_name in ["NightBanner", "RaidWarningHUD", "RespawnRecapHUD"]:
 		var banner := find_child(banner_name, true, false)
 		if banner != null:
 			if banner.has_method(&"close"):

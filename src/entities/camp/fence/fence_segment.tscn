@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/entities/camp/fence/fence_segment.gd" id="1_fence"]
+[ext_resource type="Texture2D" path="res://assets/tileset/Tilesets/Fences.png" id="2_fence"]
 
 [node name="FenceSegment" type="Node2D"]
 script = ExtResource("1_fence")
+
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_fence")
+region_enabled = true
+region_rect = Rect2(16, 48, 48, 16)

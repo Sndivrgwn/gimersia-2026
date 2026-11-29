@@ -292,7 +292,7 @@ Slot prioritas 1 di luar showcase.
 
 | Slot | Pola file | Wajib/Opsional | Ukuran tampil | Sumber disarankan | Pivot | Arah | State | Dipakai di | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `emergency_suitcase` | `res://assets/props/emergency_suitcase/closed[_dir][_Nf].png`<br>contoh: `res://assets/props/emergency_suitcase/closed.png` | Wajib | 40 × 32 | 48 × 40 | CENTER | satu arah | closed, open | src/entities/props/suitcase/emergency_suitcase.tscn | state → arah → mirror → idle → default → placeholder |
+| `emergency_suitcase` | `res://assets/props/emergency_suitcase/closed[_dir][_Nf].png`<br>contoh: `res://assets/props/emergency_suitcase/closed.png` | Wajib | 26 × 20 | 28 × 22 | CENTER | satu arah | closed, open | src/entities/props/suitcase/emergency_suitcase.tscn | state → arah → mirror → idle → default → placeholder |
 | `ground_camp` | `res://assets/world/ground/camp[_dir][_Nf].png`<br>contoh: `res://assets/world/ground/camp.png` | Wajib | 32 × 32 | 32 × 32 | CENTER | satu arah | default | src/levels/island/island.tscn (node Ground) | state → arah → mirror → idle → default → placeholder |
 | `ground_east_beach` | `res://assets/world/ground/east_beach[_dir][_Nf].png`<br>contoh: `res://assets/world/ground/east_beach.png` | Wajib | 32 × 32 | 32 × 32 | CENTER | satu arah | default | src/levels/island/island.tscn (node Ground) | state → arah → mirror → idle → default → placeholder |
 | `ground_forest` | `res://assets/world/ground/forest[_dir][_Nf].png`<br>contoh: `res://assets/world/ground/forest.png` | Wajib | 32 × 32 | 32 × 32 | CENTER | satu arah | default | src/levels/island/island.tscn (node Ground) | state → arah → mirror → idle → default → placeholder |
@@ -300,7 +300,7 @@ Slot prioritas 1 di luar showcase.
 | `ground_south_beach` | `res://assets/world/ground/south_beach[_dir][_Nf].png`<br>contoh: `res://assets/world/ground/south_beach.png` | Wajib | 32 × 32 | 32 × 32 | CENTER | satu arah | default | src/levels/island/island.tscn (node Ground) | state → arah → mirror → idle → default → placeholder |
 | `ground_west_cliffs` | `res://assets/world/ground/west_cliffs[_dir][_Nf].png`<br>contoh: `res://assets/world/ground/west_cliffs.png` | Wajib | 32 × 32 | 32 × 32 | CENTER | satu arah | default | src/levels/island/island.tscn (node Ground) | state → arah → mirror → idle → default → placeholder |
 | `item_pickup_shadow` | `res://assets/props/item_pickup_shadow/default[_dir][_Nf].png`<br>contoh: `res://assets/props/item_pickup_shadow/default.png` | Opsional | 20 × 10 | 24 × 12 | CENTER | satu arah | default | src/entities/props/item_pickup.gd | state → arah → mirror → idle → default → placeholder |
-| `loot_bag` | `res://assets/props/loot_bag/default[_dir][_Nf].png`<br>contoh: `res://assets/props/loot_bag/default.png` | Penting | 30 × 22 | 32 × 24 | CENTER | satu arah | default | src/entities/props/loot_bag/loot_bag.gd | state → arah → mirror → idle → default → placeholder |
+| `loot_bag` | `res://assets/props/loot_bag/default[_dir][_Nf].png`<br>contoh: `res://assets/props/loot_bag/default.png` | Penting | 16 × 14 | 18 × 16 | CENTER | satu arah | default | src/entities/props/loot_bag/loot_bag.gd | state → arah → mirror → idle → default → placeholder |
 | `plane_wreckage` | `res://assets/props/plane_wreckage/default[_dir][_Nf].png`<br>contoh: `res://assets/props/plane_wreckage/default.png` | Wajib | 140 × 70 | 160 × 80 | CENTER | satu arah | default | src/levels/island/island.tscn (Wreckage/Visual) | state → arah → mirror → idle → default → placeholder |
 | `river_edge` | `res://assets/props/river_edge/default[_dir][_Nf].png`<br>contoh: `res://assets/props/river_edge/default.png` | Opsional | 22 × 22 | 24 × 24 | CENTER | satu arah | default | src/entities/props/river_edge/river_edge.tscn | state → arah → mirror → idle → default → placeholder |
 | `signal_beacon` | `res://assets/props/signal_beacon/idle[_dir][_Nf].png`<br>contoh: `res://assets/props/signal_beacon/idle.png` | Wajib | 40 × 48 | 48 × 56 | CENTER | satu arah | idle, active | src/entities/props/beacon/signal_beacon.gd (node Beacon di island.tscn) | state → arah → mirror → idle → default → placeholder |
@@ -360,7 +360,7 @@ Satu file per item: `res://assets/icons/items/<id>.png` (`.webp` juga dibaca; `.
 | `icon_fiber` | `res://assets/icons/items/fiber.png` | Serat | `fiber` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_hide` | `res://assets/icons/items/hide.png` | Kulit | `hide` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_stone` | `res://assets/icons/items/stone.png` | Batu | `stone` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
-| `icon_twig` | `res://assets/icons/items/twig.png` | Ranting | `twig` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
+| `icon_twig` | `res://assets/icons/items/twig.png` | Ranting | `twig` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Texture di .tres |
 | `icon_wood` | `res://assets/icons/items/wood.png` | Kayu | `wood` | Resource | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_berry` | `res://assets/icons/items/berry.png` | Beri | `berry` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
 | `icon_boiled_water` | `res://assets/icons/items/boiled_water.png` | Air Matang | `boiled_water` | Consumable | 99 | 48 × 48 | tas, peti, hotbar, pickup | Belum ada |
@@ -441,12 +441,12 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | Kategori | Slot | Sudah ada file | Belum ada |
 | --- | --- | --- | --- |
 | Karakter | 3 | 3 | 0 |
-| Node resource | 9 | 2 | 7 |
-| Camp & struktur | 11 | 2 | 9 |
-| Dunia | 13 | 0 | 13 |
+| Node resource | 9 | 8 | 1 |
+| Camp & struktur | 11 | 4 | 7 |
+| Dunia | 13 | 2 | 11 |
 | Efek | 4 | 0 | 4 |
 | UI & ikon | 29 | 2 | 27 |
-| **Total** | 69 | 9 | 60 |
+| **Total** | 69 | 19 | 50 |
 
 - Ikon item: **0/25** ada di `res://assets/icons/items/`.
 - Item di tangan: **0/25** ada di `res://assets/held/`.

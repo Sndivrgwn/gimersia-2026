@@ -128,6 +128,10 @@ func _on_victory() -> void:
 
 func _show_victory_panel() -> void:
 	_victory_visible = true
+	var time_line := _rescue_time_line()
+	if _victory_detail != null and not time_line.is_empty():
+		_victory_detail.text = time_line
+		_victory_detail.visible = true
 	UiMotion.pop_in(_victory_panel)
 	if _restart_button != null:
 		_restart_button.grab_focus()

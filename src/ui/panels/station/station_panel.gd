@@ -16,8 +16,13 @@ const CAMPFIRE_TYPE := RecipeDefinition.Station.CAMPFIRE
 const COLD_REASON := "Api belum menyala - gesek batu dulu"
 const FLINT_HINT := "Gesek batu: tekan E saat penanda di zona hijau"
 const FUEL_TEXT := "Bahan bakar: %d/%d dtk"
-const REFUEL_LABEL := "Isi Bahan Bakar (2 Kayu)"
+const REFUEL_LABEL := "Isi Kayu"
+const REFUEL_TOOLTIP := "Isi 2 kayu"
 const FLINT_LABEL := "Gesek Batu"
+const DIM_COLOR_NORMAL := Color(0.122, 0.082, 0.063, 0.55)
+const DIM_COLOR_IGNITION := Color(0.04, 0.03, 0.02, 0.82)
+const FRAME_MODULATE_NORMAL := Color.WHITE
+const FRAME_MODULATE_IGNITION := Color(0.25, 0.25, 0.25, 1.0)
 const ROW_SCENE_SCRIPT := preload("res://src/ui/panels/inventory/crafting_row.gd")
 const ROW_ESTIMATED_HEIGHT := 112.0
 const ROW_SEPARATION := 10.0
@@ -33,6 +38,7 @@ var station: Node
 var interactor: Node
 
 var _root: Control
+var _dim: ColorRect
 var _frame: PanelContainer
 var _title: Label
 var _state: Label
@@ -49,6 +55,7 @@ var _fuel_bar: ProgressBar
 var _refuel: Button
 var _flint: Button
 var _night_watch_btn: Button
+var _fence_btn: Button
 var _is_open: bool = false
 var _last_cold: bool = false
 var _connected_crafting: CraftingComponent
@@ -83,6 +90,7 @@ func open(p_station: Node, p_interactor: Node = null) -> bool:
 	_connect_crafting()
 	_connect_station_signals()
 	rebuild()
+	_refresh_ignition_dim()
 	_focus_first_action()
 	opened.emit(station)
 	return true
@@ -109,6 +117,7 @@ func close() -> void:
 		visible = false
 		return
 	_is_open = false
+	_refresh_ignition_dim()
 	_set_player_locked(false)
 	UiBackStack.unregister(self)
 	if crafting != null and crafting.get_active_station() == station:
@@ -210,6 +219,19 @@ func get_night_watch_button() -> Button:
 	return _night_watch_btn
 
 
+func get_fence_button() -> Button:
+	return _fence_btn
+
+
+func fence_pressed() -> void:
+	if station == null or not station.has_method(&"build_or_repair_fence"):
+		return
+	var result: Dictionary = station.call(&"build_or_repair_fence", interactor)
+	_set_status(String(result.get("message", "")))
+	_refresh_runtime()
+	refresh_rows()
+
+
 func night_watch_pressed() -> void:
 	if station == null or not station.has_method(&"toggle_night_watch"):
 		return
@@ -219,6 +241,7 @@ func night_watch_pressed() -> void:
 	else:
 		_set_status("Jaga Malam tidak tersedia")
 		_refresh_campfire_ui()
+	_refresh_ignition_dim()
 
 
 func refuel_pressed() -> void:
@@ -241,6 +264,7 @@ func flint_pressed() -> void:
 	# menyala, `lit_changed` membangun ulang baris sehingga resep langsung aktif.
 	var started: bool = bool(station.call(&"request_ignition", interactor))
 	_set_status(FLINT_HINT if started else "Tidak bisa menyalakan api")
+	_refresh_ignition_dim()
 	_refresh_runtime()
 
 
@@ -257,6 +281,7 @@ func rebuild() -> void:
 	_title.text = _station_title()
 	_refresh_state_label()
 	_refresh_campfire_ui()
+	_refresh_ignition_dim()
 	var cold := _is_cold()
 	_last_cold = cold
 	for recipe in crafting.get_recipes_for(_station_type()):
@@ -409,10 +434,13 @@ func _refresh_campfire_ui() -> void:
 	if not is_fire:
 		if _night_watch_btn != null:
 			_night_watch_btn.visible = false
+		if _fence_btn != null:
+			_fence_btn.visible = false
 		return
+	_refuel.text = REFUEL_LABEL
 	var refuel_reason := _refuel_reason()
 	_refuel.disabled = not refuel_reason.is_empty()
-	_refuel.tooltip_text = refuel_reason
+	_refuel.tooltip_text = REFUEL_TOOLTIP if refuel_reason.is_empty() else "%s (%s)" % [REFUEL_TOOLTIP, refuel_reason]
 	var flint_reason := _flint_reason()
 	_flint.disabled = not flint_reason.is_empty()
 	_flint.tooltip_text = flint_reason
@@ -422,6 +450,7 @@ func _refresh_campfire_ui() -> void:
 		if show_watch:
 			var watch_on := station.has_method(&"is_night_watch_active") and bool(station.call(&"is_night_watch_active"))
 			_night_watch_btn.text = "Berhenti Jaga Malam" if watch_on else "Jaga Malam"
+	_refresh_fence_button(is_fire)
 
 
 func _refresh_runtime() -> void:
@@ -444,6 +473,7 @@ func _refresh_runtime() -> void:
 		_fuel_bar.value = clampf(float(station.call(&"get_fuel")), 0.0, max_fuel)
 		_fuel_label.text = FUEL_TEXT % [int(_fuel_bar.value), int(max_fuel)]
 	_refresh_campfire_ui()
+	_refresh_ignition_dim()
 
 
 func _find_player() -> Node2D:
@@ -485,6 +515,7 @@ func _bind_ui() -> void:
 	_root = get_node_or_null("Root") as Control
 	if _root == null:
 		return
+	_dim = _root.get_node_or_null("Dim") as ColorRect
 	_frame = _root.get_node_or_null("Center/Frame") as PanelContainer
 	var vbox := _root.get_node_or_null("Center/Frame/Margin/VBox")
 	if vbox != null:
@@ -497,6 +528,7 @@ func _bind_ui() -> void:
 		_refuel = vbox.get_node_or_null("CampfireBox/CampfireVBox/FireRow/RefuelBtn") as Button
 		_flint = vbox.get_node_or_null("CampfireBox/CampfireVBox/FireRow/FlintBtn") as Button
 		_night_watch_btn = vbox.get_node_or_null("CampfireBox/CampfireVBox/FireRow/NightWatchBtn") as Button
+		_fence_btn = vbox.get_node_or_null("CampfireBox/CampfireVBox/FireRow/FenceBtn") as Button
 		_progress = vbox.get_node_or_null("CraftProgress") as ProgressBar
 		_status = vbox.get_node_or_null("StatusLabel") as Label
 		_recipes_scroll = vbox.get_node_or_null("RecipesBox/RecipesScroll") as ScrollContainer
@@ -511,6 +543,35 @@ func _bind_ui() -> void:
 		_flint.pressed.connect(flint_pressed)
 	if _night_watch_btn != null and not _night_watch_btn.pressed.is_connected(night_watch_pressed):
 		_night_watch_btn.pressed.connect(night_watch_pressed)
+	if _fence_btn != null and not _fence_btn.pressed.is_connected(fence_pressed):
+		_fence_btn.pressed.connect(fence_pressed)
+
+
+func _refresh_fence_button(is_fire: bool) -> void:
+	if _fence_btn == null:
+		return
+	var has_ring := is_fire and station != null and station.has_method(&"has_fence_ring") and bool(station.call(&"has_fence_ring"))
+	_fence_btn.visible = has_ring
+	if not has_ring:
+		return
+	var info: Dictionary = station.call(&"get_fence_status")
+	var built := int(info.get("built", 0))
+	var total := int(info.get("total", 0))
+	var damaged := int(info.get("damaged", 0))
+	var next_slot: Variant = info.get("next_slot", null)
+	if next_slot != null:
+		_fence_btn.text = "Pagar (%d/%d)" % [built, total]
+		_fence_btn.tooltip_text = "Pasang pagar kayu (1 Kayu, 1 Serat)"
+	elif damaged > 0:
+		_fence_btn.text = "Perbaiki Pagar"
+		_fence_btn.tooltip_text = "Perbaiki pagar kayu (1 Kayu)"
+	else:
+		_fence_btn.text = "Pagar (%d/%d)" % [built, total]
+		_fence_btn.tooltip_text = "Semua pagar sudah utuh"
+	var reason := String(station.call(&"get_fence_block_reason", interactor))
+	_fence_btn.disabled = not reason.is_empty()
+	if not reason.is_empty():
+		_fence_btn.tooltip_text = "%s (%s)" % [_fence_btn.tooltip_text, reason]
 
 
 func _set_status(text: String) -> void:
@@ -525,6 +586,14 @@ func _refresh_state_label() -> void:
 		return
 	_state.text = _state_text()
 	_state.add_theme_color_override("font_color", STATE_COLOR_COLD if _is_cold() else STATE_COLOR_READY)
+
+
+func _refresh_ignition_dim() -> void:
+	var active := _is_open and _ignition_active()
+	if _dim != null:
+		_dim.color = DIM_COLOR_IGNITION if active else DIM_COLOR_NORMAL
+	if _frame != null:
+		_frame.modulate = FRAME_MODULATE_IGNITION if active else FRAME_MODULATE_NORMAL
 
 
 func _update_layout_for_content() -> void:

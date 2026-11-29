@@ -21,6 +21,7 @@ static func fade_out_then(tree: SceneTree, on_done: Callable, color: Color = Col
 	var rect := _spawn(tree.current_scene, Color(color.r, color.g, color.b, 0.0), LAYER)
 	var tween := tree.create_tween()
 	tween.set_ignore_time_scale(true)
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(rect, "color:a", 1.0, FADE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.finished.connect(on_done, CONNECT_ONE_SHOT)
 

@@ -8,6 +8,8 @@ extends Area2D
 
 const DEFAULT_CONFIG: InventoryConfig = preload("res://src/data/configs/inventory_config.tres")
 const PLAYER_GROUP := &"player"
+## Ukuran dunia ikon pickup (16 px * zoom kamera 3x = 48 x 48 px di layar).
+const ICON_TARGET_SIZE_PX := 16.0
 
 ## Definisi item yang dibawa. Wajib diisi di scene.
 @export var item: ItemDefinition
@@ -93,6 +95,11 @@ func _refresh_icon() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 	sprite.texture = texture
+	var tex_size := texture.get_size()
+	var max_dim := maxf(tex_size.x, tex_size.y)
+	if max_dim > 0.0:
+		var s := ICON_TARGET_SIZE_PX / max_dim
+		sprite.scale = Vector2(s, s)
 	var visual := get_node_or_null("Visual") as CanvasItem
 	if visual != null:
 		visual.visible = false

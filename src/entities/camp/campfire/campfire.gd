@@ -493,3 +493,73 @@ func _world_darkness() -> float:
 	if visual != null and visual.has_method(&"get_world_darkness"):
 		return clampf(float(visual.call(&"get_world_darkness")), 0.0, 1.0)
 	return 0.0
+
+
+# --- Integrasi Pagar Kayu ---------------------------------------------------
+
+func get_fence_ring() -> FenceRing:
+	return FenceRing.find_ring(self)
+
+
+func has_fence_ring() -> bool:
+	var ring := get_fence_ring()
+	return ring != null and ring.get_total_count() > 0
+
+
+func get_fence_status() -> Dictionary:
+	var ring := get_fence_ring()
+	if ring == null:
+		return {"built": 0, "total": 0, "damaged": 0, "next_slot": null}
+	return {
+		"built": ring.get_built_count(),
+		"total": ring.get_total_count(),
+		"damaged": ring.get_damaged_segments().size(),
+		"next_slot": ring.get_next_unbuilt_slot(),
+	}
+
+
+func get_fence_block_reason(interactor: Node) -> String:
+	var ring := get_fence_ring()
+	if ring == null or ring.get_total_count() <= 0:
+		return "Ring pagar belum tersedia"
+	var next_slot := ring.get_next_unbuilt_slot()
+	if next_slot != null:
+		return next_slot.get_block_reason(interactor)
+	var damaged := ring.get_damaged_segments()
+	if damaged.is_empty():
+		return "Semua pagar sudah utuh"
+	var first := damaged[0]
+	if first.definition == null:
+		return "Tidak bisa memperbaiki pagar"
+	var inv := _inventory_of(interactor)
+	if not ItemAmount.has_all(first.definition.repair_cost, inv):
+		return "Bahan kurang (%s)" % first.definition.get_repair_cost_text()
+	return ""
+
+
+func build_or_repair_fence(interactor: Node) -> Dictionary:
+	var ring := get_fence_ring()
+	if ring == null or ring.get_total_count() <= 0:
+		return {"ok": false, "action": &"none", "message": "Ring pagar belum tersedia"}
+	var next_slot := ring.get_next_unbuilt_slot()
+	if next_slot != null:
+		var reason := next_slot.get_block_reason(interactor)
+		if not reason.is_empty():
+			return {"ok": false, "action": &"build", "message": reason}
+		next_slot.interact(interactor)
+		if next_slot.is_built():
+			return {
+				"ok": true,
+				"action": &"build",
+				"message": "Pagar kayu dipasang (%d/%d)" % [ring.get_built_count(), ring.get_total_count()],
+			}
+		return {"ok": false, "action": &"build", "message": "Gagal memasang pagar"}
+	var damaged := ring.get_damaged_segments()
+	if damaged.is_empty():
+		return {"ok": false, "action": &"none", "message": "Semua pagar sudah utuh"}
+	var target := damaged[0]
+	var inv := _inventory_of(interactor)
+	if target.definition == null or not ItemAmount.consume_all(target.definition.repair_cost, inv):
+		return {"ok": false, "action": &"repair", "message": "Bahan perbaikan kurang"}
+	target.repair(target.definition.repair_hp)
+	return {"ok": true, "action": &"repair", "message": "Pagar kayu diperbaiki"}
