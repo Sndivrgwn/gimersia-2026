@@ -10,7 +10,7 @@ extends Resource
 @export_range(1, 365, 1) var max_days: int = 7
 
 ## Total length of one full day + night cycle, in seconds.
-@export_range(1.0, 3600.0, 1.0, "suffix:s") var cycle_duration: float = 600.0
+@export_range(1.0, 3600.0, 1.0, "suffix:s") var cycle_duration: float = 300.0
 
 ## Multiplier applied to the gameplay clock only (1.0 = real time).
 ## Useful for debugging; it does not affect Engine.time_scale.

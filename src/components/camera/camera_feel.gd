@@ -96,16 +96,26 @@ func limit_margin() -> float:
 # --- Batas pulau ------------------------------------------------------------
 
 ## Pasang limit Camera2D di tepi pulau. `half_size` < 0 berarti baca dari
-## IslandBuilder (fallback 2400 px).
+## WorldRules.bounds() (saat dunia AUTHORED aktif) atau IslandBuilder.half_size
+## (fallback 2400 px).
 func apply_limits(half_size: float = -1.0) -> void:
 	if camera == null or not is_instance_valid(camera):
 		camera = _find_camera()
 	if camera == null:
 		return
+	var margin := limit_margin()
+	if half_size < 0.0 and WorldRules.id() == &"authored":
+		var world_bounds := WorldRules.bounds()
+		if world_bounds.has_area():
+			camera.limit_left = int(world_bounds.position.x + margin)
+			camera.limit_right = int(world_bounds.end.x - margin)
+			camera.limit_top = int(world_bounds.position.y + margin)
+			camera.limit_bottom = int(world_bounds.end.y - margin)
+			return
 	var half := half_size
 	if half < 0.0:
 		half = get_world_half_size()
-	var inner := maxf(half - limit_margin(), 1.0)
+	var inner := maxf(half - margin, 1.0)
 	camera.limit_left = int(-inner)
 	camera.limit_right = int(inner)
 	camera.limit_top = int(-inner)

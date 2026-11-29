@@ -83,6 +83,12 @@ func get_visible_texts() -> Array[String]:
 	return texts
 
 
+func clear_toasts() -> void:
+	for index in range(_rows.size() - 1, -1, -1):
+		_remove_row(index)
+	_last_text = ""
+
+
 func tick(delta: float) -> void:
 	_since_last += delta
 	for index in range(_rows.size() - 1, -1, -1):

@@ -42,7 +42,16 @@ var _stump: Polygon2D
 func _ready() -> void:
 	_target = get_parent()
 	_visual = _target.get_node_or_null("Visual") as Node2D
+	if _target != null:
+		if _target.has_signal(&"visibility_changed") and not _target.visibility_changed.is_connected(_poll_depleted):
+			_target.visibility_changed.connect(_poll_depleted)
+		if _target.has_signal(&"gathered") and not _target.gathered.is_connected(_on_target_gathered):
+			_target.gathered.connect(_on_target_gathered)
 	_bind_interactor()
+	if _interactor == null:
+		call_deferred(&"_deferred_bind")
+	else:
+		_update_process_state()
 
 
 func _process(delta: float) -> void:
@@ -75,6 +84,7 @@ func tick(delta: float) -> void:
 	if _visual != null:
 		var offset := sin(_shake_phase * TAU * SHAKE_HZ) * SHAKE_PX
 		_visual.position = Vector2(offset, 0.0) if _burst_remaining > 0.0 else Vector2.ZERO
+		_sync_target_slot()
 
 
 func is_chopping() -> bool:
@@ -111,9 +121,32 @@ func _bind_interactor() -> void:
 		_interactor.progress_changed.connect(_on_progress_changed)
 
 
+func _deferred_bind() -> void:
+	_bind_interactor()
+	_update_process_state()
+
+
+func _update_process_state() -> void:
+	set_process(_targeted or _active)
+
+
+func _on_target_gathered(_def: ResourceNodeDefinition, _amount: int, _interactor_node: Node) -> void:
+	_poll_depleted()
+
+
+func _sync_target_slot() -> void:
+	if _target == null or not is_instance_valid(_target):
+		return
+	var slot := _target.get_node_or_null("VisualSlot") as VisualSlot
+	if slot != null:
+		slot.sync_from_placeholder()
+
+
 func _on_target_changed(target: Interactable) -> void:
 	_targeted = target == _target
-	if not _targeted:
+	if _targeted:
+		set_process(true)
+	else:
 		_deactivate()
 
 
@@ -153,6 +186,7 @@ func _activate() -> void:
 	_interval_timer = CHOP_INTERVAL
 	_burst_remaining = SHAKE_BURST
 	_shake_phase = 0.0
+	set_process(true)
 
 
 func _deactivate() -> void:
@@ -162,6 +196,9 @@ func _deactivate() -> void:
 	_shake_phase = 0.0
 	if _visual != null:
 		_visual.position = Vector2.ZERO
+		_sync_target_slot()
+	if not _targeted:
+		set_process(false)
 
 
 func _poll_depleted() -> void:

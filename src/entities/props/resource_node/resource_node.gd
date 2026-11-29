@@ -48,7 +48,9 @@ func _ready() -> void:
 		_visual.color = tint_for(definition)
 
 	if definition != null:
-		VisualSlot.attach(self, definition.id, [_visual], null, ResourceVisual.new())
+		var slot := VisualSlot.attach(self, definition.id, [_visual], null, ResourceVisual.new())
+		if slot != null:
+			slot.set_process(false)
 
 	_connect_clock()
 	if definition != null and definition.chop_feedback_enabled:

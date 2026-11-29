@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func test_restart_returns_to_day_one_daytime() -> void:
 	_clock.start()
-	_clock.advance(400.0)
+	_clock.advance(_clock.get_day_duration(1) + 10.0)
 	assert_eq(_clock.get_phase(), 1, "sudah masuk malam")
 
 	_clock.restart()
@@ -26,7 +26,7 @@ func test_restart_returns_to_day_one_daytime() -> void:
 
 func test_restart_clears_time_scale_and_night_watch() -> void:
 	_clock.start()
-	_clock.advance(400.0)
+	_clock.advance(_clock.get_day_duration(1) + 10.0)
 	_clock.set_night_watch(true)
 	assert_true(_clock.is_night_watch_active())
 	_clock.set_time_scale(0.0)

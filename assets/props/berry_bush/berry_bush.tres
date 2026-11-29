@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://5g1oi6eivkta"]
 
-[ext_resource type="Texture2D" uid="uid://cg4itbbxuikgl" path="res://assets/props/berry_bush/berrybush-none.png" id="1_45d67"]
-[ext_resource type="Texture2D" uid="uid://opauc28r2h6f" path="res://assets/props/berry_bush/berrybush.png" id="2_xyxs6"]
+[ext_resource type="Texture2D" uid="uid://c8irauqspgfef" path="res://assets/props/berry_bush/berrybush-none-removebg-preview.png" id="1_45d67"]
+[ext_resource type="Texture2D" uid="uid://dwmc1wp4evxks" path="res://assets/props/berry_bush/berrybush-removebg-preview.png" id="2_xyxs6"]
 
 [resource]
 animations = [{

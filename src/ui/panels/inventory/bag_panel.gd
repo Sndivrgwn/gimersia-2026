@@ -52,6 +52,11 @@ var _weapon_value: Label
 var _tool_value: Label
 var _armor_value: Label
 var _weight_value: Label
+## EquipBar: label & ikon alat aktif
+var _ax_value: Label
+var _ax_icon: TextureRect
+var _pick_value: Label
+var _pick_icon: TextureRect
 
 var _slots: Array[BagSlot] = []
 var _tool_slots: Array = []
@@ -128,10 +133,21 @@ func _bind_scene_nodes() -> void:
 	_weapon_value = get_node_or_null("%WeaponValue") as Label
 	_tool_value = get_node_or_null("%ToolValue") as Label
 	_armor_value = get_node_or_null("%ArmorValue") as Label
+	# WeaponIcon sekarang ada di dalam WeaponSlot/WeaponHBox
 	_weapon_icon = get_node_or_null("%WeaponIcon") as TextureRect
 	_weapon_cycle_btn = get_node_or_null("%WeaponCycleButton") as Button
 	if _weapon_cycle_btn != null and not _weapon_cycle_btn.pressed.is_connected(_on_weapon_cycle_pressed):
 		_weapon_cycle_btn.pressed.connect(_on_weapon_cycle_pressed)
+	# EquipBar alat — ToolsBar kini PanelContainer > EquipHBox
+	var tools_bar := get_node_or_null("Root/Frame/Margin/VBox/Tabs/TAS/VBox/ToolsBar")
+	if tools_bar != null:
+		var eq_hbox := tools_bar.get_node_or_null("EquipHBox")
+		var ax_root := eq_hbox if eq_hbox != null else tools_bar
+		_ax_icon  = ax_root.get_node_or_null("ToolSlotAx/AxHBox/AxIcon") as TextureRect
+		_ax_value = ax_root.get_node_or_null("ToolSlotAx/AxHBox/AxVBox/AxValue") as Label
+		_pick_icon  = ax_root.get_node_or_null("ToolSlotPick/PickHBox/PickIcon") as TextureRect
+		_pick_value = ax_root.get_node_or_null("ToolSlotPick/PickHBox/PickVBox/PickValue") as Label
+		tools_bar.visible = true
 
 	_sort_button = get_node_or_null("%SortButton") as Button
 	if _sort_button != null and not _sort_button.pressed.is_connected(_on_sort_pressed):
@@ -187,9 +203,10 @@ func is_locked() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _locked:
 		return
-	if is_note_modal_open() and event.is_action_pressed(CLOSE_ACTION):
-		close_note_modal()
-		get_viewport().set_input_as_handled()
+	if is_note_modal_open():
+		if event.is_action_pressed(CLOSE_ACTION):
+			close_note_modal()
+			get_viewport().set_input_as_handled()
 		return
 	if is_open() and event.is_action_pressed(CLOSE_ACTION):
 		_apply_visible(false)
@@ -229,6 +246,11 @@ var _is_open: bool = false
 
 func is_open() -> bool:
 	return _is_open
+
+
+func close() -> void:
+	if is_open():
+		_apply_visible(false)
 
 
 func toggle_panel() -> void:
@@ -292,8 +314,8 @@ func _focus_current_tab() -> void:
 		_slots[0].grab_focus()
 	elif _tabs.current_tab == 1:
 		for row in _crafting_rows:
-			if row != null and not row.is_craft_disabled():
-				var btn := row.get_node_or_null("Row/Action/Button") as Button
+			if row != null and row.visible and not row.is_craft_disabled():
+				var btn := row.get_node_or_null("Row/Action/CraftButton") as Button
 				if btn != null:
 					btn.grab_focus()
 				break
@@ -382,8 +404,6 @@ func _build_slots() -> void:
 		slot.inventory = inventory
 		_grid.add_child(slot)
 		_slots.append(slot)
-
-	_build_tool_section()
 
 
 func _build_tool_section() -> void:
@@ -492,6 +512,7 @@ func refresh() -> void:
 	_refresh_weight()
 	_refresh_equipment()
 	_refresh_stats()
+	_refresh_crafting_rows()
 
 
 func _refresh_weight() -> void:
@@ -631,12 +652,15 @@ func _need_tier_text(tier: int) -> String:
 
 
 func _refresh_equipment() -> void:
+	# --- WeaponSlot: nama + ikon senjata aktif ---
 	if _weapon_value != null:
-		_weapon_value.text = _equipped_text(ItemDefinition.EquipmentSlot.WEAPON)
-	if _armor_value != null:
-		_armor_value.text = _equipped_text(ItemDefinition.EquipmentSlot.ARMOR)
-	if _tool_value != null:
-		_tool_value.text = _owned_tools_text()
+		var equipped_weapon := inventory.get_equipped(ItemDefinition.EquipmentSlot.WEAPON) if inventory != null else null
+		_weapon_value.text = equipped_weapon.display_name if equipped_weapon != null else EMPTY_TEXT
+		# Warna gelap di atas slot krem agar kontras dan jelas terbaca
+		_weapon_value.add_theme_color_override(
+			"font_color",
+			Color(0.243, 0.153, 0.102, 1.0) if equipped_weapon != null else Color(0.522, 0.427, 0.357, 0.85)
+		)
 	if _weapon_icon != null:
 		var equipped := inventory.get_equipped(ItemDefinition.EquipmentSlot.WEAPON) if inventory != null else null
 		var tex := equipped.get_icon() if equipped != null else null
@@ -649,8 +673,40 @@ func _refresh_equipment() -> void:
 				has_weapon = true
 				break
 		_weapon_cycle_btn.disabled = not has_weapon
+
+	# --- ToolSlots: kapak dan beliung ---
+	_refresh_equip_bar_tool(TOOL_ITEMS[0], _ax_value, _ax_icon)
+	if TOOL_ITEMS.size() > 1:
+		_refresh_equip_bar_tool(TOOL_ITEMS[1], _pick_value, _pick_icon)
+
+	if _armor_value != null:
+		_armor_value.text = _equipped_text(ItemDefinition.EquipmentSlot.ARMOR)
+	if _tool_value != null:
+		_tool_value.text = _owned_tools_text()
 	_refresh_tool_slots()
 	_refresh_proficiency()
+
+
+func _refresh_equip_bar_tool(tool_item: ItemDefinition, lbl: Label, ico: TextureRect) -> void:
+	if tool_item == null:
+		return
+	var has_it := inventory != null and inventory.has_tool(tool_item)
+	var in_bag := inventory != null and inventory.has_item(tool_item)
+	if lbl != null:
+		if has_it:
+			lbl.text = tool_item.display_name
+			lbl.add_theme_color_override("font_color", Color(0.243, 0.153, 0.102, 1.0))
+		elif in_bag:
+			lbl.text = "%s (di tas)" % tool_item.display_name
+			lbl.add_theme_color_override("font_color", Color(0.62, 0.35, 0.08, 1.0))
+		else:
+			lbl.text = EMPTY_TEXT
+			lbl.add_theme_color_override("font_color", Color(0.522, 0.427, 0.357, 0.85))
+	if ico != null:
+		var tex: Texture2D = tool_item.get_icon() if (has_it or in_bag) else null
+		ico.texture = tex
+		ico.visible = tex != null
+		ico.modulate = Color.WHITE if has_it else Color(0.6, 0.6, 0.6, 0.6)
 
 
 func _refresh_tool_slots() -> void:
@@ -681,7 +737,7 @@ func _owned_tools_text() -> String:
 func _on_slot_changed(index: int) -> void:
 	if index >= 0 and index < _slots.size():
 		_slots[index].refresh()
-	_refresh_tool_slots()
+	_refresh_equipment()
 	_refresh_crafting_rows()
 
 

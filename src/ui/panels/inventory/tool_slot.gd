@@ -25,7 +25,7 @@ var _hovered: bool = false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(92.0, 74.0)
+	custom_minimum_size = Vector2(104.0, 94.0)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
@@ -212,10 +212,10 @@ func _tex_box(path: String) -> StyleBox:
 	box.texture_margin_top = 18.0
 	box.texture_margin_right = 18.0
 	box.texture_margin_bottom = 18.0
-	box.content_margin_left = 6.0
-	box.content_margin_top = 4.0
-	box.content_margin_right = 6.0
-	box.content_margin_bottom = 4.0
+	box.content_margin_left = 8.0
+	box.content_margin_top = 8.0
+	box.content_margin_right = 8.0
+	box.content_margin_bottom = 8.0
 	return box
 
 

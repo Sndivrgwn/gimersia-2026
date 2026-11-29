@@ -22,6 +22,15 @@ const PICKUP_SCENE_PATH := "res://src/entities/props/item_pickup.tscn"
 const DAZZLE_SOURCE := &"dazzle"
 const DAZZLE_SPEED := 0.7
 const DAZZLE_ATTACK := 0.75
+const LOD_NEAR_DIST_SQ := 900.0 * 900.0
+const LOD_FAR_DIST_SQ := 2000.0 * 2000.0
+const LOD_VISUAL_DIST_SQ := 1100.0 * 1100.0
+const LOD_MED_STEP := 4
+const LOD_FAR_STEP := 12
+
+static var _fire_cache_frame: int = -1
+static var _fire_cache_tree_id: int = 0
+static var _fire_cache: Array = []
 
 @export var config: FaunaConfig
 @export var clock: Node
@@ -64,6 +73,14 @@ var _pickup_scene: PackedScene
 ## Mission 11: perpindahan yang diterapkan BodySeparation pada tick terakhir
 ## (dibaca PhysicsTraceRecorder; tidak mengubah perilaku).
 var last_separation: Vector2 = Vector2.ZERO
+var _cached_body_radius: float = -1.0
+var _cached_player_receiver: PlayerDamageReceiver
+var _cached_player_owner_id: int = 0
+var _cached_player_radius: float = -1.0
+var _cached_visual_slot: VisualSlot
+var _cached_visual_driver: Node
+var _lod_accum: float = 0.0
+var _lod_visual_active: bool = true
 
 
 func _enter_tree() -> void:
@@ -90,7 +107,48 @@ func _apply_body_profile() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	tick(delta)
+	ensure_ready()
+	var raw_player := _raw_player()
+	var dist_sq := INF
+	if raw_player is Node2D:
+		dist_sq = global_position.distance_squared_to((raw_player as Node2D).global_position)
+	_set_visual_lod_active(dist_sq <= LOD_VISUAL_DIST_SQ)
+
+	var must_run_full := raid_camp or _provoked or _flee_remaining > 0.0 or _knockback_remaining > 0.0 \
+		or _freeze_remaining > 0.0 or _flash_remaining > 0.0 or not _is_lod_idle()
+	if must_run_full or dist_sq <= LOD_NEAR_DIST_SQ:
+		var step_delta := delta + _lod_accum
+		_lod_accum = 0.0
+		tick(step_delta)
+		return
+
+	var step := LOD_FAR_STEP if dist_sq > LOD_FAR_DIST_SQ else LOD_MED_STEP
+	_lod_accum += delta
+	if (Engine.get_physics_frames() + get_instance_id()) % step != 0:
+		return
+	var batched_delta := _lod_accum
+	_lod_accum = 0.0
+	tick(batched_delta)
+
+
+func _is_lod_idle() -> bool:
+	return true
+
+
+func _set_visual_lod_active(active: bool) -> void:
+	if _lod_visual_active == active:
+		return
+	_lod_visual_active = active
+	if _cached_visual_slot != null and is_instance_valid(_cached_visual_slot):
+		_cached_visual_slot.set_process(active)
+		var art := _cached_visual_slot.get_art()
+		if art is AnimatedSprite2D:
+			if active:
+				(art as AnimatedSprite2D).play()
+			else:
+				(art as AnimatedSprite2D).pause()
+	if _cached_visual_driver != null and is_instance_valid(_cached_visual_driver):
+		_cached_visual_driver.set_process(active)
 
 
 ## Satu tick publik (dipanggil _physics_process dan tes).
@@ -111,8 +169,9 @@ func tick(delta: float) -> void:
 	_tick_hp_bar(delta)
 	_tick_flash(delta)
 	_update_dazzle()
+	var active_player := _find_player()
 	# Mission 10 Phase 4: jaring pengaman anti-tumpuk, dihormati dinding/sungai.
-	last_separation = BodySeparation.apply(self, delta, _find_player())
+	last_separation = BodySeparation.apply(self, delta, active_player)
 
 	if _flee_remaining > 0.0:
 		_tick_flee(delta)
@@ -144,6 +203,7 @@ func ensure_ready() -> void:
 	_ensure_health()
 	_ensure_visual()
 	_ensure_hp_bar()
+	_cached_body_radius = BodySeparation.radius_of(self)
 	_wander_pause = _random_pause()
 
 
@@ -414,7 +474,9 @@ func _ensure_visual() -> void:
 		add_child(_visual)
 	var key := visual_key()
 	if not String(key).is_empty():
-		VisualSlot.attach(self, key, [_visual], null, FaunaVisual.new())
+		_cached_visual_slot = VisualSlot.attach(self, key, [_visual], null, FaunaVisual.new())
+		if _cached_visual_slot != null:
+			_cached_visual_driver = _cached_visual_slot.get_node_or_null("Driver")
 
 
 ## Kunci slot aset fauna; diisi subclass (wild_boar / island_deer).
@@ -559,11 +621,10 @@ func _tick_flash(delta: float) -> void:
 
 func _update_dazzle() -> void:
 	var dazzled := false
-	for node in get_tree().get_nodes_in_group(STRUCTURE_GROUP):
-		var fire := node as Campfire
-		if fire == null or not is_instance_valid(fire) or not fire.is_lit():
-			continue
-		if global_position.distance_to(fire.global_position) <= fire.get_dazzle_radius():
+	for entry in _lit_fires():
+		var fire_pos: Vector2 = entry[0]
+		var radius_sq: float = entry[1]
+		if global_position.distance_squared_to(fire_pos) <= radius_sq:
 			dazzled = true
 			break
 	if dazzled:
@@ -572,6 +633,33 @@ func _update_dazzle() -> void:
 	else:
 		clear_speed_modifier(DAZZLE_SOURCE)
 		clear_attack_speed_modifier(DAZZLE_SOURCE)
+
+
+func _lit_fires() -> Array:
+	var tree := get_tree()
+	if tree == null:
+		return []
+	if Engine.is_in_physics_frame():
+		var frame := Engine.get_physics_frames()
+		var tree_id := tree.get_instance_id()
+		if _fire_cache_frame == frame and _fire_cache_tree_id == tree_id:
+			return _fire_cache
+		_fire_cache_frame = frame
+		_fire_cache_tree_id = tree_id
+		_fire_cache = _collect_lit_fires(tree)
+		return _fire_cache
+	return _collect_lit_fires(tree)
+
+
+static func _collect_lit_fires(tree: SceneTree) -> Array:
+	var result: Array = []
+	for node in tree.get_nodes_in_group(STRUCTURE_GROUP):
+		var fire := node as Campfire
+		if fire == null or not is_instance_valid(fire) or not fire.is_lit():
+			continue
+		var r := fire.get_dazzle_radius()
+		result.append([fire.global_position, r * r])
+	return result
 
 
 func _tick_flee(delta: float) -> void:
@@ -613,7 +701,8 @@ func is_touching_player() -> bool:
 	var target := _find_player()
 	if not (target is Node2D):
 		return false
-	return global_position.distance_to((target as Node2D).global_position) <= get_contact_distance_to_player()
+	var contact := get_contact_distance_to_player()
+	return global_position.distance_squared_to((target as Node2D).global_position) <= contact * contact
 
 
 func _wander(delta: float) -> void:
@@ -652,13 +741,19 @@ func _random_pause() -> float:
 	return rng.randf_range(low, high)
 
 
-func _find_player() -> Node:
-	var target := player
-	if target == null or not is_instance_valid(target):
+func _raw_player() -> Node:
+	if player == null or not is_instance_valid(player):
 		var tree := get_tree()
 		if tree == null:
 			return null
-		target = tree.get_first_node_in_group(PLAYER_GROUP)
+		player = tree.get_first_node_in_group(PLAYER_GROUP)
+	if player == null or not is_instance_valid(player):
+		return null
+	return player
+
+
+func _find_player() -> Node:
+	var target := _raw_player()
 	if target == null:
 		return null
 	# Mission 9: selama perlindungan respawn fauna tidak memilih pemain.
@@ -668,19 +763,26 @@ func _find_player() -> Node:
 
 
 func _player_is_protected(target: Node) -> bool:
-	var receiver := target.get_node_or_null(DAMAGE_RECEIVER_NAME) as PlayerDamageReceiver
-	if receiver == null:
+	var tid := target.get_instance_id()
+	if _cached_player_owner_id != tid or not is_instance_valid(_cached_player_receiver):
+		_cached_player_owner_id = tid
+		_cached_player_receiver = target.get_node_or_null(DAMAGE_RECEIVER_NAME) as PlayerDamageReceiver
+	if _cached_player_receiver == null:
 		return false
-	if receiver.run_config != null and not receiver.run_config.protection_ignored_by_enemies:
+	if _cached_player_receiver.run_config != null and not _cached_player_receiver.run_config.protection_ignored_by_enemies:
 		return false
-	return receiver.is_protected()
+	return _cached_player_receiver.is_protected()
 
 
 func get_player_receiver() -> PlayerDamageReceiver:
 	var target := _find_player()
 	if target == null:
 		return null
-	return target.get_node_or_null(DAMAGE_RECEIVER_NAME) as PlayerDamageReceiver
+	var tid := target.get_instance_id()
+	if _cached_player_owner_id != tid or not is_instance_valid(_cached_player_receiver):
+		_cached_player_owner_id = tid
+		_cached_player_receiver = target.get_node_or_null(DAMAGE_RECEIVER_NAME) as PlayerDamageReceiver
+	return _cached_player_receiver
 
 
 ## Jarak menempel ke pemain (radius badan fauna + radius pemain + extra).
@@ -690,22 +792,20 @@ func get_contact_distance_to_player() -> float:
 	var profile := BodyProfileApplier.profile_of(self)
 	if profile != null:
 		extra = profile.contact_stop_extra
-	return _radius_of(_find_player()) + get_body_radius() + maxf(extra, 0.0)
+	var active_player := _find_player()
+	var player_radius := 12.0
+	if active_player != null:
+		if _cached_player_radius < 0.0:
+			_cached_player_radius = BodySeparation.radius_of(active_player)
+		player_radius = _cached_player_radius
+	return player_radius + get_body_radius() + maxf(extra, 0.0)
 
 
 ## Satu jalur radius untuk fauna ini maupun target lain (pemain).
 func _radius_of(node: Node) -> float:
-	var body := node as Node2D
-	if body == null:
-		return 12.0
-	for child in body.get_children():
-		var shape_node := child as CollisionShape2D
-		if shape_node == null:
-			continue
-		var circle := shape_node.shape as CircleShape2D
-		if circle != null:
-			return circle.radius
-	return 12.0
+	if node == self and _cached_body_radius > 0.0:
+		return _cached_body_radius
+	return BodySeparation.radius_of(node)
 
 
 func _is_night() -> bool:

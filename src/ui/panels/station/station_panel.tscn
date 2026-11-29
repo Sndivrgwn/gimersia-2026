@@ -1,7 +1,286 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c8stationpanel1"]
 
-[ext_resource type="Script" path="res://src/ui/panels/station/station_panel.gd" id="1_station"]
+[ext_resource type="Script" path="res://src/ui/panels/station/station_panel.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://yeud614vxjso" path="res://src/ui/theme/ui_theme_tex.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://c2mn2pl7cwo74" path="res://assets/textures/ui/02_panel/panel_cream_stitched.png" id="3_cream"]
+[ext_resource type="Texture2D" uid="uid://cqm2wjxw7mns" path="res://assets/textures/ui/02_panel/panel_walnut_stitched.png" id="4_walnut"]
+[ext_resource type="Texture2D" uid="uid://c62ecku2gbmxr" path="res://assets/textures/ui/06_bar/bar_track_empty.png" id="5_bar_track"]
+[ext_resource type="Texture2D" uid="uid://b42yoibk5vlf1" path="res://assets/textures/ui/06_bar/bar_fill_stamina.png" id="6_bar_fill_craft"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/06_bar/bar_fill_hunger.png" id="7_bar_fill_fuel"]
+[ext_resource type="FontFile" uid="uid://2ftdhp53tugk" path="res://assets/fonts/nunito/Nunito-ExtraBold.ttf" id="8_extrabold"]
+[ext_resource type="FontFile" uid="uid://7xutna77hmh5" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="9_bold"]
+[ext_resource type="FontFile" uid="uid://dbwk2s1m8jq3u" path="res://assets/fonts/nunito/Nunito-Medium.ttf" id="10_medium"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("3_cream")
+texture_margin_left = 44.0
+texture_margin_top = 44.0
+texture_margin_right = 44.0
+texture_margin_bottom = 44.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_walnut_card"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("4_walnut")
+texture_margin_left = 34.0
+texture_margin_top = 34.0
+texture_margin_right = 34.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_track"]
+texture = ExtResource("5_bar_track")
+texture_margin_left = 20.0
+texture_margin_top = 10.0
+texture_margin_right = 20.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_fill_fuel"]
+texture = ExtResource("7_bar_fill_fuel")
+texture_margin_left = 10.0
+texture_margin_top = 8.0
+texture_margin_right = 10.0
+texture_margin_bottom = 8.0
+expand_margin_left = -6.0
+expand_margin_top = -6.0
+expand_margin_right = -6.0
+expand_margin_bottom = -6.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_fill_craft"]
+texture = ExtResource("6_bar_fill_craft")
+texture_margin_left = 10.0
+texture_margin_top = 8.0
+texture_margin_right = 10.0
+texture_margin_bottom = 8.0
+expand_margin_left = -6.0
+expand_margin_top = -6.0
+expand_margin_right = -6.0
+expand_margin_bottom = -6.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
 [node name="StationPanel" type="CanvasLayer"]
 layer = 22
-script = ExtResource("1_station")
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.122, 0.082, 0.063, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="Root/Center"]
+texture_filter = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_frame")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Frame/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TitleBox" type="VBoxContainer" parent="Root/Center/Frame/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Root/Center/Frame/Margin/VBox/Header/TitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("8_extrabold")
+theme_override_font_sizes/font_size = 22
+text = "STASIUN"
+
+[node name="State" type="Label" parent="Root/Center/Frame/Margin/VBox/Header/TitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 14
+text = "Siap dipakai"
+
+[node name="CloseBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/Header"]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Tutup (Esc / E)"
+theme_type_variation = &"CloseXButton"
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="CampfireBox" type="PanelContainer" parent="Root/Center/Frame/Margin/VBox"]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_walnut_card")
+
+[node name="CampfireVBox" type="VBoxContainer" parent="Root/Center/Frame/Margin/VBox/CampfireBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="FuelHeader" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="FuelLabel" type="Label" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FuelHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.969, 0.945, 0.898, 1)
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 14
+text = "Bahan bakar: 0/0 dtk"
+
+[node name="FuelBar" type="ProgressBar" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox"]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_track")
+theme_override_styles/fill = SubResource("StyleBoxTexture_bar_fill_fuel")
+show_percentage = false
+
+[node name="FireRow" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="RefuelBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Isi Bahan Bakar (2 Kayu)"
+
+[node name="FlintBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Gesek Batu"
+
+[node name="NightWatchBtn" type="Button" parent="Root/Center/Frame/Margin/VBox/CampfireBox/CampfireVBox/FireRow"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Jaga Malam"
+
+[node name="CraftProgress" type="ProgressBar" parent="Root/Center/Frame/Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 2
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_track")
+theme_override_styles/fill = SubResource("StyleBoxTexture_bar_fill_craft")
+max_value = 1.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="Root/Center/Frame/Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.545, 0.322, 0.149, 1)
+theme_override_fonts/font = ExtResource("9_bold")
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="RecipesBox" type="PanelContainer" parent="Root/Center/Frame/Margin/VBox"]
+texture_filter = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_walnut_card")
+
+[node name="RecipesScroll" type="ScrollContainer" parent="Root/Center/Frame/Margin/VBox/RecipesBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(720, 120)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Frame/Margin/VBox/RecipesBox/RecipesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EmptyLabel" type="Label" parent="Root/Center/Frame/Margin/VBox/RecipesBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.969, 0.945, 0.898, 0.78)
+theme_override_fonts/font = ExtResource("10_medium")
+theme_override_font_sizes/font_size = 15
+text = "Belum ada resep untuk stasiun ini."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Root/Center/Frame/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("10_medium")
+theme_override_font_sizes/font_size = 13
+text = "Esc / E: tutup"

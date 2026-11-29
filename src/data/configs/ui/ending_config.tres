@@ -2,12 +2,20 @@
 
 [ext_resource type="Script" uid="uid://cmb72r8gbkiwf" path="res://src/data/resources/ui/prologue_slide.gd" id="1_slide"]
 [ext_resource type="Script" uid="uid://cswx066tigp6i" path="res://src/data/resources/ui/prologue_config.gd" id="2_config"]
+[ext_resource type="Texture2D" uid="uid://bhpumxth4r6b3" path="res://assets/textures/ui/cutscene/ending_beach_dawn.png" id="3_beach_dawn"]
+[ext_resource type="Texture2D" uid="uid://b2075ijtlpvve" path="res://assets/textures/ui/cutscene/ending_flare.png" id="4_flare"]
+[ext_resource type="Texture2D" uid="uid://c17og5r6dpg6q" path="res://assets/textures/ui/cutscene/ending_sea_horizon.png" id="5_sea_horizon"]
+[ext_resource type="Texture2D" uid="uid://dk2i8pp8dpnyf" path="res://assets/textures/ui/cutscene/ending_rescue_ship.png" id="6_rescue_ship"]
+[ext_resource type="Texture2D" uid="uid://b26yqeeagwo7o" path="res://assets/textures/ui/cutscene/ending_island_far.png" id="7_island_far"]
+[ext_resource type="Texture2D" uid="uid://dtep0sw8avb2c" path="res://assets/textures/ui/cutscene/ending_ship_deck_fg.png" id="8_ship_deck_fg"]
 
 [sub_resource type="Resource" id="EndingSlide_flare"]
 script = ExtResource("1_slide")
 id = &"ending_flare"
 caption = "Suar menyala. Semoga mereka melihatnya..."
 typewriter_cps = 32.0
+background_texture = ExtResource("3_beach_dawn")
+subject_texture = ExtResource("4_flare")
 bg_pan_from = Vector2(0, 18)
 bg_pan_to = Vector2(0, -24)
 subject_start_pos = Vector2(0.5, 0.72)
@@ -27,6 +35,8 @@ caption = "Di cakrawala... kapal penyelamat datang!"
 duration = 5.5
 typewriter_cps = 30.0
 fade_in = 0.6
+background_texture = ExtResource("5_sea_horizon")
+subject_texture = ExtResource("6_rescue_ship")
 bg_zoom_from = 1.02
 bg_zoom_to = 1.08
 bg_pan_from = Vector2(-14, 0)
@@ -47,6 +57,8 @@ caption = "Tujuh hari yang takkan terlupakan."
 duration = 5.5
 typewriter_cps = 28.0
 fade_in = 0.6
+background_texture = ExtResource("7_island_far")
+foreground_texture = ExtResource("8_ship_deck_fg")
 bg_zoom_from = 1.16
 bg_zoom_to = 0.98
 bg_pan_from = Vector2(0, -6)
@@ -66,6 +78,7 @@ duration = 4.5
 typewriter_cps = 26.0
 fade_in = 0.7
 fade_out = 0.6
+background_texture = ExtResource("5_sea_horizon")
 bg_zoom_from = 1.0
 bg_zoom_to = 1.08
 bg_pan_from = Vector2(0, 6)

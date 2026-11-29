@@ -46,7 +46,12 @@ Dokumen ini merangkum seluruh pekerjaan integrasi audio yang **sudah selesai dik
      - **Fauna (WildBoar & IslandDeer — 12 cue):** `boar_alert`, `boar_telegraph`, `boar_charge`, `boar_bite`, `boar_hurt`, `boar_death`, `boar_idle`, `deer_alert_snort`, `deer_startle`, `deer_flee_steps`, `deer_hurt`, `deer_death`.
      - **Profisiensi, Raid & Endgame:** `proficiency_level_up`, `proficiency_passive_unlocked`, `raid_warning_horn`, `flare_launch`, `beacon_activate`, `ship_horn`.
      - **UI (11 cue):** `ui_click`, `ui_hover`, `ui_pause_on`, `ui_pause_off`, `ui_panel_open`, `ui_panel_close`, `ui_error`, `ui_hint`, `ui_toast` (lewat `signal toast_shown` di [toast_hud.gd](../../src/ui/hud/toast/toast_hud.gd)), `ui_banner`, `ui_tab_switch` (lewat `TabContainer.tab_changed` di `BagPanel`).
-4. **Tes Otomatis** — [test_audio_manager.gd](../../tests/unit/test_audio_manager.gd) memverifikasi bus layout, kelengkapan 103/104 cue beserta varian `_1.._4`, managed loops, pergantian musik, crossfade hutan↔pantai, dan sinyal `PauseMenu`.
+4. **Audio Cutscene (Prolog, Ending & Game Over)** — [prologue_cutscene.gd](../../src/ui/menus/prologue_cutscene.gd)
+   - Menghentikan musik menu / ambience pulau saat cutscene mulai, lalu memutar ambience & SFX per `FxPreset` slide:
+     - **Prolog (`prologue_cutscene.tscn`):** `STORM` (`rain.ogg` + `wind.ogg` + `lightning.ogg`), `COCKPIT_ALARM` (`alarm.ogg` + badai), `DIVE_CRASH` (`wind.ogg` + `explosion-big.ogg` tepat saat flash benturan), `MORNING_SMOKE` (`ambience_beach_ocean.ogg` + `dawn_transition`).
+     - **Ending (`ending_cutscene.tscn`):** `ENDING_FLARE` (`flare_launch`), `ENDING_SHIP` (`ship_horn` + ombak), `ENDING_SAIL_AWAY` (`music_victory` + ombak & angin), `ENDING_SUNRISE` (`dawn_transition` + ombak).
+     - **Game Over (`gameover_cutscene.tscn`):** `GAMEOVER_CAMPFIRE` (`campfire_out` + `ambience_night`), `GAMEOVER_SHIP_PASS` (`ship_horn` pelan/jauh + ombak), `GAMEOVER_SILENT_ISLAND` (`music_game_over` + angin).
+5. **Tes Otomatis** — [test_audio_manager.gd](../../tests/unit/test_audio_manager.gd) memverifikasi bus layout, kelengkapan 103/104 cue beserta varian `_1.._4`, managed loops, pergantian musik, crossfade hutan↔pantai, dan sinyal `PauseMenu`.
 
 ---
 

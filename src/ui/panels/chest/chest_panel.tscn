@@ -1,0 +1,193 @@
+[gd_scene format=3 uid="uid://b5q3bkn5tdq87"]
+
+[ext_resource type="Script" uid="uid://dbne1rnfm8yk7" path="res://src/ui/panels/chest/chest_panel.gd" id="1_panel"]
+[ext_resource type="Theme" uid="uid://yeud614vxjso" path="res://src/ui/theme/ui_theme_tex.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://c2mn2pl7cwo74" path="res://assets/textures/ui/02_panel/panel_cream_stitched.png" id="3_cream"]
+[ext_resource type="Texture2D" uid="uid://cqm2wjxw7mns" path="res://assets/textures/ui/02_panel/panel_walnut_stitched.png" id="4_walnut"]
+[ext_resource type="FontFile" uid="uid://2ftdhp53tugk" path="res://assets/fonts/nunito/Nunito-ExtraBold.ttf" id="5_extrabold"]
+[ext_resource type="FontFile" uid="uid://7xutna77hmh5" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="6_bold"]
+[ext_resource type="FontFile" uid="uid://dbwk2s1m8jq3u" path="res://assets/fonts/nunito/Nunito-Medium.ttf" id="7_medium"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("3_cream")
+texture_margin_left = 44.0
+texture_margin_top = 44.0
+texture_margin_right = 44.0
+texture_margin_bottom = 44.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_inner"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("4_walnut")
+texture_margin_left = 34.0
+texture_margin_top = 34.0
+texture_margin_right = 34.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="ChestPanel" type="CanvasLayer" unique_id=1979858066]
+layer = 21
+script = ExtResource("1_panel")
+
+[node name="Root" type="Control" parent="." unique_id=9741610]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root" unique_id=864811327]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.122, 0.082, 0.063, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Root" unique_id=1304885982]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="Root/Center" unique_id=1834495035]
+texture_filter = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_frame")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Frame" unique_id=478774698]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Frame/Margin" unique_id=816095147]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox" unique_id=1581453137]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Center/Frame/Margin/VBox/Header" unique_id=73867094]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("5_extrabold")
+theme_override_font_sizes/font_size = 22
+text = "Peti (0/24 slot)"
+
+[node name="BagLabel" type="Label" parent="Root/Center/Frame/Margin/VBox/Header" unique_id=824410833]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 16
+text = "Tas (0/12)"
+horizontal_alignment = 2
+
+[node name="Columns" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox" unique_id=1895039259]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="ChestBox" type="PanelContainer" parent="Root/Center/Frame/Margin/VBox/Columns" unique_id=1778742073]
+texture_filter = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_inner")
+
+[node name="ChestGrid" type="GridContainer" parent="Root/Center/Frame/Margin/VBox/Columns/ChestBox" unique_id=1082397700]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 6
+
+[node name="BagBox" type="PanelContainer" parent="Root/Center/Frame/Margin/VBox/Columns" unique_id=819914368]
+texture_filter = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_inner")
+
+[node name="BagGrid" type="GridContainer" parent="Root/Center/Frame/Margin/VBox/Columns/BagBox" unique_id=1407119207]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Footer" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox" unique_id=1231173514]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Hint" type="Label" parent="Root/Center/Frame/Margin/VBox/Footer" unique_id=1958307415]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.522, 0.427, 0.357, 1)
+theme_override_fonts/font = ExtResource("7_medium")
+theme_override_font_sizes/font_size = 13
+text = "Klik kiri: ambil/taruh semua · Klik kanan: ambil setengah / taruh 1 · Shift+Klik: pindah cepat"
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Root/Center/Frame/Margin/VBox/Footer" unique_id=1486655139]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TakeAll" type="Button" parent="Root/Center/Frame/Margin/VBox/Footer/Actions" unique_id=1708866693]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Ambil semua"
+
+[node name="StoreAll" type="Button" parent="Root/Center/Frame/Margin/VBox/Footer/Actions" unique_id=343183978]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Simpan semua"
+
+[node name="Close" type="Button" parent="Root/Center/Frame/Margin/VBox/Footer/Actions" unique_id=1826693609]
+unique_name_in_owner = true
+texture_filter = 2
+custom_minimum_size = Vector2(192, 64)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Tutup"

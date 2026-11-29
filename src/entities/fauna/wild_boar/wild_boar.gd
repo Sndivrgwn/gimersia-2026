@@ -51,6 +51,14 @@ var coordinator: ChaseCoordinator
 var _reaction_remaining: float = 0.0
 var _last_coord_tick_frame: int = -1
 
+static var _fence_frame: int = -1
+static var _fence_tree_id: int = 0
+static var _fence_cache: Array = []
+static var _boar_pos_frame: int = -1
+static var _boar_pos_tree_id: int = 0
+static var _boar_nodes: Array[Node] = []
+static var _boar_positions: Array[Vector2] = []
+
 
 func _ready() -> void:
 	super()
@@ -107,6 +115,10 @@ func can_attack_structures() -> bool:
 
 func get_state() -> int:
 	return state
+
+
+func _is_lod_idle() -> bool:
+	return state == State.WANDER
 
 
 func _update_behavior(delta: float) -> void:
@@ -513,11 +525,23 @@ func _fence_segments() -> Array:
 	var tree := get_tree()
 	if tree == null:
 		return []
+	if Engine.is_in_physics_frame():
+		var frame := Engine.get_physics_frames()
+		var tree_id := tree.get_instance_id()
+		if _fence_frame == frame and _fence_tree_id == tree_id:
+			return _fence_cache
+		_fence_frame = frame
+		_fence_tree_id = tree_id
+		_fence_cache = tree.get_nodes_in_group(FenceSegment.SEGMENT_GROUP)
+		return _fence_cache
 	return tree.get_nodes_in_group(FenceSegment.SEGMENT_GROUP)
 
 
 func _blocking_fence(to: Vector2) -> FenceSegment:
-	return FenceGeometry.first_blocking_segment(global_position, to, _fence_segments())
+	var segs := _fence_segments()
+	if segs.is_empty():
+		return null
+	return FenceGeometry.first_blocking_segment(global_position, to, segs)
 
 
 func _finish_dash() -> void:
@@ -616,10 +640,34 @@ func _neighbor_boar_positions() -> Array[Vector2]:
 	var tree := get_tree()
 	if tree == null:
 		return positions
+	var sep_r := coordinator.separation_radius_px if coordinator != null else 48.0
+	var own := global_position
+	if Engine.is_in_physics_frame():
+		var frame := Engine.get_physics_frames()
+		var tree_id := tree.get_instance_id()
+		if _boar_pos_frame != frame or _boar_pos_tree_id != tree_id:
+			_boar_pos_frame = frame
+			_boar_pos_tree_id = tree_id
+			_boar_nodes.clear()
+			_boar_positions.clear()
+			for node in tree.get_nodes_in_group(GROUP):
+				if not (node is WildBoar) or not is_instance_valid(node):
+					continue
+				_boar_nodes.append(node)
+				_boar_positions.append((node as Node2D).global_position)
+		for i in _boar_nodes.size():
+			if _boar_nodes[i] == self:
+				continue
+			var pos := _boar_positions[i]
+			if absf(pos.x - own.x) <= sep_r and absf(pos.y - own.y) <= sep_r:
+				positions.append(pos)
+		return positions
 	for node in tree.get_nodes_in_group(GROUP):
 		if node == self or not (node is WildBoar) or not is_instance_valid(node):
 			continue
-		positions.append((node as Node2D).global_position)
+		var pos := (node as Node2D).global_position
+		if absf(pos.x - own.x) <= sep_r and absf(pos.y - own.y) <= sep_r:
+			positions.append(pos)
 	return positions
 
 

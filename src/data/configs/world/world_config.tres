@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="WorldConfig" format=3]
+[gd_resource type="Resource" script_class="WorldConfig" format=3 uid="uid://bjpejnm6ycyde"]
 
-[ext_resource type="Script" path="res://src/data/resources/world/world_config.gd" id="1_j1knd"]
+[ext_resource type="Script" uid="uid://cmk3thn7f6ca3" path="res://src/data/resources/world/world_config.gd" id="1_j1knd"]
 
 [resource]
 script = ExtResource("1_j1knd")

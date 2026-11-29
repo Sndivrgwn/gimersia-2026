@@ -103,3 +103,13 @@ func test_pause_menu_emits_paused_and_resumed() -> void:
 	assert_signal_emitted(menu, &"paused")
 	menu.close()
 	assert_signal_emitted(menu, &"resumed")
+
+
+func test_island_audio_bridge_item_used_handles_all_catalog_items() -> void:
+	var bridge := IslandAudioBridge.new()
+	add_child_autofree(bridge)
+	assert_gt(ItemCatalog.ALL.size(), 0)
+	for item in ItemCatalog.ALL:
+		bridge._on_item_used(item, 0)
+	bridge._on_item_used(null, 0)
+	assert_true(true, "Semua item di ItemCatalog aman diproses _on_item_used tanpa error")

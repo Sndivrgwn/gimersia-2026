@@ -1,13 +1,29 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://d34jw2newwgif"]
+
+[ext_resource type="Texture2D" uid="uid://8brvainjd7b4" path="res://assets/props/coconut_palm/coconuttree-Tiled-removebg-preview.png" id="1_x7old"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dcpq"]
+atlas = ExtResource("1_x7old")
+region = Rect2(465, 134, 155, 134)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2my6o"]
+atlas = ExtResource("1_x7old")
+region = Rect2(465, 0, 155, 201)
 
 [resource]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dcpq")
+}],
 "loop": 0,
 "name": &"depleted",
 "speed": 6.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2my6o")
+}],
 "loop": 0,
 "name": &"full",
 "speed": 6.0

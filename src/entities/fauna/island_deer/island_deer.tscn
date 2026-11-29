@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bw4re8gxt2832"]
 
 [ext_resource type="Script" uid="uid://c6unkcdlmv037" path="res://src/entities/fauna/island_deer/island_deer.gd" id="1_deer"]
-[ext_resource type="Resource" uid="uid://c0jgcdbc5sv5e" path="res://src/data/configs/fauna/deer_config.tres" id="2_config"]
+[ext_resource type="Resource" uid="uid://brq1wh8s75f2n" path="res://src/data/configs/fauna/deer_config.tres" id="2_config"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_deer"]
 

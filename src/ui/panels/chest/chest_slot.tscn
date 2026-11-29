@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/panels/chest/chest_slot.gd" id="1_slot"]
+[ext_resource type="Texture2D" uid="uid://cyr6y463nuxqk" path="res://assets/textures/ui/05_slot/slot_item.png" id="2_slot_tex"]
+[ext_resource type="Texture2D" uid="uid://dti3wl8roy43b" path="res://assets/textures/ui/05_slot/slot_item_selected.png" id="3_slot_hover"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/09_extra/badge_count_lavender.svg" id="4_badge"]
+[ext_resource type="FontFile" path="res://assets/fonts/nunito/Nunito-Bold.ttf" id="5_bold"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("2_slot_tex")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot_hover"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("3_slot_hover")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_badge"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+texture = ExtResource("4_badge")
+texture_margin_left = 8.0
+texture_margin_top = 6.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[node name="ChestSlot" type="PanelContainer"]
+custom_minimum_size = Vector2(72, 72)
+texture_filter = 2
+offset_right = 72.0
+offset_bottom = 72.0
+mouse_filter = 0
+focus_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_slot")
+script = ExtResource("1_slot")
+hover_style = SubResource("StyleBoxTexture_slot_hover")
+
+[node name="Icon" type="TextureRect" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DummyIcon" type="Label" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("5_bold")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BadgeLayer" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CountBadge" type="PanelContainer" parent="BadgeLayer"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -38.0
+offset_top = -18.0
+offset_right = 2.0
+offset_bottom = 2.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_badge")
+
+[node name="Count" type="Label" parent="BadgeLayer/CountBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.243, 0.153, 0.102, 1)
+theme_override_fonts/font = ExtResource("5_bold")
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 1

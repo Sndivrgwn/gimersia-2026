@@ -1,13 +1,31 @@
 [gd_resource type="SpriteFrames" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/props/tent/camp-tile.png" id="1_camptile"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_small_rock_depleted"]
+atlas = ExtResource("1_camptile")
+region = Rect2(128, 64, 16, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_small_rock_full"]
+atlas = ExtResource("1_camptile")
+region = Rect2(128, 48, 16, 16)
+filter_clip = true
+
 [resource]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_small_rock_depleted")
+}],
 "loop": 0,
 "name": &"depleted",
 "speed": 6.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_small_rock_full")
+}],
 "loop": 0,
 "name": &"full",
 "speed": 6.0

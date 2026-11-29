@@ -41,7 +41,7 @@ const NIGHT_WATCH_TIME_SCALE := 2.0
 const DEFAULT_CONFIG: DayNightConfig = preload("res://src/data/configs/environment/day_night_default.tres")
 const DEFAULT_CLOCK_FORMAT: ClockFormatConfig = preload("res://src/data/configs/environment/clock_format.tres")
 
-## Gameplay config. Defaults to the 600s / 7-day resource.
+## Gameplay config. Defaults to the 300s / 7-day resource.
 @export var config: DayNightConfig = DEFAULT_CONFIG
 
 ## Mission 12: presentasi jam dunia nyata. Tidak mengubah durasi/fase apa pun.

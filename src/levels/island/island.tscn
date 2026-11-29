@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/inventory/hotbar_hud.tscn" id="13_hotbarhud"]
 [ext_resource type="PackedScene" path="res://src/ui/panels/inventory/bag_panel.tscn" id="14_bagpanel"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/interaction/interaction_hud.tscn" id="15_interactionhud"]
-[ext_resource type="Script" uid="uid://dnvmsy5yko320" path="res://src/levels/island/gather_debug.gd" id="16_gatherdebug"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="17_pchost"]
 [ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="18_pc2d"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="19_tween"]
@@ -53,16 +52,13 @@
 [ext_resource type="Script" uid="uid://ft8qembq6kil" path="res://src/ui/hud/proficiency/proficiency_hud.gd" id="53_proficiencyhud"]
 [ext_resource type="Script" uid="uid://de2cjo0vj7qct" path="res://src/components/status/status_effects_component.gd" id="54_statuseffects"]
 [ext_resource type="Script" uid="uid://bf6fho0vx8jbq" path="res://src/ui/hud/status/status_effect_hud.gd" id="55_statuseffecthud"]
-[ext_resource type="Script" uid="uid://8xfeju0ba06s" path="res://src/core/assets/asset_debug.gd" id="56_assetdebug"]
 [ext_resource type="Script" uid="uid://b4eg1pxkmjnu4" path="res://src/components/interaction/river_drink_zone.gd" id="57_riverdrink"]
 [ext_resource type="Script" uid="uid://b7tekvtmq2qv5" path="res://src/levels/components/environment/ambient_life.gd" id="60_ambient"]
 [ext_resource type="Script" uid="uid://dy566ipr1hiju" path="res://src/components/camera/camera_feel.gd" id="61_camerafeel"]
 [ext_resource type="Script" uid="uid://cr2tp4yggd2rg" path="res://src/levels/world/world_controller.gd" id="61_world"]
 [ext_resource type="Script" uid="uid://bfm2vgxjn8ulo" path="res://src/ui/fx/low_hp_vignette.gd" id="62_lowhp"]
-[ext_resource type="Script" uid="uid://vegmnq3qgld0" path="res://src/levels/world/world_debug_overlay.gd" id="62_worlddebug"]
 [ext_resource type="Script" uid="uid://bmuj61xhbk1t4" path="res://src/ui/hud/hints/opening_sequence.gd" id="63_opening"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/compass/camp_arrow.tscn" id="64_camparrow"]
-[ext_resource type="Script" uid="uid://dtrsgnm6cyxdb" path="res://src/core/debug/physics_trace_recorder.gd" id="64_physicstrace"]
 [ext_resource type="Script" uid="uid://1u7msjs1xd4p" path="res://src/ui/fx/death_fx.gd" id="65_deathfx"]
 [ext_resource type="Script" uid="uid://djy3seqsblkf4" path="res://src/ui/fx/victory_fx.gd" id="66_victoryfx"]
 [ext_resource type="Script" uid="uid://3r3eltrdfmvp" path="res://src/ui/hud/toast/toast_hud.gd" id="67_toast"]
@@ -283,9 +279,6 @@ tween_resource = SubResource("Resource_tween")
 [node name="WorldController" type="Node" parent="." unique_id=898967534]
 script = ExtResource("61_world")
 
-[node name="WorldDebugOverlay" type="Node2D" parent="." unique_id=491187110]
-script = ExtResource("62_worlddebug")
-
 [node name="IslandBuilder" type="Node2D" parent="." unique_id=169131281]
 script = ExtResource("5_builder")
 
@@ -410,17 +403,8 @@ script = ExtResource("29_endgame")
 
 [node name="FireStarterHUD" parent="." unique_id=1519816116 instance=ExtResource("42_fshud")]
 
-[node name="GatherDebug" type="Node" parent="." unique_id=1868184971]
-script = ExtResource("16_gatherdebug")
-
 [node name="StatusEffectHUD" type="CanvasLayer" parent="." unique_id=1862976882]
 script = ExtResource("55_statuseffecthud")
-
-[node name="AssetDebug" type="Node" parent="." unique_id=1964095156]
-script = ExtResource("56_assetdebug")
-
-[node name="PhysicsTraceRecorder" type="Node" parent="." unique_id=911213681]
-script = ExtResource("64_physicstrace")
 
 [node name="AmbientLife" type="Node2D" parent="." unique_id=564683371]
 script = ExtResource("60_ambient")

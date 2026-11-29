@@ -220,15 +220,16 @@ func _find_nearest() -> Interactable:
 
 	var origin := _origin()
 	var limit: float = maxf(_config().interaction_range, 0.0)
+	var limit_sq := limit * limit
 	# Utamakan target yang benar-benar bisa dipakai. Blueprint yang sudah
 	# dibangun tetap di grup interactable dan bisa berada tepat di atas
 	# stasiun/peti; tanpa filter ini E memilih "Sudah dibangun" dan panel
 	# tidak pernah terbuka. Target terblokir hanya dipakai sebagai fallback
 	# supaya InteractionHUD tetap bisa menampilkan alasannya.
 	var best: Interactable = null
-	var best_distance := limit
+	var best_distance_sq := limit_sq
 	var blocked: Interactable = null
-	var blocked_distance := limit
+	var blocked_distance_sq := limit_sq
 
 	for node in tree.get_nodes_in_group(Interactable.GROUP):
 		var candidate := node as Interactable
@@ -236,15 +237,15 @@ func _find_nearest() -> Interactable:
 			continue
 		if not candidate.is_inside_tree():
 			continue
-		var distance := origin.distance_to(candidate.global_position)
-		if distance > limit:
+		var dist_sq := origin.distance_squared_to(candidate.global_position)
+		if dist_sq > limit_sq:
 			continue
 		if candidate.can_interact(self):
-			if distance <= best_distance:
-				best_distance = distance
+			if dist_sq <= best_distance_sq:
+				best_distance_sq = dist_sq
 				best = candidate
-		elif distance <= blocked_distance:
-			blocked_distance = distance
+		elif dist_sq <= blocked_distance_sq:
+			blocked_distance_sq = dist_sq
 			blocked = candidate
 	return best if best != null else blocked
 

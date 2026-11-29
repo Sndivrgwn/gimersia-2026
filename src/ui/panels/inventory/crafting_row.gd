@@ -69,6 +69,7 @@ var _craft_button: Button
 var _count_input: SpinBox
 var _ingredient_labels: Array[Label] = []
 var _ingredient_badges: Array[PanelContainer] = []
+var _ingredient_targets: Array[IngredientTooltipBox] = []
 var _missing_flags: Array[bool] = []
 var _block_reason: String = ""
 var _badge_ok: StyleBox
@@ -192,6 +193,11 @@ func refresh() -> void:
 		"font_color",
 		Color(0.28, 0.45, 0.22, 1.0) if ready else Color(0.62, 0.24, 0.18, 1.0)
 	)
+	if _craft_button is CraftActionButton:
+		var tip_note := _build_tooltip_note(busy)
+		(_craft_button as CraftActionButton).setup_tooltip(
+			recipe.result, maxi(recipe.result_count, 1), tip_note, not ready
+		)
 	modulate = Color(1.0, 1.0, 1.0, LOCKED_ALPHA) if locked else Color(1.0, 1.0, 1.0, 1.0)
 	_apply_highlight(ready)
 
@@ -219,6 +225,27 @@ func _missing_status_text() -> String:
 	return "Bahan kurang"
 
 
+func _build_tooltip_note(busy: bool = false) -> String:
+	if locked:
+		return locked_reason if not locked_reason.is_empty() else recipe.get_station_block_reason()
+	if _block_reason == CraftingComponent.REASON_NO_INGREDIENTS:
+		var lines := PackedStringArray()
+		for amount in recipe.ingredients:
+			if amount == null or amount.item == null:
+				continue
+			var have := _available_count(amount.item)
+			if have < amount.count:
+				lines.append("• Kurang %d %s (%d/%d)" % [
+					amount.count - have, amount.item.display_name, have, amount.count
+				])
+		return "\n".join(lines) if not lines.is_empty() else "Bahan kurang"
+	if not _block_reason.is_empty():
+		return _block_reason
+	if busy:
+		return "Sedang membuat..."
+	return "Siap dibuat (%d detik)" % int(round(recipe.craft_time))
+
+
 func _available_count(item: ItemDefinition) -> int:
 	if crafting != null:
 		return crafting.count_available(item)
@@ -243,6 +270,8 @@ func _update_ingredients() -> void:
 		label.text = "%d/%d" % [have, amount.count]
 		badge.add_theme_stylebox_override("panel", _badge_missing if missing else _badge_ok)
 		badge.tooltip_text = "%s: %d/%d" % [amount.item.display_name, have, amount.count]
+		if index < _ingredient_targets.size() and _ingredient_targets[index] != null:
+			_ingredient_targets[index].setup_tooltip(amount.item, have, amount.count)
 		_missing_flags.append(missing)
 
 
@@ -252,7 +281,7 @@ func _build() -> void:
 	_card_idle = _make_card_style(CARD_TEXTURE)
 	_card_ready = _make_card_style(READY_CARD_TEXTURE) if ResourceLoader.exists(READY_CARD_TEXTURE) else _card_idle
 	add_theme_stylebox_override("panel", _card_idle)
-	custom_minimum_size = Vector2(0.0, 108.0)
+	custom_minimum_size = Vector2(0.0, 114.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -263,7 +292,7 @@ func _build() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
 
-	var result_icon := _make_letter_icon(recipe.result, 48, 20, RESULT_ICON_BG)
+	var result_icon := _make_letter_icon(recipe.result, 72, 22, RESULT_ICON_BG)
 	result_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	result_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	result_icon.tooltip_text = ""
@@ -299,22 +328,30 @@ func _build() -> void:
 
 	_ingredient_labels.clear()
 	_ingredient_badges.clear()
+	_ingredient_targets.clear()
 	_badge_ok = _pill_style(PILL_GOOD_TEXTURE)
 	_badge_missing = _pill_style(PILL_BAD_TEXTURE)
 	for amount in recipe.ingredients:
+		var target := IngredientTooltipBox.new()
+		target.mouse_filter = Control.MOUSE_FILTER_PASS
+		target.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		ingredients.add_child(target)
+
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ingredients.add_child(col)
+		target.add_child(col)
 
 		var icon := _make_letter_icon(amount.item if amount != null else null, 30, 12, INGREDIENT_ICON_BG)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.tooltip_text = ""
 		col.add_child(icon)
 
 		var badge := PanelContainer.new()
 		badge.custom_minimum_size = Vector2(46.0, 22.0)
 		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		badge.mouse_filter = Control.MOUSE_FILTER_PASS
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		badge.add_theme_stylebox_override("panel", _badge_ok)
 		var label := _make_label("", 12, BADGE_TEXT)
 		label.add_theme_font_override("font", FONT_BOLD)
@@ -324,6 +361,7 @@ func _build() -> void:
 		col.add_child(badge)
 		_ingredient_labels.append(label)
 		_ingredient_badges.append(badge)
+		_ingredient_targets.append(target)
 
 	var action := VBoxContainer.new()
 	action.name = "Action"
@@ -333,10 +371,10 @@ func _build() -> void:
 	action.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(action)
 
-	_craft_button = Button.new()
+	_craft_button = CraftActionButton.new()
 	_craft_button.name = "Button"
 	_craft_button.text = "Buat"
-	_craft_button.custom_minimum_size = Vector2(118.0, 38.0)
+	_craft_button.custom_minimum_size = Vector2(132.0, 44.0)
 	_craft_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_craft_button.focus_mode = Control.FOCUS_ALL
 	_craft_button.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -354,7 +392,7 @@ func _build() -> void:
 	_craft_button.pressed.connect(_on_craft_pressed)
 	action.add_child(_craft_button)
 
-	_reason_label = _make_label("", 9, STATUS_COLOR)
+	_reason_label = _make_label("", 12, STATUS_COLOR)
 	_reason_label.name = "Status"
 	_reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -411,7 +449,71 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 		return null
 	var tip := TOOLTIP_SCENE.instantiate() as ItemTooltip
 	tip.show_item(recipe.result, maxi(recipe.result_count, 1))
+	var busy := crafting != null and crafting.is_crafting()
+	var note := _build_tooltip_note(busy)
+	var ready := not locked and _block_reason.is_empty() and not busy
+	if not note.is_empty():
+		tip.set_note(
+			note,
+			Color(0.62, 0.89, 0.52, 1.0) if ready else Color(0.98, 0.56, 0.46, 1.0)
+		)
 	return tip
+
+
+class IngredientTooltipBox extends PanelContainer:
+	var _item: ItemDefinition
+	var _have: int = 0
+	var _need: int = 0
+
+	func setup_tooltip(item: ItemDefinition, have: int, need: int) -> void:
+		_item = item
+		_have = have
+		_need = need
+		tooltip_text = "" if item == null else "%s: %d/%d" % [item.display_name, have, need]
+
+	func _make_custom_tooltip(_for_text: String) -> Object:
+		if _item == null:
+			return null
+		var tip := TOOLTIP_SCENE.instantiate() as ItemTooltip
+		tip.show_item(_item, 0)
+		var missing := _have < _need
+		if missing:
+			tip.set_note(
+				"Punya %d / %d (Kurang %d)" % [_have, _need, _need - _have],
+				Color(0.98, 0.56, 0.46, 1.0)
+			)
+		else:
+			tip.set_note(
+				"Punya %d / %d (Cukup)" % [_have, _need],
+				Color(0.62, 0.89, 0.52, 1.0)
+			)
+		return tip
+
+
+class CraftActionButton extends Button:
+	var _item: ItemDefinition
+	var _count: int = 1
+	var _note: String = ""
+	var _is_warning: bool = false
+
+	func setup_tooltip(item: ItemDefinition, count: int, note: String, is_warning: bool) -> void:
+		_item = item
+		_count = count
+		_note = note
+		_is_warning = is_warning
+		tooltip_text = note
+
+	func _make_custom_tooltip(_for_text: String) -> Object:
+		if _item == null:
+			return null
+		var tip := TOOLTIP_SCENE.instantiate() as ItemTooltip
+		tip.show_item(_item, _count)
+		if not _note.is_empty():
+			tip.set_note(
+				_note,
+				Color(0.98, 0.56, 0.46, 1.0) if _is_warning else Color(0.62, 0.89, 0.52, 1.0)
+			)
+		return tip
 
 
 func _pill_style(tex_path: String) -> StyleBoxTexture:
@@ -443,12 +545,16 @@ func _apply_highlight(is_ready: bool) -> void:
 func _make_card_style(tex_path: String) -> StyleBoxTexture:
 	var card := StyleBoxTexture.new()
 	card.texture = load(tex_path)
+	if tex_path == READY_CARD_TEXTURE:
+		# panel_recipe_ready.png (1317x209) memiliki 40px padding transparan di bawah;
+		# potong region ke 1317x173 agar border bawah 9-patch tidak transparan/terpotong.
+		card.region_rect = Rect2(0.0, 0.0, 1317.0, 173.0)
 	card.texture_margin_left = 34.0
 	card.texture_margin_top = 34.0
 	card.texture_margin_right = 34.0
 	card.texture_margin_bottom = 34.0
 	card.content_margin_left = 22.0
-	card.content_margin_top = 14.0
+	card.content_margin_top = 16.0
 	card.content_margin_right = 22.0
-	card.content_margin_bottom = 14.0
+	card.content_margin_bottom = 18.0
 	return card
