@@ -48,6 +48,7 @@ var _telegraph_active: bool = false
 var _telegraph_duration: float = 1.0
 ## Mission 16 (L3): koordinator kelompok (bisa di-inject di tes).
 var coordinator: ChaseCoordinator
+var _coordinator_configured: bool = false
 var _reaction_remaining: float = 0.0
 var _last_coord_tick_frame: int = -1
 
@@ -58,6 +59,9 @@ static var _boar_pos_frame: int = -1
 static var _boar_pos_tree_id: int = 0
 static var _boar_nodes: Array[Node] = []
 static var _boar_positions: Array[Vector2] = []
+## Fase 3: hasil filter tetangga dipakai ulang per tick (dipakai langsung oleh
+## `_steer_with_separation`, tidak disimpan pemanggil).
+static var _neighbor_scratch: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -299,10 +303,9 @@ func _choose_target(target: Node, boar: BoarConfig) -> Node:
 
 
 func _player_alive() -> bool:
-	var target := _find_player()
-	if target == null:
+	if _find_player() == null:
 		return false
-	var stats := target.get_node_or_null("StatsComponent") as StatsComponent
+	var stats := get_player_stats()
 	if stats == null:
 		return true
 	return stats.current_hp > 0.0
@@ -556,7 +559,11 @@ func _finish_dash() -> void:
 
 func _ensure_coordinator(boar: BoarConfig) -> ChaseCoordinator:
 	if coordinator != null:
-		coordinator.setup(boar)
+		# Fase 3: setup() menulis 8 field setiap tick; parameter koordinator tidak
+		# berubah selama hidup boar, jadi cukup sekali.
+		if not _coordinator_configured:
+			coordinator.setup(boar)
+			_coordinator_configured = true
 		return coordinator
 	var host := get_parent()
 	if host != null:
@@ -636,7 +643,8 @@ func _steer_with_separation(desired: Vector2, coord: ChaseCoordinator) -> Vector
 
 
 func _neighbor_boar_positions() -> Array[Vector2]:
-	var positions: Array[Vector2] = []
+	var positions := _neighbor_scratch
+	positions.clear()
 	var tree := get_tree()
 	if tree == null:
 		return positions

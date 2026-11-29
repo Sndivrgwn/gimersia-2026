@@ -87,7 +87,8 @@ func get_ring_radius() -> float:
 # --- Static helpers ---------------------------------------------------------
 
 static func find_anchor(node: Node) -> CampAnchor:
-	if node == null:
+	# get_tree() pada node di luar tree memicu error engine di Godot 4.7.
+	if node == null or not node.is_inside_tree():
 		return null
 	var tree := node.get_tree()
 	if tree == null:

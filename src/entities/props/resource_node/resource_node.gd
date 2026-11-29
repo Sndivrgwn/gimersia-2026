@@ -31,6 +31,8 @@ const COLOR_DEFAULT := Color(0.5, 0.6, 0.45)
 
 var _depleted: bool = false
 var _rng := RandomNumberGenerator.new()
+## Fase base: resource di dalam ring base dibuang agar area camp bersih.
+var _base_anchor: CampAnchor
 
 @onready var _visual: Polygon2D = get_node_or_null("Visual") as Polygon2D
 @onready var _label: Label = get_node_or_null("Label") as Label
@@ -53,6 +55,7 @@ func _ready() -> void:
 			slot.set_process(false)
 
 	_connect_clock()
+	_watch_base_area()
 	if definition != null and definition.chop_feedback_enabled:
 		var feedback := ChopFeedback.new()
 		feedback.name = "ChopFeedback"
@@ -105,6 +108,32 @@ func interact(interactor: Node) -> void:
 	_spend_fatigue(interactor)
 	_set_depleted(true)
 	gathered.emit(definition, amount, interactor)
+
+
+## Base bisa ditentukan sebelum atau sesudah node ini lahir; dua-duanya ditangani.
+func _watch_base_area() -> void:
+	var anchor := CampAnchor.find_anchor(self)
+	if anchor == null:
+		return
+	_base_anchor = anchor
+	if not anchor.base_founded.is_connected(_on_base_founded):
+		anchor.base_founded.connect(_on_base_founded)
+	_remove_if_inside_base()
+
+
+func _on_base_founded(_center: Vector2) -> void:
+	_remove_if_inside_base()
+
+
+## Resource di dalam ring base tidak boleh bisa digather lagi. Node dibebaskan
+## (bukan hanya disembunyikan) supaya tidak ikut respawn harian.
+func _remove_if_inside_base() -> void:
+	var anchor := _base_anchor
+	if anchor == null or not is_instance_valid(anchor):
+		return
+	var radius := maxf(anchor.get_ring_radius(), 0.0)
+	if global_position.distance_squared_to(anchor.get_center()) <= radius * radius:
+		queue_free()
 
 
 # --- State / clock ----------------------------------------------------------

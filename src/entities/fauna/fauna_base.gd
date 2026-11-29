@@ -22,9 +22,14 @@ const PICKUP_SCENE_PATH := "res://src/entities/props/item_pickup.tscn"
 const DAZZLE_SOURCE := &"dazzle"
 const DAZZLE_SPEED := 0.7
 const DAZZLE_ATTACK := 0.75
-const LOD_NEAR_DIST_SQ := 900.0 * 900.0
+## Fase 3: zoom kamera 3.0 (malam 2.75) membuat area terlihat hanya ~384x216 px
+## (radius sudut ~220 px). Radius tick penuh 900 px berarti fauna jauh di luar
+## layar tetap tick 60 Hz. 420 px = ~2x radius terlihat, masih jauh di luar layar.
+## Fauna WANDER di 420-2000 px tick 15 Hz (delta terakumulasi), >2000 px 5 Hz.
+## Boar yang mengejar/raid/provoke/flee tetap tick penuh lewat `must_run_full`.
+const LOD_NEAR_DIST_SQ := 420.0 * 420.0
 const LOD_FAR_DIST_SQ := 2000.0 * 2000.0
-const LOD_VISUAL_DIST_SQ := 1100.0 * 1100.0
+const LOD_VISUAL_DIST_SQ := 700.0 * 700.0
 const LOD_MED_STEP := 4
 const LOD_FAR_STEP := 12
 
@@ -77,6 +82,13 @@ var _cached_body_radius: float = -1.0
 var _cached_player_receiver: PlayerDamageReceiver
 var _cached_player_owner_id: int = 0
 var _cached_player_radius: float = -1.0
+## Fase 1: kontak ke pemain hanya bergantung pada radius, bukan posisi, jadi
+## cukup dihitung ulang saat pemain (atau radiusnya) berganti.
+var _cached_contact_distance: float = -1.0
+var _cached_contact_player_id: int = 0
+## Fase 1: cache StatsComponent pemain untuk _player_alive() per tick.
+var _cached_player_stats: StatsComponent
+var _cached_player_stats_id: int = 0
 var _cached_visual_slot: VisualSlot
 var _cached_visual_driver: Node
 var _lod_accum: float = 0.0
@@ -202,7 +214,9 @@ func ensure_ready() -> void:
 	collision_mask = mask
 	_ensure_health()
 	_ensure_visual()
-	_ensure_hp_bar()
+	# Fase 1: HP bar dibuat lazily saat pertama kali dibutuhkan (damage atau
+	# get_hp_bar()). Dulu setiap fauna menumbuhkan satu Control tree penuh saat
+	# spawn, padahal mayoritas tidak pernah terlihat.
 	_cached_body_radius = BodySeparation.radius_of(self)
 	_wander_pause = _random_pause()
 
@@ -218,6 +232,7 @@ func get_health() -> HealthComponent:
 ## hilang lagi setelah `config.hp_bar_hide_seconds` tanpa damage (Fase 2C).
 func get_hp_bar() -> ProgressBar:
 	ensure_ready()
+	_ensure_hp_bar()
 	return _hp_bar
 
 
@@ -488,6 +503,7 @@ func _on_health_damaged(_amount: float, source: Node) -> void:
 	provoke(source)
 	flash_hit()
 	_hp_bar_timeout = maxf(config.hp_bar_hide_seconds, 0.0) if config != null else 0.0
+	_ensure_hp_bar()
 	_refresh_hp_bar()
 
 
@@ -620,13 +636,20 @@ func _tick_flash(delta: float) -> void:
 
 
 func _update_dazzle() -> void:
+	var fires := _lit_fires()
+	# Fase 1: mayoritas fauna tidak dekat api menyala. Jangan sentuh Dictionary
+	# modifier bila tidak ada api dan status dazzle memang sudah bersih.
+	if fires.is_empty() and not _speed_modifiers.has(DAZZLE_SOURCE):
+		return
 	var dazzled := false
-	for entry in _lit_fires():
+	for entry in fires:
 		var fire_pos: Vector2 = entry[0]
 		var radius_sq: float = entry[1]
 		if global_position.distance_squared_to(fire_pos) <= radius_sq:
 			dazzled = true
 			break
+	if dazzled == _speed_modifiers.has(DAZZLE_SOURCE):
+		return
 	if dazzled:
 		set_speed_modifier(DAZZLE_SOURCE, DAZZLE_SPEED)
 		set_attack_speed_modifier(DAZZLE_SOURCE, DAZZLE_ATTACK)
@@ -681,6 +704,10 @@ func despawn() -> void:
 ## Gerak satu langkah dengan collision dinding.
 func move_in_direction(direction: Vector2, speed: float, _delta: float) -> void:
 	if direction.length_squared() <= 0.0001 or speed <= 0.0:
+		# Fase 1: move_and_slide() dengan kecepatan nol tetap memicu shape cast
+		# badan setiap tick (fauna sering berhenti saat mengembara/waspada).
+		# Mode gerak fauna FLOATING dengan platform layer 0, jadi tidak ada
+		# gerak platform yang hilang.
 		velocity = Vector2.ZERO
 		return
 	velocity = direction.normalized() * speed
@@ -788,17 +815,37 @@ func get_player_receiver() -> PlayerDamageReceiver:
 ## Jarak menempel ke pemain (radius badan fauna + radius pemain + extra).
 func get_contact_distance_to_player() -> float:
 	ensure_ready()
+	var active_player := _find_player()
+	var player_id := active_player.get_instance_id() if active_player != null else 0
+	if _cached_contact_distance >= 0.0 and _cached_contact_player_id == player_id:
+		return _cached_contact_distance
+	if player_id != _cached_contact_player_id:
+		_cached_player_radius = -1.0
 	var extra := config.contact_stop_extra
 	var profile := BodyProfileApplier.profile_of(self)
 	if profile != null:
 		extra = profile.contact_stop_extra
-	var active_player := _find_player()
 	var player_radius := 12.0
 	if active_player != null:
 		if _cached_player_radius < 0.0:
 			_cached_player_radius = BodySeparation.radius_of(active_player)
 		player_radius = _cached_player_radius
-	return player_radius + get_body_radius() + maxf(extra, 0.0)
+	_cached_contact_player_id = player_id
+	_cached_contact_distance = player_radius + get_body_radius() + maxf(extra, 0.0)
+	return _cached_contact_distance
+
+
+## Fase 1: StatsComponent pemain dipakai beberapa kali per tick (target, alive,
+## dash); cache per instance pemain agar tidak ada get_node_or_null berulang.
+func get_player_stats() -> StatsComponent:
+	var target := _find_player()
+	if target == null:
+		return null
+	var tid := target.get_instance_id()
+	if _cached_player_stats_id != tid or not is_instance_valid(_cached_player_stats):
+		_cached_player_stats_id = tid
+		_cached_player_stats = target.get_node_or_null("StatsComponent") as StatsComponent
+	return _cached_player_stats
 
 
 ## Satu jalur radius untuk fauna ini maupun target lain (pemain).
@@ -830,12 +877,18 @@ func nearest_structure() -> CampStructure:
 	var tree := get_tree()
 	if tree == null:
 		return null
-	var candidates: Array[CampStructure] = []
+	# Fase 1: pemindaian linear tanpa Array/sort_custom/lambda. Struktur camp
+	# hanya beberapa, dan ini dipanggil 1-2 kali per tick per boar.
+	var best: CampStructure = null
+	var best_priority := INF
 	for node in tree.get_nodes_in_group(STRUCTURE_GROUP):
 		var structure := node as CampStructure
-		if structure != null and is_instance_valid(structure) and structure.get_current_hp() > 0.0:
-			candidates.append(structure)
-	candidates.sort_custom(func(a: CampStructure, b: CampStructure) -> bool:
-		return a.get_aggro_priority() < b.get_aggro_priority()
-	)
-	return candidates[0] if not candidates.is_empty() else null
+		if structure == null or not is_instance_valid(structure):
+			continue
+		if structure.get_current_hp() <= 0.0:
+			continue
+		var priority := structure.get_aggro_priority()
+		if priority < best_priority:
+			best_priority = priority
+			best = structure
+	return best

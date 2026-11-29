@@ -8,6 +8,7 @@ const SIGNAL_FLARE_RECIPE: RecipeDefinition = preload("res://src/data/recipes/si
 const STONE_AXE_RECIPE: RecipeDefinition = preload("res://src/data/recipes/stone_axe.tres")
 const LEATHER_VEST_RECIPE: RecipeDefinition = preload("res://src/data/recipes/leather_vest.tres")
 const DAY_NIGHT_SCENE: PackedScene = preload("res://src/core/managers/day_night_manager.tscn")
+const ISLAND_SCRIPT := preload("res://src/levels/island/island.gd")
 
 
 class StubDayClock extends Node:
@@ -174,3 +175,26 @@ func test_save_service_round_trip_and_corrupt_tolerance() -> void:
 
 	SaveService.clear_save(TEST_SAVE_PATH)
 	assert_false(SaveService.has_save(TEST_SAVE_PATH))
+
+
+## Regresi: keluar game harus menyimpan posisi & waktu saat itu, bukan awal hari.
+func test_save_before_quit_captures_current_position_and_phase_time() -> void:
+	var mgr := DAY_NIGHT_SCENE.instantiate()
+	mgr.auto_start = false
+	add_child_autofree(mgr)
+	mgr.restore_state(5, mgr.Phase.NIGHT, 77.25, false)
+
+	var island := ISLAND_SCRIPT.new()
+	var player := Node2D.new()
+	player.name = "Player"
+	player.global_position = Vector2(321.0, -77.0)
+	island.add_child(player)
+
+	assert_true(island.save_before_quit(TEST_SAVE_PATH, mgr), "close-request harus menyimpan")
+	var data := SaveService.read_raw(TEST_SAVE_PATH)
+	assert_eq(int(data["clock"]["day"]), 5)
+	assert_eq(int(data["clock"]["phase"]), mgr.Phase.NIGHT)
+	assert_almost_eq(float(data["clock"]["phase_elapsed"]), 77.25, 0.01)
+	assert_almost_eq(float(data["player"]["x"]), 321.0, 0.01)
+	assert_almost_eq(float(data["player"]["y"]), -77.0, 0.01)
+	island.free()

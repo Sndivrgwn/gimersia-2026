@@ -18,6 +18,10 @@ static var _grid_frame: int = -1
 static var _grid_tree_id: int = 0
 static var _grid_count: int = 0
 static var _grid: Dictionary = {}
+## Fase 1: buffer kandidat dipakai ulang supaya apply() tidak mengalokasi Array
+## baru untuk setiap fauna setiap physics tick. Aman karena array hanya dibaca
+## sampai loop apply() selesai dan tidak ada pemanggilan bersarang.
+static var _scratch: Array[Node] = []
 
 
 ## Geser `body` menjauh dari badan lain yang terlalu bertumpuk. Mengembalikan
@@ -111,7 +115,7 @@ static func _candidates_for(body: CharacterBody2D, tree: SceneTree, body_pos: Ve
 	if Engine.is_in_physics_frame() and body.is_in_group(FAUNA_GROUP):
 		_ensure_grid(tree)
 		if _grid_count > 8:
-			var result: Array[Node] = []
+			_scratch.clear()
 			var cx := floori(body_pos.x / GRID_CELL_SIZE)
 			var cy := floori(body_pos.y / GRID_CELL_SIZE)
 			for oy in range(-1, 2):
@@ -122,8 +126,8 @@ static func _candidates_for(body: CharacterBody2D, tree: SceneTree, body_pos: Ve
 					var bucket: Array = _grid[cell]
 					for node in bucket:
 						if node != body:
-							result.append(node)
-			return result
+							_scratch.append(node)
+			return _scratch
 	return _nearby_bodies(body, tree)
 
 

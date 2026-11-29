@@ -29,6 +29,9 @@ const DEATH_SCREEN_DELAY := 0.85
 @onready var _beacon: SignalBeacon = get_node_or_null("Beacon") as SignalBeacon
 
 var _death_ui_pending: bool = false
+## Fase simpan-lanjut: setelah game over/victory save dihapus, jangan buat lagi
+## saat pemain menutup jendela.
+var _save_disabled: bool = false
 
 
 func _wire_hud() -> void:
@@ -147,6 +150,7 @@ func _ready() -> void:
 	_wire_hud()
 	_wire_feedback_hud(player)
 	_wire_save_hooks()
+	_wire_quit_save()
 	_wire_audio(player as Node2D)
 	if SaveService.consume_pending_load():
 		SaveService.load_island(self)
@@ -198,8 +202,45 @@ func _on_pause_main_menu() -> void:
 	_on_main_menu_requested()
 
 
+## Simpan tepat sebelum jendela ditutup. Tanpa ini, Continue memuat save terakhir
+## dari awal hari (posisi & waktu lama) karena hanya day_started yang menyimpan.
+func _wire_quit_save() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.auto_accept_quit = false
+	var root := tree.root
+	if root != null and not root.close_requested.is_connected(_on_close_requested):
+		root.close_requested.connect(_on_close_requested)
+
+
+func _on_close_requested() -> void:
+	save_before_quit()
+	get_tree().quit()
+
+
+## Simpan state saat ini (posisi pemain + fase/waktu) sebelum keluar. Dipisah
+## dari handler OS supaya bisa diuji tanpa mematikan proses.
+func save_before_quit(path: String = SaveService.SAVE_PATH, clock: Node = null) -> bool:
+	if _save_disabled:
+		return false
+	return SaveService.save_island(self, path, clock)
+
+
+func _exit_tree() -> void:
+	# Scene berganti ke menu/restart: jangan biarkan hook quit menggantung.
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.auto_accept_quit = true
+	var root := tree.root
+	if root != null and root.close_requested.is_connected(_on_close_requested):
+		root.close_requested.disconnect(_on_close_requested)
+
+
 func _on_run_victory() -> void:
 	SaveService.clear_save()
+	_save_disabled = true
 
 
 ## Satu baris attach per slot world; tanpa art tidak ada yang berubah.
@@ -248,6 +289,7 @@ func _wire_endgame(player: Node2D) -> void:
 func _on_player_died(respawns_remaining: int) -> void:
 	if respawns_remaining < 0:
 		SaveService.clear_save()
+		_save_disabled = true
 	var tree := get_tree()
 	if DisplayServer.get_name() == "headless" or tree == null:
 		_death_ui_pending = false
@@ -271,6 +313,7 @@ func _on_player_died(respawns_remaining: int) -> void:
 
 func _on_game_over() -> void:
 	SaveService.clear_save()
+	_save_disabled = true
 	if _death_ui_pending:
 		return
 	_show_game_over_ui()

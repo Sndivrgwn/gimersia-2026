@@ -94,8 +94,7 @@ func _update_behavior(delta: float) -> void:
 ## Berhenti dan "menegakkan kepala"; sinyal `alerted` hanya sekali per waspada.
 func _tick_alert(deer: DeerConfig, delta: float) -> void:
 	# Berhenti total setiap tick waspada (art `idle` = kepala terangkat).
-	velocity = Vector2.ZERO
-	move_and_slide()
+	move_in_direction(Vector2.ZERO, 0.0, delta)
 	_set_alert_mark(true)
 	if state != State.ALERT:
 		state = State.ALERT
@@ -111,8 +110,7 @@ func _tick_alert(deer: DeerConfig, delta: float) -> void:
 
 ## Rusa terpaku dan tetap bisa dipukul; setelah timer habis baru kabur.
 func _tick_startle(deer: DeerConfig, delta: float, threat: Vector2) -> void:
-	velocity = Vector2.ZERO
-	move_and_slide()
+	move_in_direction(Vector2.ZERO, 0.0, delta)
 	_set_alert_mark(true)
 	_startle_remaining = maxf(_startle_remaining - delta, 0.0)
 	if not is_zero_approx(_startle_remaining):
