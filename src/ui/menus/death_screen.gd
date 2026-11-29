@@ -18,6 +18,7 @@ var _title: Label
 var _detail: Label
 var _respawn_button: Button
 var _menu_button: Button
+var _exiting: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +34,8 @@ func _ready() -> void:
 # --- API --------------------------------------------------------------------
 
 func show_death(respawns_remaining: int) -> void:
+	_exiting = false
+	_set_buttons_disabled(false)
 	_title.text = TITLE_DEATH
 	_detail.text = _format_detail(HINT_DEATH % maxi(respawns_remaining, 0))
 	_respawn_button.visible = true
@@ -44,6 +47,8 @@ func show_death(respawns_remaining: int) -> void:
 
 
 func show_game_over() -> void:
+	_exiting = false
+	_set_buttons_disabled(false)
 	_title.text = TITLE_GAME_OVER
 	_detail.text = _format_detail(HINT_GAME_OVER)
 	_respawn_button.visible = false
@@ -109,9 +114,24 @@ func _bind_scene_ui() -> void:
 		_menu_button.pressed.connect(_on_menu_pressed)
 
 
+func _set_buttons_disabled(disabled: bool) -> void:
+	if _respawn_button != null:
+		_respawn_button.disabled = disabled
+	if _menu_button != null:
+		_menu_button.disabled = disabled
+
+
 func _on_respawn_pressed() -> void:
+	if _exiting:
+		return
 	respawn_requested.emit()
 
 
 func _on_menu_pressed() -> void:
-	main_menu_requested.emit()
+	if _exiting:
+		return
+	_exiting = true
+	_set_buttons_disabled(true)
+	UiMotion.pop_out(_panel, func() -> void:
+		main_menu_requested.emit()
+	)

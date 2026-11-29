@@ -79,12 +79,23 @@ func _release_all_freeze() -> void:
 
 
 ## Bisa ditimpa tes agar tidak benar-benar mengganti scene.
-## Fade keluar memakai callback, bukan await, jadi tanda tangan tetap sinkron.
+## Memakai LoadingTransition (fade + progress bar + threaded load) agar keluar
+## ke menu tidak terasa macet/crash saat memuat ulang scene menu.
 func _change_scene(path: String) -> void:
 	var tree := get_tree()
 	if tree == null:
 		return
-	ScreenFade.fade_out_then(tree, func() -> void: tree.change_scene_to_file(path))
+	LoadingTransition.load_then(
+		tree,
+		path,
+		func(scene: PackedScene) -> void:
+			if scene != null:
+				tree.change_scene_to_packed(scene)
+			else:
+				tree.change_scene_to_file(path),
+		"Kembali ke menu...",
+		"Menyiapkan menu..."
+	)
 
 
 func _freeze_clock() -> void:

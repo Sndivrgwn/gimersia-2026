@@ -29,6 +29,8 @@ const OVERLAY_SCALE := 0.94
 const FADE_TIME := 0.22
 ## Mulai game: transisi ke warna espresso hangat lalu dibuka iris wipe di pulau.
 const START_FADE_TIME := 0.30
+const QUIT_FADE_TIME := 0.28
+const EXIT_FADE_DELAY := 0.06
 const ENTER_BG_COLOR := Color(0.122, 0.082, 0.063, 1.0)
 const EnterTransition := preload("res://src/ui/fx/enter_transition.gd")
 
@@ -44,9 +46,12 @@ const EnterTransition := preload("res://src/ui/fx/enter_transition.gd")
 @onready var _info_text: Label = %InfoTextLabel
 @onready var _info_back: Button = %InfoBackButton
 @onready var _screen_fade: ColorRect = %ScreenFade
+@onready var _animator: MainMenuAnimator = get_node_or_null("MenuAnimator") as MainMenuAnimator
 
 var _overlay_tween: Tween
 var _screen_tween: Tween
+var _exit_tween: Tween
+var _loading_tween: Tween
 var _starting := false
 ## True selama permintaan muat-pulau di latar belakang masih hidup.
 var _game_preloading := false
@@ -58,6 +63,7 @@ var _loading_label: Label
 var _continue_button: Button
 var _continuing_save := false
 var _going_to_prologue := false
+var _settings_panel: SettingsPanel
 
 
 func _ready() -> void:
@@ -128,10 +134,12 @@ func _process(delta: float) -> void:
 
 ## Overlay informasi dipakai bersama oleh "Kontrol" dan "Kredit".
 func open_info(title: String, lines: Array[String]) -> void:
+	if _starting:
+		return
 	_info_title.text = title
 	var controls_list := _info_overlay.find_child("InfoControlsList", true, false) as Control
 	var credits_list := _info_overlay.find_child("InfoCreditsList", true, false) as Control
-	var is_controls := title == "Kontrol" and controls_list != null
+	var is_controls := title == "Pengaturan" and controls_list != null
 	var is_credits := title == "Kredit" and credits_list != null
 	_info_title.theme_type_variation = &"KontrolTitleLabel"
 	if controls_list != null:
@@ -168,7 +176,8 @@ func close_info() -> void:
 	_overlay_tween.tween_property(_info_card, "modulate:a", 0.0, OVERLAY_TIME * 0.8)
 	_overlay_tween.tween_property(_info_card, "scale", Vector2(0.97, 0.97), OVERLAY_TIME * 0.8)
 	_overlay_tween.chain().tween_callback(_hide_info)
-	_start_button.grab_focus()
+	if not _starting:
+		_start_button.grab_focus()
 
 
 ## Mission 7: panel pengaturan dipakai ulang di menu utama.
@@ -185,15 +194,30 @@ func _ensure_settings_ui() -> void:
 		panel.name = "SettingsPanel"
 		add_child(panel)
 	panel.setup(service)
+	_settings_panel = panel
 	var settings_btn := find_child("SettingsButton", true, false) as Button
-	if settings_btn != null and not settings_btn.pressed.is_connected(panel.open):
-		settings_btn.pressed.connect(panel.open)
+	var open_settings := _open_settings.bind(SettingsPanel.TAB_SETTINGS)
+	if settings_btn != null and not settings_btn.pressed.is_connected(open_settings):
+		settings_btn.pressed.connect(open_settings)
 	if not panel.closed.is_connected(_on_settings_closed):
 		panel.closed.connect(_on_settings_closed)
 
 
+func _open_settings(initial_tab: int = SettingsPanel.TAB_SETTINGS) -> void:
+	if _starting:
+		return
+	if _settings_panel == null:
+		_ensure_settings_ui()
+	if _settings_panel != null:
+		_settings_panel.open(initial_tab)
+
+
 func _on_settings_closed() -> void:
-	if _start_button != null:
+	if _starting:
+		return
+	if _continue_button != null:
+		_continue_button.grab_focus()
+	elif _start_button != null:
 		_start_button.grab_focus()
 
 
@@ -209,12 +233,18 @@ func _version_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _starting:
+		get_viewport().set_input_as_handled()
+		return
 	if _info_overlay.visible and event.is_action_pressed(&"ui_cancel"):
 		close_info()
 		get_viewport().set_input_as_handled()
 
 
 func _show_controls() -> void:
+	if _settings_panel != null:
+		_open_settings(SettingsPanel.TAB_SETTINGS)
+		return
 	open_info("Kontrol", HelpPanel.HELP_LINES)
 
 
@@ -247,7 +277,7 @@ func _continue_game() -> void:
 		return
 	_continuing_save = true
 	SaveService.request_load_on_next_island()
-	_begin_enter_game()
+	_begin_enter_game(_continue_button)
 
 
 func _start_game() -> void:
@@ -256,9 +286,9 @@ func _start_game() -> void:
 	_continuing_save = false
 	SaveService.cancel_pending_load()
 	if _should_play_prologue():
-		_begin_enter_prologue()
+		_begin_enter_prologue(_start_button)
 		return
-	_begin_enter_game()
+	_begin_enter_game(_start_button)
 
 
 func _should_play_prologue() -> bool:
@@ -274,11 +304,17 @@ func _should_play_prologue() -> bool:
 	return cfg.enabled and not cfg.dev_skip and not cfg.slides.is_empty()
 
 
-func _begin_enter_prologue() -> void:
+func _begin_enter_prologue(trigger_button: Button = null) -> void:
 	_starting = true
 	_going_to_prologue = true
 	_start_game_preload()
-	_fade_screen_to(1.0, START_FADE_TIME, _finish_enter_prologue)
+	_animate_exit_progress(START_FADE_TIME, "Memuat prolog...")
+	_play_exit_sequence(
+		MainMenuAnimator.ExitStyle.PROLOGUE,
+		trigger_button,
+		START_FADE_TIME,
+		_finish_enter_prologue
+	)
 
 
 func _finish_enter_prologue() -> void:
@@ -288,32 +324,18 @@ func _finish_enter_prologue() -> void:
 	tree.change_scene_to_file(PROLOGUE_SCENE)
 
 
-func _begin_enter_game() -> void:
+func _begin_enter_game(trigger_button: Button = null) -> void:
 	_starting = true
 	_fade_done = false
 	_loading_scene = true
 	_start_game_preload()
-	if _loading_box != null:
-		_loading_box.visible = true
-		_loading_box.z_index = 10
-		_loading_bar.value = 10.0
-	_screen_fade.color = ENTER_BG_COLOR
-	_animate_exit_ui()
-	_fade_screen_to(1.0, START_FADE_TIME, func() -> void: _fade_done = true)
-
-
-func _animate_exit_ui() -> void:
-	var title_block := get_node_or_null("TitleBlock") as Control
-	var menu_card := get_node_or_null("MenuCard") as Control
-	var ui_tween := create_tween().set_parallel(true)
-	if title_block != null:
-		ui_tween.tween_property(title_block, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_SINE)
-		ui_tween.tween_property(title_block, "position:y", title_block.position.y - 12.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	if menu_card != null:
-		ui_tween.tween_property(menu_card, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_SINE)
-		ui_tween.tween_property(menu_card, "position:y", menu_card.position.y + 18.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	if _version_label != null:
-		ui_tween.tween_property(_version_label, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_SINE)
+	_show_loading_box()
+	_play_exit_sequence(
+		MainMenuAnimator.ExitStyle.ENTER_GAME,
+		trigger_button,
+		START_FADE_TIME,
+		func() -> void: _fade_done = true
+	)
 
 
 ## Konfigurasi iris tinggal di `EnterTransition` supaya sama dengan "Coba Lagi".
@@ -398,16 +420,135 @@ func _build_loading_ui() -> void:
 	_loading_box.add_child(_loading_bar)
 
 
+func _show_loading_box(label_text: String = "Memuat pulau...") -> void:
+	if _loading_box == null:
+		return
+	_kill(_loading_tween)
+	if _loading_label != null:
+		_loading_label.text = label_text
+	_loading_box.visible = true
+	_loading_box.z_index = 10
+	_loading_box.modulate.a = 0.0
+	_loading_bar.value = 10.0
+	_loading_tween = create_tween()
+	_loading_tween.tween_interval(0.06)
+	_loading_tween.tween_property(_loading_box, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE)
+
+
+func _animate_exit_progress(duration: float, label_text: String) -> void:
+	_show_loading_box(label_text)
+	if _loading_bar == null:
+		return
+	var bar_tween := create_tween()
+	bar_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	bar_tween.tween_property(_loading_bar, "value", 100.0, maxf(duration, 0.12)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 func _quit() -> void:
 	if _starting:
 		return
 	_starting = true
-	_screen_fade.color = ENTER_BG_COLOR
-	_animate_exit_ui()
-	_fade_screen_to(1.0, START_FADE_TIME, func() -> void: get_tree().quit())
+	_animate_exit_progress(QUIT_FADE_TIME, "Menutup permainan...")
+	_play_exit_sequence(
+		MainMenuAnimator.ExitStyle.QUIT,
+		_quit_button,
+		QUIT_FADE_TIME,
+		_finish_quit
+	)
+
+
+func _finish_quit() -> void:
+	var tree := get_tree()
+	if tree != null:
+		tree.quit()
 
 
 # --- Animasi ----------------------------------------------------------------
+
+func _play_exit_sequence(
+	style: MainMenuAnimator.ExitStyle,
+	trigger_button: Button,
+	fade_time: float,
+	on_fade_done: Callable
+) -> void:
+	_lock_ui_for_exit()
+	_screen_fade.color = ENTER_BG_COLOR
+
+	if _animator != null:
+		_animator.play_exit_animation(style, trigger_button)
+	else:
+		_animate_fallback_exit_ui(style, trigger_button)
+
+	_fade_screen_to(1.0, fade_time, on_fade_done, EXIT_FADE_DELAY)
+
+
+func _lock_ui_for_exit() -> void:
+	# Blokir semua klik mouse tanpa menambah node baru karena ScreenFade berada paling atas.
+	_screen_fade.visible = true
+	_screen_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null:
+		focused.release_focus()
+	if _info_overlay.visible:
+		_hide_info()
+
+
+## Fallback untuk scene main_menu.tscn yang tidak memakai node MenuAnimator.
+func _animate_fallback_exit_ui(style: MainMenuAnimator.ExitStyle, trigger_button: Button) -> void:
+	_kill(_exit_tween)
+	var is_quit := style == MainMenuAnimator.ExitStyle.QUIT
+	var ui_time := 0.22 if is_quit else 0.26
+	var title_block := get_node_or_null("TitleBlock") as Control
+	var menu_card := get_node_or_null("MenuCard") as Control
+	var background := get_node_or_null("Background") as Control
+
+	_exit_tween = create_tween().set_parallel(true)
+	if trigger_button != null and is_instance_valid(trigger_button):
+		trigger_button.pivot_offset = trigger_button.size * 0.5
+		(
+			_exit_tween
+			.tween_property(trigger_button, "scale", Vector2(0.96, 0.96), 0.07)
+			.set_trans(Tween.TRANS_QUAD)
+			.set_ease(Tween.EASE_OUT)
+		)
+	if title_block != null:
+		title_block.pivot_offset = title_block.size * 0.5
+		_exit_tween.tween_property(title_block, "modulate:a", 0.0, ui_time * 0.9).set_trans(Tween.TRANS_SINE)
+		(
+			_exit_tween
+			.tween_property(title_block, "position:y", title_block.position.y + (10.0 if is_quit else -20.0), ui_time)
+			.set_trans(Tween.TRANS_CUBIC)
+			.set_ease(Tween.EASE_IN)
+		)
+	if menu_card != null:
+		menu_card.pivot_offset = menu_card.size * 0.5
+		var delay := 0.0 if is_quit else 0.03
+		_exit_tween.tween_property(menu_card, "modulate:a", 0.0, ui_time * 0.9).set_delay(delay).set_trans(Tween.TRANS_SINE)
+		(
+			_exit_tween
+			.tween_property(menu_card, "position:y", menu_card.position.y + (16.0 if is_quit else 24.0), ui_time)
+			.set_delay(delay)
+			.set_trans(Tween.TRANS_CUBIC)
+			.set_ease(Tween.EASE_IN)
+		)
+		(
+			_exit_tween
+			.tween_property(menu_card, "scale", Vector2(0.98, 0.98) if is_quit else Vector2(0.95, 0.95), ui_time)
+			.set_delay(delay)
+			.set_trans(Tween.TRANS_CUBIC)
+			.set_ease(Tween.EASE_IN)
+		)
+	if _version_label != null:
+		_exit_tween.tween_property(_version_label, "modulate:a", 0.0, 0.16).set_trans(Tween.TRANS_SINE)
+	if not is_quit and background != null:
+		background.pivot_offset = background.size * 0.5
+		(
+			_exit_tween
+			.tween_property(background, "scale", Vector2(1.04, 1.04), 0.36)
+			.set_trans(Tween.TRANS_CUBIC)
+			.set_ease(Tween.EASE_IN_OUT)
+		)
+
 
 func _recenter_pivot() -> void:
 	_info_card.pivot_offset = _info_card.size * 0.5
@@ -420,10 +561,12 @@ func _hide_info() -> void:
 	_info_dim.color.a = DIM_ALPHA
 
 
-func _fade_screen_to(alpha: float, time: float, on_done: Callable = Callable()) -> void:
+func _fade_screen_to(alpha: float, time: float, on_done: Callable = Callable(), delay: float = 0.0) -> void:
 	_kill(_screen_tween)
 	_screen_fade.visible = true
 	_screen_tween = create_tween()
+	if delay > 0.0:
+		_screen_tween.tween_interval(delay)
 	_screen_tween.tween_property(_screen_fade, "modulate:a", alpha, time).set_trans(Tween.TRANS_SINE)
 	if on_done.is_valid():
 		_screen_tween.tween_callback(on_done)
@@ -436,11 +579,14 @@ func _on_intro_fade_done() -> void:
 
 func _hide_screen_fade() -> void:
 	_screen_fade.visible = false
+	_screen_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _exit_tree() -> void:
 	_kill(_overlay_tween)
 	_kill(_screen_tween)
+	_kill(_exit_tween)
+	_kill(_loading_tween)
 	_drain_game_preload()
 
 
