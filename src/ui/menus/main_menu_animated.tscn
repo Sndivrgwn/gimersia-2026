@@ -9,8 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bvip8dp1a6xlx" path="res://assets/textures/ui/main_menu_animated/crab_sheet_centered.png" id="7_crab"]
 [ext_resource type="Texture2D" uid="uid://dvm3sspufkk3u" path="res://assets/textures/ui/main_menu_animated/water_wave.png" id="8_wave"]
 [ext_resource type="Shader" uid="uid://1a2x7gipjsoa" path="res://src/ui/menus/aurora_flow.gdshader" id="9_aurora_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/09_extra/logo_main_menu.png" id="10_logo"]
-[ext_resource type="Texture2D" uid="uid://c2mn2pl7cwo74" path="res://assets/textures/ui/02_panel/panel_cream_stitched.png" id="11_panel"]
+[ext_resource type="Texture2D" uid="uid://wbkfeq605l0l" path="res://assets/textures/ui/09_extra/logo_main_menu.png" id="10_logo"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/controls_content.tscn" id="12_controls"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/credits_content.tscn" id="13_credits"]
 
@@ -264,7 +263,7 @@ custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SecondaryButton"
-text = "Kontrol"
+text = "Pengaturan"
 
 [node name="CreditsButton" type="Button" parent="MenuCard/MenuButtons/MidRow" unique_id=1286374583]
 unique_name_in_owner = true
@@ -361,7 +360,6 @@ custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"CloseXButton"
-text = ""
 
 [node name="InfoControlsList" parent="InfoOverlay/Center/Card/Content" unique_id=1492837105 instance=ExtResource("12_controls")]
 unique_name_in_owner = true

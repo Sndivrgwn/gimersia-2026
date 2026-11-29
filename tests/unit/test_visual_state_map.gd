@@ -147,3 +147,33 @@ func _remove_dir(path: String) -> void:
 	for sub in dir.get_directories():
 		_remove_dir(path + "/" + sub)
 	DirAccess.remove_absolute(path)
+
+
+func test_fauna_updates_facing_direction_for_4way_animations() -> void:
+	var deer := IslandDeer.new()
+	add_child_autofree(deer)
+	deer.ensure_ready()
+
+	var slot := deer.get_node_or_null("VisualSlot") as VisualSlot
+	var driver := slot.get_node_or_null("Driver") as FaunaVisual
+	assert_not_null(slot)
+	assert_not_null(driver)
+
+	# Simulasikan rusa kabur ke kanan -> facing harus right
+	deer.begin_flee(Vector2(-200.0, 0.0), 3.0)
+	deer.tick(0.6)
+	driver.step(0.016)
+	assert_eq(slot.get_state(), &"flee")
+	assert_eq(slot.get_direction(), &"right", "Rusa kabur ke kanan harus pakai arah right")
+
+	# Simulasikan rusa kabur ke atas -> facing harus up
+	deer.begin_flee(Vector2(0.0, 200.0), 3.0)
+	deer.tick(0.6)
+	driver.step(0.016)
+	assert_eq(slot.get_direction(), &"up", "Rusa kabur ke atas harus pakai arah up")
+
+	# Simulasikan rusa kabur ke kiri -> facing harus left
+	deer.begin_flee(Vector2(200.0, 0.0), 3.0)
+	deer.tick(0.6)
+	driver.step(0.016)
+	assert_eq(slot.get_direction(), &"left", "Rusa kabur ke kiri harus pakai arah left")

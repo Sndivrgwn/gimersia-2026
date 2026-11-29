@@ -24,7 +24,13 @@ const LOAD_TIMEOUT_SECONDS := 25.0
 ## Muat `path` di thread sambil menampilkan layar loading, lalu panggil
 ## `on_ready(packed_or_null)`. `packed` null berarti pemanggil sebaiknya
 ## memakai `change_scene_to_file()` sebagai jalan mundur.
-static func load_then(tree: SceneTree, path: String, on_ready: Callable) -> void:
+static func load_then(
+	tree: SceneTree,
+	path: String,
+	on_ready: Callable,
+	loading_label: String = LOADING_LABEL,
+	preparing_label: String = PREPARING_LABEL
+) -> void:
 	if path.is_empty() or not on_ready.is_valid():
 		return
 	if tree == null or tree.current_scene == null or DisplayServer.get_name() == "headless":
@@ -34,6 +40,8 @@ static func load_then(tree: SceneTree, path: String, on_ready: Callable) -> void
 	driver.tree = tree
 	driver.path = path
 	driver.on_ready = on_ready
+	driver.loading_text = loading_label
+	driver.preparing_text = preparing_label
 	driver.name = "LoadingTransition"
 	tree.current_scene.add_child(driver)
 
@@ -47,6 +55,8 @@ class Driver extends Node:
 	var tree: SceneTree
 	var path: String = ""
 	var on_ready: Callable
+	var loading_text: String = LOADING_LABEL
+	var preparing_text: String = PREPARING_LABEL
 
 	var _fade: ColorRect
 	var _loading_box: VBoxContainer
@@ -107,7 +117,7 @@ class Driver extends Node:
 			return
 		_prepared = true
 		if _loading_label != null:
-			_loading_label.text = PREPARING_LABEL
+			_loading_label.text = preparing_text
 
 
 	func _finish() -> void:
@@ -154,7 +164,7 @@ class Driver extends Node:
 
 		_loading_label = Label.new()
 		_loading_label.name = "LoadingLabel"
-		_loading_label.text = LOADING_LABEL
+		_loading_label.text = loading_text
 		_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_loading_label.add_theme_font_size_override("font_size", 12)
 		var font := load(FONT_PATH) as Font

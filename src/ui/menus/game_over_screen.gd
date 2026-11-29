@@ -30,6 +30,7 @@ var _cutscene: PrologueCutscene
 var _active_title: String = TITLE
 var _active_detail: String = DETAIL
 var _active_config_path: String = GAMEOVER_CONFIG_PATH
+var _exiting: bool = false
 
 
 func _ready() -> void:
@@ -58,6 +59,8 @@ func show_screen(
 
 
 func _reveal_panel() -> void:
+	_exiting = false
+	_set_buttons_disabled(false)
 	visible = true
 	if _panel != null:
 		UiMotion.pop_in(_panel)
@@ -169,9 +172,28 @@ func _bind_scene_ui() -> void:
 		_menu_button.pressed.connect(_on_menu_pressed)
 
 
+func _set_buttons_disabled(disabled: bool) -> void:
+	if _restart_button != null:
+		_restart_button.disabled = disabled
+	if _menu_button != null:
+		_menu_button.disabled = disabled
+
+
 func _on_restart_pressed() -> void:
-	restart_requested.emit()
+	if _exiting:
+		return
+	_exiting = true
+	_set_buttons_disabled(true)
+	UiMotion.pop_out(_panel, func() -> void:
+		restart_requested.emit()
+	)
 
 
 func _on_menu_pressed() -> void:
-	main_menu_requested.emit()
+	if _exiting:
+		return
+	_exiting = true
+	_set_buttons_disabled(true)
+	UiMotion.pop_out(_panel, func() -> void:
+		main_menu_requested.emit()
+	)
