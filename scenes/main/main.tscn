@@ -268,13 +268,13 @@ duration = 0.5
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0nloj"]
 radius = 54.587738
-height = 229.99728
+height = 308.83618
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ohrhu"]
-size = Vector2(15.320084, 84.83568)
+size = Vector2(29.983284, 131.86041)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f3vw3"]
-size = Vector2(33.986633, 64.61618)
+size = Vector2(15.144574, 43.044907)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot_selected"]
 content_margin_left = 6.0
@@ -632,21 +632,19 @@ position = Vector2(464, -80)
 texture = ExtResource("41_xjab8")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wreckage" unique_id=1289641394]
-position = Vector2(301, 146)
-rotation = 1.0821041
-scale = Vector2(3.5, 3.7)
+position = Vector2(424.00003, -45.000004)
+rotation = 1.2060225
 shape = SubResource("CapsuleShape2D_0nloj")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Wreckage" unique_id=1160899971]
-position = Vector2(720.55023, 86.72424)
+position = Vector2(577.85925, -47.163696)
 rotation = 1.7488198
-scale = Vector2(5, 7.0000005)
 shape = SubResource("RectangleShape2D_ohrhu")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Wreckage" unique_id=2104524548]
-position = Vector2(642.00006, -110)
-rotation = -3.0770154
-scale = Vector2(6, 8)
+position = Vector2(512.63, -113.19745)
+rotation = -2.953097
+scale = Vector2(3.999999, 3.999999)
 shape = SubResource("RectangleShape2D_f3vw3")
 
 [node name="Suitcase" parent="." unique_id=727537127 instance=ExtResource("42_suitcase")]
