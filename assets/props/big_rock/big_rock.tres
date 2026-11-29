@@ -1,13 +1,22 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://1rtuxwh5xp0x"]
+
+[ext_resource type="Texture2D" uid="uid://d0fnqchnsjtcq" path="res://assets/props/big_rock/rock_depleted.png" id="1_3svkw"]
+[ext_resource type="Texture2D" uid="uid://hlelgd6wwvdh" path="res://assets/props/big_rock/rock.png" id="2_vq6ym"]
 
 [resource]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_3svkw")
+}],
 "loop": 0,
 "name": &"depleted",
 "speed": 6.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_vq6ym")
+}],
 "loop": 0,
 "name": &"full",
 "speed": 6.0
