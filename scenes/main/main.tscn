@@ -49,7 +49,6 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/inventory/hotbar_hud.tscn" id="46_hotbarhud"]
 [ext_resource type="PackedScene" uid="uid://cmel80u23l7pa" path="res://src/ui/panels/inventory/bag_panel.tscn" id="47_bagpanel"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/interaction/interaction_hud.tscn" id="48_interactionhud"]
-[ext_resource type="Script" uid="uid://dnvmsy5yko320" path="res://src/levels/island/gather_debug.gd" id="49_gatherdebug"]
 [ext_resource type="PackedScene" path="res://src/levels/camp/camp_controller.tscn" id="50_camp"]
 [ext_resource type="Script" uid="uid://djdvs6vepmu68" path="res://src/core/managers/fauna_quota.gd" id="51_quota"]
 [ext_resource type="Script" uid="uid://cslqdled6ipc" path="res://src/core/managers/night_spawner.gd" id="52_spawner"]
@@ -77,16 +76,13 @@
 [ext_resource type="Script" uid="uid://bt842lnwkhwx1" path="res://src/ui/hud/respawn_recap/respawn_recap_hud.gd" id="74_recap"]
 [ext_resource type="Script" uid="uid://ft8qembq6kil" path="res://src/ui/hud/proficiency/proficiency_hud.gd" id="75_proficiencyhud"]
 [ext_resource type="Script" uid="uid://bf6fho0vx8jbq" path="res://src/ui/hud/status/status_effect_hud.gd" id="76_statuseffecthud"]
-[ext_resource type="Script" uid="uid://8xfeju0ba06s" path="res://src/core/assets/asset_debug.gd" id="77_assetdebug"]
 [ext_resource type="Script" uid="uid://b7tekvtmq2qv5" path="res://src/levels/components/environment/ambient_life.gd" id="78_ambient"]
 [ext_resource type="Texture2D" uid="uid://bhse8no1gg5lu" path="res://assets/textures/ui/hotbar/hotbar_slot_selected.png" id="78_fdcjx"]
 [ext_resource type="Script" uid="uid://dy566ipr1hiju" path="res://src/components/camera/camera_feel.gd" id="79_camerafeel"]
 [ext_resource type="Script" uid="uid://cr2tp4yggd2rg" path="res://src/levels/world/world_controller.gd" id="80_worldctrl"]
 [ext_resource type="Script" uid="uid://bfm2vgxjn8ulo" path="res://src/ui/fx/low_hp_vignette.gd" id="81_lowhp"]
-[ext_resource type="Script" uid="uid://vegmnq3qgld0" path="res://src/levels/world/world_debug_overlay.gd" id="82_worlddebug"]
 [ext_resource type="Script" uid="uid://bmuj61xhbk1t4" path="res://src/ui/hud/hints/opening_sequence.gd" id="83_opening"]
 [ext_resource type="PackedScene" uid="uid://nygl7bidutgh" path="res://src/ui/hud/compass/camp_arrow.tscn" id="84_camparrow"]
-[ext_resource type="Script" uid="uid://dtrsgnm6cyxdb" path="res://src/core/debug/physics_trace_recorder.gd" id="85_physicstrace"]
 [ext_resource type="Script" uid="uid://1u7msjs1xd4p" path="res://src/ui/fx/death_fx.gd" id="86_deathfx"]
 [ext_resource type="Script" uid="uid://djy3seqsblkf4" path="res://src/ui/fx/victory_fx.gd" id="87_victoryfx"]
 [ext_resource type="Script" uid="uid://3r3eltrdfmvp" path="res://src/ui/hud/toast/toast_hud.gd" id="88_toast"]
@@ -675,9 +671,6 @@ horizontal_alignment = 1
 script = ExtResource("80_worldctrl")
 inline_authored_world = NodePath("../World")
 
-[node name="WorldDebugOverlay" type="Node2D" parent="." unique_id=1597417553]
-script = ExtResource("82_worlddebug")
-
 [node name="IslandBuilder" type="Node2D" parent="." unique_id=461383012]
 script = ExtResource("41_builder")
 
@@ -806,17 +799,8 @@ script = ExtResource("54_endgame")
 
 [node name="FireStarterHUD" parent="." unique_id=1139294336 instance=ExtResource("65_fshud")]
 
-[node name="GatherDebug" type="Node" parent="." unique_id=500836555]
-script = ExtResource("49_gatherdebug")
-
 [node name="StatusEffectHUD" type="CanvasLayer" parent="." unique_id=1743084861]
 script = ExtResource("76_statuseffecthud")
-
-[node name="AssetDebug" type="Node" parent="." unique_id=937838782]
-script = ExtResource("77_assetdebug")
-
-[node name="PhysicsTraceRecorder" type="Node" parent="." unique_id=155906388]
-script = ExtResource("85_physicstrace")
 
 [node name="AmbientLife" type="Node2D" parent="." unique_id=43116006]
 script = ExtResource("78_ambient")

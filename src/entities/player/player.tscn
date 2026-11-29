@@ -34,4 +34,5 @@ script = ExtResource("3_needs")
 script = ExtResource("4_wading")
 
 [node name="MotionTell" type="Node2D" parent="." unique_id=499456967]
+visible = false
 script = ExtResource("5_tell")
