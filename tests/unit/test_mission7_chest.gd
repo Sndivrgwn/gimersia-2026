@@ -123,7 +123,7 @@ func test_shift_left_click_quick_moves_items_both_ways() -> void:
 	var panel := _make_panel(chest, player)
 	panel.open_for(chest, inv, player)
 
-	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var button := panel.get_node("%ChestGrid").get_child(0) as Control
 	var shift_click := _make_mouse_click(MOUSE_BUTTON_LEFT, true)
 	panel.call(&"_on_slot_input", shift_click, button, 0, false)
 	assert_eq(chest.component.count_of(ItemCatalog.STONE), 5, "Shift+klik kiri tas menyimpan cepat ke peti")
@@ -142,7 +142,7 @@ func test_right_click_splits_half_and_places_one_minecraft_style() -> void:
 	var panel := _make_panel(chest, player)
 	panel.open_for(chest, inv, player)
 
-	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var button := panel.get_node("%ChestGrid").get_child(0) as Control
 	var rclick := _make_mouse_click(MOUSE_BUTTON_RIGHT)
 	var lclick := _make_mouse_click(MOUSE_BUTTON_LEFT)
 
@@ -178,7 +178,7 @@ func test_left_click_picks_all_merges_and_swaps() -> void:
 	var panel := _make_panel(chest, player)
 	panel.open_for(chest, inv, player)
 
-	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var button := panel.get_node("%ChestGrid").get_child(0) as Control
 	var lclick := _make_mouse_click(MOUSE_BUTTON_LEFT)
 
 	# Klik kiri peti slot 0 -> ambil seluruh stack (4 kayu).
@@ -210,7 +210,7 @@ func test_closing_panel_returns_held_item_without_loss() -> void:
 	var panel := _make_panel(chest, player)
 	panel.open_for(chest, inv, player)
 
-	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var button := panel.get_node("%ChestGrid").get_child(0) as Control
 	panel.call(&"_on_slot_input", _make_mouse_click(MOUSE_BUTTON_RIGHT), button, 0, true)
 	assert_eq(panel.get_held_stack().count, 3)
 	assert_eq(chest.component.count_of(ItemCatalog.WOOD), 3)
@@ -232,7 +232,7 @@ func test_bag_weight_limit_enforced_when_placing_from_cursor() -> void:
 	var panel := _make_panel(chest, player)
 	panel.open_for(chest, inv, player)
 
-	var button := panel.get_node("Root/ChestGrid").get_child(0) as Button
+	var button := panel.get_node("%ChestGrid").get_child(0) as Control
 	panel.call(&"_on_slot_input", _make_mouse_click(MOUSE_BUTTON_LEFT), button, 0, true)
 	assert_eq(panel.get_held_stack().count, 5)
 
