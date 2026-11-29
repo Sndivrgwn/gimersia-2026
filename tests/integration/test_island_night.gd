@@ -37,8 +37,8 @@ func test_s3_night_loop() -> void:
 	campfire.ignite()
 	assert_true(campfire.is_lit(), "Campfire harus menyala")
 
-	# 1. Advance to night 1 (day_seconds is 450)
-	_harness.advance_time(450.0)
+	# 1. Advance to night 1
+	_harness.advance_time(clock.get_day_duration(1) + 0.1)
 	assert_true(clock.is_night(), "Clock harus berada di fase malam")
 	assert_eq(clock.get_current_day(), 1, "Malam hari 1")
 
@@ -159,9 +159,9 @@ func test_s3_night_loop() -> void:
 	# Let's test dawn transition on a fresh cycle
 	# Reset clock to day 2 night, let boars spawn, then transition to dawn (day 3)
 	clock.restart()
-	clock.skip_time(450.0) # Night 1
-	clock.skip_time(150.0) # Day 2
-	clock.skip_time(450.0) # Night 2
+	clock.skip_time(clock.get_remaining_seconds() + 0.1) # Night 1
+	clock.skip_time(clock.get_remaining_seconds() + 0.1) # Day 2
+	clock.skip_time(clock.get_remaining_seconds() + 0.1) # Night 2
 	# Spawn several hostiles during night 2
 	_harness.advance_time(80.0)
 

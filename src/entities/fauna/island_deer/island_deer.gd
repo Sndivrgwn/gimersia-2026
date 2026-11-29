@@ -35,6 +35,10 @@ func get_state() -> int:
 	return state
 
 
+func _is_lod_idle() -> bool:
+	return state == State.WANDER
+
+
 func visual_key() -> StringName:
 	return &"island_deer"
 

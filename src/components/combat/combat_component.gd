@@ -311,23 +311,25 @@ func _nearest(require_auto: bool) -> Node:
 	var origin := _origin()
 	var best: Node = null
 	var best_distance := get_attack_range()
+	var best_dist_sq := best_distance * best_distance
 	for node in get_tree().get_nodes_in_group(DAMAGEABLE_GROUP):
 		if node == null or not is_instance_valid(node):
 			continue
 		if node == player:
+			continue
+		var entity := node as Node2D
+		if entity == null:
+			continue
+		var dist_sq := origin.distance_squared_to(entity.global_position)
+		if dist_sq > best_dist_sq:
 			continue
 		var health := _health_of(node)
 		if health == null or health.is_dead():
 			continue
 		if require_auto and not _can_auto_target(node):
 			continue
-		var entity := node as Node2D
-		if entity == null:
-			continue
-		var distance := origin.distance_to(entity.global_position)
-		if distance <= best_distance:
-			best = node
-			best_distance = distance
+		best = node
+		best_dist_sq = dist_sq
 	return best
 
 
@@ -335,24 +337,28 @@ func _nearest_in_cone(aim: Vector2) -> Node:
 	var origin := _origin()
 	var best: Node = null
 	var best_distance := get_attack_range()
+	var best_dist_sq := best_distance * best_distance
 	var min_dot := cos(deg_to_rad(get_cone_angle() * 0.5))
+	var aim_norm := aim.normalized()
 	for node in get_tree().get_nodes_in_group(DAMAGEABLE_GROUP):
 		if node == null or not is_instance_valid(node) or node == player:
-			continue
-		var health := _health_of(node)
-		if health == null or health.is_dead():
 			continue
 		var entity := node as Node2D
 		if entity == null:
 			continue
 		var offset := entity.global_position - origin
-		var distance := offset.length()
-		if distance > best_distance:
+		var dist_sq := offset.length_squared()
+		if dist_sq > best_dist_sq:
 			continue
-		if distance > 0.001 and aim.normalized().dot(offset / distance) < min_dot:
+		var health := _health_of(node)
+		if health == null or health.is_dead():
 			continue
+		if dist_sq > 0.000001:
+			var distance := sqrt(dist_sq)
+			if aim_norm.dot(offset / distance) < min_dot:
+				continue
 		best = node
-		best_distance = distance
+		best_dist_sq = dist_sq
 	return best
 
 

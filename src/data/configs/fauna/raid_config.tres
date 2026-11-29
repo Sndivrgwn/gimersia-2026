@@ -6,4 +6,4 @@
 script = ExtResource("1_fivto")
 day_boar_cap = 20
 day_deer_cap = 20
-night_active_hostile_cap = Array[int]([20, 30, 30, 40, 50, 60, 8])
+night_active_hostile_cap = Array[int]([20, 30, 30, 40, 50, 60, 80])

@@ -16,7 +16,7 @@ var _player: Node2D
 
 func _ready() -> void:
 	z_as_relative = false
-	z_index = 3
+	z_index = 4
 	var dot_day := _make_dot(8, Color(1.0, 0.95, 0.8, 0.55))
 	var dot_night := _make_dot(8, Color(1.0, 0.92, 0.45, 0.95))
 

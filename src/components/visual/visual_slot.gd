@@ -82,6 +82,27 @@ func play(state: StringName, dir: StringName = &"") -> void:
 		(_art as AnimatedSprite2D).play()
 
 
+func replay() -> void:
+	if _art is AnimatedSprite2D:
+		var animated := _art as AnimatedSprite2D
+		animated.stop()
+		animated.frame = 0
+		animated.frame_progress = 0.0
+		animated.play()
+
+
+func get_state_duration(state: StringName, dir: StringName = &"") -> float:
+	var target_dir := dir if not String(dir).is_empty() else _dir
+	var resolved := Assets.resolve(key, state, target_dir)
+	if resolved.found and resolved.frame_count > 0 and resolved.fps > 0.0:
+		return float(resolved.frame_count) / resolved.fps
+	return 0.0
+
+
+func sync_from_placeholder() -> void:
+	_sync_from_placeholder()
+
+
 func get_state() -> StringName:
 	return _state
 
@@ -159,11 +180,11 @@ func _resolve_cache_reset() -> void:
 
 
 func _rebuild() -> void:
-	_free_art()
 	_restore_tiled_polygon()
 
 	var slot := Assets.registry().get_slot(key)
 	if slot == null:
+		_free_art()
 		_show_placeholders(true)
 		return
 	if _state == &"":
@@ -173,20 +194,22 @@ func _rebuild() -> void:
 
 	_resolved = Assets.resolve(key, _state, _dir)
 	if not _resolved.found:
+		_free_art()
 		_show_placeholders(true)
 		return
 
 	if slot.tiled:
+		_free_art()
 		_apply_tiled(slot, _resolved)
 		return
 
 	_build_art(slot, _resolved)
-	_show_placeholders(false)
 
 
 func _build_art(slot: AssetSlotDefinition, resolved: ResolvedVisual) -> void:
 	var art_size := resolved.texture_size()
 	if art_size.x <= 0.0 or art_size.y <= 0.0:
+		_free_art()
 		_show_placeholders(true)
 		return
 
@@ -194,8 +217,17 @@ func _build_art(slot: AssetSlotDefinition, resolved: ResolvedVisual) -> void:
 	_art_pivot_offset = _compute_pivot_offset(slot, art_size)
 
 	if resolved.is_animated() or resolved.is_sprite_frames():
-		var animated := AnimatedSprite2D.new()
-		animated.name = ART_NAME
+		var animated: AnimatedSprite2D
+		if _art is AnimatedSprite2D and is_instance_valid(_art):
+			animated = _art as AnimatedSprite2D
+		else:
+			_free_art()
+			animated = AnimatedSprite2D.new()
+			animated.name = ART_NAME
+			if not animated.animation_finished.is_connected(_on_animation_finished):
+				animated.animation_finished.connect(_on_animation_finished)
+			_art = animated
+			add_child(_art)
 		# Mission 12: satu AnimatedSprite2D berbagi resource SpriteFrames apa adanya
 		# (tanpa salinan); fps/loop yang ditulis tim seni di resource tetap dipakai.
 		animated.sprite_frames = resolved.sprite_frames
@@ -209,12 +241,20 @@ func _build_art(slot: AssetSlotDefinition, resolved: ResolvedVisual) -> void:
 		animated.scale = _art_scale
 		animated.texture_filter = _filter()
 		animated.z_index = 1
-		if not animated.animation_finished.is_connected(_on_animation_finished):
-			animated.animation_finished.connect(_on_animation_finished)
-		_art = animated
+		animated.stop()
+		animated.frame = 0
+		animated.frame_progress = 0.0
+		animated.play()
 	else:
-		var sprite := Sprite2D.new()
-		sprite.name = ART_NAME
+		var sprite: Sprite2D
+		if _art is Sprite2D and is_instance_valid(_art):
+			sprite = _art as Sprite2D
+		else:
+			_free_art()
+			sprite = Sprite2D.new()
+			sprite.name = ART_NAME
+			_art = sprite
+			add_child(_art)
 		sprite.texture = resolved.texture
 		sprite.centered = true
 		sprite.offset = _art_pivot_offset + slot.offset
@@ -222,11 +262,8 @@ func _build_art(slot: AssetSlotDefinition, resolved: ResolvedVisual) -> void:
 		sprite.scale = _art_scale
 		sprite.texture_filter = _filter()
 		sprite.z_index = 1
-		_art = sprite
 
-	add_child(_art)
-	if _art is AnimatedSprite2D:
-		(_art as AnimatedSprite2D).play()
+	_show_placeholders(false)
 	_sync_from_placeholder()
 
 

@@ -46,6 +46,7 @@ var _hotbar_ready: bool = false
 ## Fauna trackers: instance -> Dictionary state
 var _boar_states: Dictionary = {}
 var _deer_states: Dictionary = {}
+var _fauna_audio_accum: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -96,7 +97,11 @@ func _process(delta: float) -> void:
 	if tree != null and tree.paused:
 		return
 	_tick_mining_and_build(delta)
-	_tick_fauna(delta)
+	_fauna_audio_accum += delta
+	if _fauna_audio_accum >= 0.1:
+		var step_delta := _fauna_audio_accum
+		_fauna_audio_accum = 0.0
+		_tick_fauna(step_delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -270,7 +275,7 @@ func _tick_fauna(delta: float) -> void:
 			stale_boars.append(boar)
 			continue
 		var info: Dictionary = _boar_states[boar]
-		var state: int = int(boar.call(&"get_state"))
+		var state: int = (boar as WildBoar).state
 		var prev_state: int = int(info["state"])
 		if state != prev_state:
 			info["state"] = state
@@ -300,7 +305,7 @@ func _tick_fauna(delta: float) -> void:
 			stale_deers.append(deer)
 			continue
 		var info: Dictionary = _deer_states[deer]
-		var state: int = int(deer.call(&"get_state"))
+		var state: int = (deer as IslandDeer).state
 		var prev_state: int = int(info["state"])
 		if state != prev_state:
 			info["state"] = state

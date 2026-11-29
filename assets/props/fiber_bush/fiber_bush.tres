@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://yvkc0cn3i31a"]
 
-[ext_resource type="Texture2D" path="res://assets/props/tent/camp-tile.png" id="1_camptile"]
+[ext_resource type="Texture2D" uid="uid://dluekm0m4u1h" path="res://assets/props/tent/camp-tile.png" id="1_camptile"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fiber_bush_depleted"]
 atlas = ExtResource("1_camptile")
