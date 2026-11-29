@@ -1,13 +1,21 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://4psinm0dftpv"]
+
+[ext_resource type="Texture2D" uid="uid://dj2xmrfyv1es7" path="res://assets/props/flare_holder/flareHolder.png" id="1_x651b"]
 
 [resource]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_x651b")
+}],
 "loop": 1,
 "name": &"active",
 "speed": 10.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_x651b")
+}],
 "loop": 0,
 "name": &"idle",
 "speed": 6.0
