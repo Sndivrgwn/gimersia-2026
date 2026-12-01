@@ -124,7 +124,7 @@ Di dalam SpriteFrames, animasi dicari berurutan: `<state>_<dir>` → `<state>` �
 
 | Slot | Path .tres | Animasi disarankan |
 | --- | --- | --- |
-| `player` | `res://assets/characters/player/player.tres` | idle_<dir>, walk_<dir>, sprint_<dir>, attack_<dir>, hurt_<dir>, death_<dir> (`<dir>` = down/up/left/right) |
+| `player` | `res://assets/characters/player/player.tres` | idle_<dir>, walk_<dir>, sprint_<dir>, swim_<dir>, attack_<dir>, hurt_<dir>, death_<dir> (`<dir>` = down/up/left/right) |
 | `wild_boar` | `res://assets/characters/wild_boar/wild_boar.tres` | idle_<dir>, walk_<dir>, telegraph_<dir>, dash_<dir>, bite_<dir>, death_<dir> (`<dir>` = down/up/left/right) |
 | `island_deer` | `res://assets/characters/island_deer/island_deer.tres` | idle_<dir>, walk_<dir>, flee_<dir>, death_<dir> (`<dir>` = down/up/left/right) |
 | `twig` | `res://assets/props/twig/twig.tres` | full, depleted |
@@ -139,11 +139,11 @@ Di dalam SpriteFrames, animasi dicari berurutan: `<state>_<dir>` → `<state>` �
 
 ## Layar pembuka (logo)
 
-Layar pembuka (`res://src/ui/menus/splash_screen.tscn`) menampilkan urutan logo studio dan logo game sebelum menu utama sambil memuat `res://src/ui/menus/main_menu.tscn` (dan opsional memanaskan `res://src/levels/island/island.tscn`) di latar belakang dengan progress bar nyata. Layar ini tidak mengubah `DayNightManager` maupun gameplay.
+Layar pembuka (`res://src/ui/menus/splash_screen.tscn`) menampilkan urutan logo studio dan logo game sebelum menu utama sambil memuat `res://src/ui/menus/main_menu_animated.tscn` (dan opsional memanaskan `res://scenes/main/main.tscn`) di latar belakang dengan progress bar nyata. Layar ini tidak mengubah `DayNightManager` maupun gameplay.
 
-### Menjadikannya layar pertama (manual oleh owner)
+### Scene pertama
 
-Agen tidak mengubah `project.godot`. Untuk menjadikan layar pembuka sebagai scene pertama saat game dijalankan:
+Layar pembuka **sudah** menjadi `run/main_scene` di `project.godot`. Kalau scene pertama perlu diubah, lakukan manual oleh owner:
 
 1. Buka Godot Editor.
 2. Pilih **Project > Project Settings > Application > Run > Main Scene**.
@@ -168,7 +168,7 @@ Buka `res://src/data/configs/ui/splash_config.tres` di Inspector Godot (lihat ju
 - **Nama studio & nama game (fallback):** buka `entries[0]` (`ui_splash_studio`) dan `entries[1]` (`ui_logo`), ubah `fallback_text` serta `fallback_font_size`.
 - **Durasi & fade:** ubah `hold_seconds`, `fade_in`, dan `fade_out` pada tiap entri, serta `min_total_seconds` dan `max_wait_seconds`.
 - **Skip pemain:** atur `skip_enabled` dan `skip_min_seconds` (tombol keyboard, klik mouse, tombol gamepad, atau `ui_cancel`).
-- **Preload pulau:** isi atau kosongkan `preload_paths` (`["res://src/levels/island/island.tscn"]` secara default untuk mempercepat masuk ke pulau dari menu utama).
+- **Preload pulau:** isi atau kosongkan `preload_paths` (`["res://scenes/main/main.tscn"]` secara default untuk mempercepat masuk ke pulau dari menu utama).
 
 ### Melewati splash saat development
 
@@ -197,7 +197,7 @@ Field transisi di `res://src/data/configs/ui/splash_config.tres` (bisa diubah la
 | --- | --- | --- |
 | Logo tidak tampil (malah teks fallback) | File PNG belum di-import, salah folder/nama, atau format rusak. | Pastikan path tepat (`assets/ui/splash/studio.png` / `assets/ui/logo.png`), jalankan `--headless --import` atau buka editor sekali, cek dengan `tools/check_assets.gd`. |
 | Kilatan putih / abu-abu di awal | Warna **Application > Boot Splash > BG Color** di Project Settings belum sama dengan `background_color` (`Color.BLACK`). | Samakan warna Boot Splash di Project Settings ke hitam (`#000000`). |
-| Macet di loading | `next_scene_path` salah atau gagal dimuat; setelah `max_wait_seconds` (15 s) splash otomatis mencoba pindah langsung. | Periksa `next_scene_path` di `splash_config.tres` (`res://src/ui/menus/main_menu.tscn`) dan cek konsol Godot untuk pesan `SplashScreen: ...`. |
+| Macet di loading | `next_scene_path` salah atau gagal dimuat; setelah `max_wait_seconds` (15 s) splash otomatis mencoba pindah langsung. | Periksa `next_scene_path` di `splash_config.tres` (`res://src/ui/menus/main_menu_animated.tscn`) dan cek konsol Godot untuk pesan `SplashScreen: ...`. |
 | Langsung lompat ke menu utama | `enabled = false`, `entries` kosong, `dev_skip = true`, env `GIMERSIA_SKIP_SPLASH=1`, atau `skip_if_already_shown = true` saat splash dibuka ulang di sesi yang sama. | Cek field `enabled`, `dev_skip`, `entries` di `splash_config.tres` dan pastikan `GIMERSIA_SKIP_SPLASH` tidak bernilai `1`. |
 | Layar hitam lama sebelum menu | `transition_hold_before` terlalu besar atau `min_total_seconds` menahan layar terlalu lama setelah skip. | Kecilkan `transition_hold_before` (mis. `0.05`–`0.15`) dan `min_total_seconds` di `splash_config.tres`. |
 | Lingkaran tidak kelihatan | `transition_enabled = false`, jalur `dev_skip` / `GIMERSIA_SKIP_SPLASH=1` aktif, `transition_duration` terlalu kecil, atau shader gagal dimuat. | Pastikan `transition_enabled = true`, `dev_skip = false`, `transition_duration >= 0.4`, dan cek konsol untuk peringatan `IrisOverlay: gagal memuat shader`. |
@@ -255,7 +255,7 @@ Slot prioritas 1 di luar showcase.
 | Slot | Pola file | Wajib/Opsional | Ukuran tampil | Sumber disarankan | Pivot | Arah | State | Dipakai di | Fallback |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `island_deer` | `res://assets/characters/island_deer/idle[_dir][_Nf].png`<br>contoh: `res://assets/characters/island_deer/idle_down_4f.png` | Wajib | 36 × 30 | 48 × 40 | CENTER | 4 arah | idle, walk, flee, death | src/entities/fauna/island_deer/island_deer.tscn | state → arah → mirror → idle → default → placeholder |
-| `player` | `res://assets/characters/player/idle[_dir][_Nf].png`<br>contoh: `res://assets/characters/player/idle_down_4f.png` | Wajib | 26 × 30 | 32 × 32 | CENTER | 4 arah | idle, walk, sprint, attack, hurt, death | src/entities/player/player.tscn (Player) | state → arah → mirror → idle → default → placeholder |
+| `player` | `res://assets/characters/player/idle[_dir][_Nf].png`<br>contoh: `res://assets/characters/player/idle_down_4f.png` | Wajib | 26 × 30 | 32 × 32 | CENTER | 4 arah | idle, walk, sprint, swim, attack, hurt, death | src/entities/player/player.tscn (Player) | state → arah → mirror → idle → default → placeholder |
 | `wild_boar` | `res://assets/characters/wild_boar/idle[_dir][_Nf].png`<br>contoh: `res://assets/characters/wild_boar/idle_down_4f.png` | Wajib | 34 × 24 | 48 × 32 | CENTER | 4 arah | idle, walk, telegraph, dash, bite, death | src/entities/fauna/wild_boar/wild_boar.tscn | state → arah → mirror → idle → default → placeholder |
 
 ## Node resource
@@ -441,12 +441,12 @@ Dihitung dari file `.png`/`.webp` yang ada di folder tiap slot. Jalankan ulang g
 | Kategori | Slot | Sudah ada file | Belum ada |
 | --- | --- | --- | --- |
 | Karakter | 3 | 3 | 0 |
-| Node resource | 9 | 8 | 1 |
+| Node resource | 9 | 9 | 0 |
 | Camp & struktur | 11 | 4 | 7 |
-| Dunia | 13 | 2 | 11 |
+| Dunia | 13 | 3 | 10 |
 | Efek | 4 | 0 | 4 |
 | UI & ikon | 29 | 2 | 27 |
-| **Total** | 69 | 19 | 50 |
+| **Total** | 69 | 21 | 48 |
 
 - Ikon item: **0/25** ada di `res://assets/icons/items/`.
 - Item di tangan: **0/25** ada di `res://assets/held/`.

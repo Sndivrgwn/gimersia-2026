@@ -789,7 +789,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `camp_ring_min` | float | 220.00 |
 | `camp_ring_max` | float | 700.00 |
 | `max_attempts` | int | 2000 |
-| `markers_min_distance` | float | 1100.00 |
+| `markers_min_distance` | float | 920.00 |
 | `camp_starters_last_respawn_day` | int | 4 |
 | `camp_twig` | int | 10 |
 | `camp_small_rock` | int | 8 |
@@ -803,7 +803,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `forest_tree` | int | 30 |
 | `forest_fiber_bush` | int | 24 |
 | `forest_berry_bush` | int | 18 |
-| `night_spawn_markers` | int | 16 |
+| `night_spawn_markers` | int | 48 |
 
 ### `res://src/data/configs/juice_config.tres`
 
@@ -861,10 +861,10 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `low_threshold` | float | 25.00 |
 | `zero_threshold` | float | 0.00 |
 | `sleep_min_value` | float | 1.00 |
-| `hunger_day_drain` | float | 0.16 |
-| `hunger_night_drain` | float | 0.20 |
-| `thirst_day_drain` | float | 0.24 |
-| `thirst_night_drain` | float | 0.18 |
+| `hunger_day_drain` | float | 0.75 |
+| `hunger_night_drain` | float | 0.85 |
+| `thirst_day_drain` | float | 0.65 |
+| `thirst_night_drain` | float | 0.75 |
 | `fatigue_sprint_drain` | float | 2.50 |
 | `fatigue_walk_drain` | float | 0.08 |
 | `fatigue_idle_regen` | float | 1.00 |
@@ -1155,7 +1155,7 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `bite_hold_time` | float | 0.22 |
 | `dash_recover_time` | float | 0.30 |
 | `dash_knockback_distance` | float | 60.00 |
-| `bite_damage` | float | 12.00 |
+| `bite_damage` | float | 5.00 |
 | `bite_range` | float | 50.00 |
 | `bite_cooldown` | float | 1.20 |
 | `dash_min_distance` | float | 110.00 |
@@ -1199,8 +1199,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `flee_despawn_distance` | float | 600.00 |
 | `flee_despawn_timeout` | float | 8.00 |
 | `hp_bar_hide_seconds` | float | 3.00 |
-| `loot_ids` | Array | [] |
-| `loot_counts` | Array | [] |
+| `loot_ids` | Array | [3 item] |
+| `loot_counts` | Array | [3 item] |
 | `blocks_player` | bool | true |
 | `knockback_resistance` | float | 0.35 |
 | `contact_stop_extra` | float | 2.00 |
@@ -1236,8 +1236,8 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `flee_despawn_distance` | float | 600.00 |
 | `flee_despawn_timeout` | float | 8.00 |
 | `hp_bar_hide_seconds` | float | 3.00 |
-| `loot_ids` | Array | [] |
-| `loot_counts` | Array | [] |
+| `loot_ids` | Array | [3 item] |
+| `loot_counts` | Array | [3 item] |
 | `blocks_player` | bool | true |
 | `knockback_resistance` | float | 0.60 |
 | `contact_stop_extra` | float | 2.00 |
@@ -1297,10 +1297,10 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `day_raids_per_day` | Array | [7 item] |
 | `day_raiders_per_raid` | Array | [7 item] |
 | `global_pressure_multiplier` | float | 1.00 |
-| `day_boar_cap` | int | 2 |
-| `day_deer_cap` | int | 3 |
+| `day_boar_cap` | int | 5 |
+| `day_deer_cap` | int | 10 |
 | `night_active_hostile_cap` | Array | [7 item] |
-| `spawn_interval_multiplier` | float | 1.00 |
+| `spawn_interval_multiplier` | float | 0.75 |
 
 
 ## src/data/configs/physics
@@ -1404,6 +1404,29 @@ mengedit file tersebut di Inspector tanpa memindahkan angkanya ke generator.
 | `fade_to_game_seconds` | float | 0.45 |
 
 ### `res://src/data/configs/ui/gameover_config.tres`
+
+- Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
+- Tujuan: belum didokumentasikan
+- Dipakai oleh: —
+- Pemilik: edit tangan
+- Efek tuning: —
+- Tes terkait: —
+
+| Field | Tipe | Nilai |
+| --- | --- | --- |
+| `resource_local_to_scene` | bool | false |
+| `enabled` | bool | true |
+| `dev_skip` | bool | false |
+| `slides` | Array | [3 item] |
+| `next_scene_path` | String | res://src/ui/menus/main_menu_animated.tscn |
+| `background_color` | lain | (0.03, 0.03, 0.04, 1.0) |
+| `letterbox_height_ratio` | float | 0.09 |
+| `skip_enabled` | bool | true |
+| `skip_label` | String | Lewati >> |
+| `advance_hint` | String | Klik / Spasi: Lanjut  •  Esc: Lewati |
+| `fade_to_game_seconds` | float | 0.45 |
+
+### `res://src/data/configs/ui/gameover_timeout_config.tres`
 
 - Kelas: `prologue_config.gd` (`res://src/data/resources/ui/prologue_config.gd`)
 - Tujuan: belum didokumentasikan

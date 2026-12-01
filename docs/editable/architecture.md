@@ -10,18 +10,48 @@ This document describes the code that exists **today**. Planned systems are mark
 
 | Entry point | Path | Owner / purpose |
 |---|---|---|
-| Main scene | `res://src/ui/menus/main_menu.tscn` | Menu utama (MULAI / Kontrol / Kredit / Keluar). MULAI memuat `island.tscn` lewat preload latar yang dimulai di `_ready` menu |
+| Main scene (`run/main_scene`) | `res://src/ui/menus/splash_screen.tscn` | Logo sequence + threaded load of the next scene, with an iris wipe |
+| Menu | `res://src/ui/menus/main_menu_animated.tscn` | Mulai (→ prolog → game), Lanjutkan (jika ada save), Kontrol, Kredit, Pengaturan, Keluar. Preloads `scenes/main/main.tscn` in the background |
+| Prologue | `res://src/ui/menus/prologue_cutscene.tscn` | Slide-based intro, then the game scene |
+| Game scene | `res://scenes/main/main.tscn` | Root `Main` with `island.gd`; child `World` is an `AuthoredWorld` (`main_world`) |
 | `DayNightManager` autoload | `res://src/core/managers/day_night_manager.tscn` | Game clock, day/phase state, dusk, Night Watch, final dawn |
+| `AudioManager` autoload | `res://src/core/managers/audio_manager.gd` | Playback, buses, music/sting, ambience crossfade, global UI click/hover |
 | `PhantomCameraManager` autoload | Phantom Camera addon (UID in `project.godot`) | Third-party camera manager |
 | GUT | `addons/gut` (9.7.1) | Unit test runner; see §8 for the command line |
 
-Not present yet: `EventBus`, `GameManager`, `AudioManager`, `SaveManager`. Do not design new modules around them as if they already exist.
+Not present yet: `EventBus`, `GameManager`. `SaveService` exists as a static
+class (not an autoload) and the save is partial. `src/levels/island/island.tscn`
+and `src/ui/menus/main_menu.tscn` are legacy scenes kept for tests/debug.
 
 `project.godot` is the authority for autoload registration, Input Map actions, renderer, and project-wide settings. Module scripts must not rewrite project settings at runtime.
 
 ---
 
-## 2. Actual Directory Layout
+## 2. Directory Layout
+
+Top level today (2026-12-01):
+
+```text
+gimersia-2026/
+├── assets/            # art, audio, fonts, shaders, tilesets
+├── addons/            # gut, phantom_camera
+├── docs/editable/     # maintained docs (AI_CONTEXT, FEATURE_MAP, ...)
+├── docs/noneditable/  # spec + work list (input only)
+├── scenes/main/       # main.tscn — the shipping game scene
+├── scenes/practice/   # legacy practice sandbox
+├── src/components/    # reusable components (18 domains)
+├── src/core/          # autoloads, managers, clock, assets, doc generators
+├── src/data/          # resources, configs, items, recipes, audio registry
+├── src/entities/      # player, fauna, camp, props
+├── src/levels/        # island, camp, world sources
+├── src/ui/            # hud, panels, menus, fx, feedback
+├── src/utils/         # static helpers
+├── tests/             # unit, integration, sandbox, helpers
+└── tools/             # generators, test runners, validators
+```
+
+The tree below is the original detailed layout from the first milestone. It is
+a **subset** and no longer lists every folder; use it for orientation only.
 
 ```text
 gimersia-2026/
@@ -68,7 +98,9 @@ gimersia-2026/
     └── unit/                            # GUT tests for stats, clock, needs
 ```
 
-Empty placeholder folders such as `src/entities/enemies`, `src/entities/props`, `src/ui/menus`, and `src/ui/theme` indicate intended future areas, not implemented modules.
+`src/entities/enemies` is still an empty placeholder. Everything else that used
+to be listed as a placeholder (`src/ui/menus`, `src/ui/theme`, `src/entities/props`)
+is now implemented; see `FEATURE_MAP.md` for the current index.
 
 ### Layout notes
 
@@ -103,7 +135,7 @@ Empty placeholder folders such as `src/entities/enemies`, `src/entities/props`, 
 | **ResourceNodeDefinition / ResourceNode** | `src/data/resources/gathering/`, `src/data/gathering/*.tres`, `src/entities/props/resource_node/` | Eight gatherable resources with tool gates, stats-scaled hold time, seeded yield, single Fatigue spend and day-based respawn | `id`, `display_name`, `item`, `yield_min/max`, `required_tool`, `gather_time`, `fatigue_cost`, `respawn_rule`; `ResourceNode` exports `definition`, `last_respawn_day`, `rng_seed`, `clock`; `gathered(definition, amount, interactor)`; `is_depleted()`, `setup_clock()` | Implemented; 14 tests |
 | **EmergencySuitcase / RiverEdge** | `src/entities/props/suitcase/`, `src/entities/props/river_edge/` | One-time starter loot and river drinking | Suitcase: `interact()` grants 3 items once, `looted` signal, `is_looted()`. RiverEdge: +25 Thirst / -8 Hunger, 15 s real-second per-player cooldown, `advance_cooldowns()`, `get_cooldown_remaining()` | Implemented; tested |
 | **IslandZones / IslandLayoutConfig / IslandBuilder** | `src/levels/island/island_zones.gd`, `island_builder.gd`, `src/data/resources/island/`, `src/data/configs/island_layout.tres` | Zone classification and deterministic island population | `IslandZones.zone_at()`, `zone_name()`, `zone_center()`; layout exports seed/spacing/keep-out/counts; `IslandBuilder.plan()` and `build()` spawn 139 `ResourceNode` + 16 `night_spawn_point` markers | Implemented; 17 tests |
-| **island.tscn / GatherDebug** | `src/levels/island/island.tscn`, `island.gd`, `gather_debug.gd` | Minimum island composition and island-only debug keys (F2 tools, F3 zone, F4 next morning, F5 crafting kit, F6 hostile boar, F7 deer, F8 night, F9 heal, F10 weapon cycle) | Scene only; `GatherDebug.is_debug_enabled()` | Implemented; boots headless clean; dunia bermain yang dibuka MULAI |
+| **main.tscn / island.gd / GatherDebug** | `scenes/main/main.tscn`, `src/levels/island/island.gd`, `gather_debug.gd` | Shipping game scene: AUTHORED world + all gameplay/HUD wiring; `island.gd` owns every `_wire_*` hook. `island.tscn` is the legacy formula map. Debug keys live in `gather_debug.gd` (island scene only) | Scene + wiring functions; `GatherDebug.is_debug_enabled()` | Implemented; `main.tscn` is what MULAI opens |
 | **Player** | `src/entities/player/player.gd/.tscn` | Top-down movement and sprint using StatsComponent | `can_sprint`, `facing_direction`, `sprint_state_changed`, `stats`, `apply_knockback(direction, distance, duration)`, `knockback_multiplier`, `is_knocked_back()`, `get_knockback_velocity()` | Implemented; combat lives in `CombatComponent` |
 | **InputSetup** | `src/utils/input_setup.gd` | Input Map helper; most actions (`move_*`, `sprint`, `hotbar_1..5`, `debug_*`) live in `project.godot` `[input]` while `interact`, `repair` and `debug_island_*` are registered at runtime; `ensure_actions()` only fills missing entries idempotently | `InputSetup.ensure_actions()`, `INTERACT`, `DEBUG_ISLAND_*`, `MOVE_ACTIONS`, `is_movement_pressed()` | Implemented. **Input rule:** gameplay components poll Input actions and never use `_unhandled_input` or raw keycodes; `BagPanel` is the only UI panel allowed `_unhandled_input`, and only for toggle/close (Tab/I, Esc) |
 | **SafeZone** | `scenes/practice/safe_zone.gd`, inside `practice1.tscn` | Practice-only camera zoom and movement slow modifier | `phantom_camera`, zoom/slow exports | Practice only; not production camp logic; `practice1.tscn` is a legacy sandbox since Mission 11 |
@@ -121,7 +153,7 @@ Empty placeholder folders such as `src/entities/enemies`, `src/entities/props`, 
 | **ProficiencyComponent / ProficiencyConfig** | `src/components/proficiency/proficiency_component.gd`; `src/data/resources/proficiency/`; `src/data/configs/proficiency_config.tres` | XP, level-up carry-over, `max_reached_level`, night combat bonus, passives and the death debuff | `add_xp(prof, amount, combat)`, `tick(delta)`, `get_level()`, `get_xp()`, `get_max_reached_level()`, `get_xp_to_next_level()`, `has_passive()`, `apply_death_debuff()`, `get_campfire_restore_bonus()`; signals `xp_gained`, `level_changed`, `max_reached_level_changed`, `passive_unlocked`. Writes levels only through `StatsComponent` | Implemented; 11 tests. Heavy Strike/Swift Counter use `CombatComponent.register_hit_modifier`; Light Footed stays in `StatsComponent` |
 | **DeathController / LootBag / DeathScreen** | `src/core/managers/death_controller.gd`; `src/entities/props/loot_bag/`; `src/ui/menus/death_screen.gd/.tscn` | Death, respawn tokens, loot drop, respawn state, debuff trigger, UI | `respawn()`, `can_respawn()`, `get_respawns_remaining()`, `get_last_loot_bag()`, `died(respawns_remaining)`, `respawned`, `game_over`. `LootBag` is an `Interactable` (hold E); `GameOverScreen` (CanvasLayer, `PROCESS_MODE_ALWAYS`) shows on the 4th death with Mulai Baru / Menu Utama | Implemented; 9 tests |
 | **EndgameController / SignalBeacon / EndgameHUD** | `src/core/managers/endgame_controller.gd`; `src/entities/props/beacon/signal_beacon.gd`; `src/ui/hud/endgame/` | Day-7 banner, rescue state, beacon arrow, Victory | `is_rescue_active()`, `get_beacon_direction()/get_beacon_distance()`, `can_use_beacon()`, `victory`; beacon hold 1.5 s requires `signal_flare` + rescue | Implemented; 7 tests |
-| **RunController / MainMenu** | `src/core/managers/run_controller.gd`; `src/ui/menus/main_menu.gd/.tscn` | Menu/restart flow; freezes and restarts the clock; memuat pulau di latar belakang selagi menu tampil | `main_menu_requested`, `restart_requested`, `request_main_menu()`, `request_restart()`; overridable `_change_scene()`. MainMenu: `is_game_preloaded()` | Implemented; `main_menu.tscn` **adalah** `run/main_scene` |
+| **RunController / MainMenu** | `src/core/managers/run_controller.gd`; `src/ui/menus/main_menu.gd`, `main_menu_animated.tscn` | Menu/restart flow; freezes and restarts the clock; preloads the game scene while the menu is visible; offers Lanjutkan when a save exists | `main_menu_requested`, `restart_requested`, `request_main_menu()`, `request_restart()`; overridable `_change_scene()`. MainMenu: `is_game_preloaded()`, `_continue_game()` | Implemented; `run/main_scene` is `splash_screen.tscn`, which opens `main_menu_animated.tscn` |
 | **CombatComponent / PlayerDamageReceiver / CombatConfig** | `src/components/combat/`, `src/data/resources/combat/combat_config.gd`, `src/data/configs/combat_config.tres` | Player auto-attack, manual provocation, dodge, knockback and hit feedback | `tick(delta)`, `swing_manual(aim)`, `get_attack_damage()`, `get_attack_range()`, `get_cooldown_remaining()`; signals `hit_dealt(target, damage)`, `swing(aim, hit_count)`, `enemy_killed(target)`. Receiver: `receive_hit(raw, source, dir, distance) -> bool`, `setup(player)`, `rng`; signals `dodged`, `damaged` | Implemented; 17 tests (plus 5 knockback) |
 | **FaunaBase / WildBoar / IslandDeer** | `src/entities/fauna/`, `src/data/resources/fauna/`, `src/data/configs/fauna/*.tres` | Fauna bodies, temperament, AI states, night scaling, Dazzled, loot | `FaunaBase`: `tick(delta)`, `provoke()`, `can_be_auto_targeted()`, `get_speed_factor()`, `get_attack_speed_factor()`, `apply_night_scaling()`, `reset_night_scaling()`, `begin_flee()`, `drop_loot()`, `flash_hit()`, `despawn()`; group `fauna`, layer 0 / mask 1. `WildBoar`: states WANDER/CHASE/BITE/DASH_TELEGRAPH/DASH/RECOVER/FLEE, `raid_camp`, `dash_ended(hit)`. `IslandDeer`: WANDER/FLEE | Implemented; 15 tests |
 | **SettingsService / PauseMenu / SettingsPanel / HelpPanel / HintManager** | `src/core/managers/settings_service.gd`, `src/ui/menus/`, `src/ui/hud/hints/`, `src/data/resources/hints/` | Settings persistence, guarded pause with clock-scale restore, help, once-per-run hints | `SettingsService`: `get_value/set_value`, `changed`, `save_settings/load_settings`; `PauseMenu`: `can_open/open/close/toggle`, `get_previous_time_scale`; `HintManager`: `trigger(id)`, `tick`, `reset`, `is_showing` | Implemented; 10 tests |
@@ -310,10 +342,12 @@ Ordering caveat: `SafeZone` relies on the player being in the `player` group; th
 
 ---
 
-### 5.1 Island Composition (`island.tscn`)
+### 5.1 Game Scene Composition (`scenes/main/main.tscn`)
 
-`src/levels/island/island.tscn` is the production map, reached from MULAI on the
-main menu (`run/main_scene` is `main_menu.tscn`):
+`scenes/main/main.tscn` is the shipping map, reached from MULAI (or Lanjutkan)
+in the animated main menu. Its root is `Main` with `island.gd`; the world is an
+`AuthoredWorld` named `main_world`. `src/levels/island/island.tscn` is the older
+formula map, kept for tests and debug:
 
 ```text
 Island (island.gd: start facing north)
@@ -460,11 +494,11 @@ These are deliberate notes so future modules do not build on incorrect assumptio
 3. **`set_time_scale(-1)` resets to config (resolved).** Only negatives clear the override and fall back to `DayNightConfig.time_scale`; `0.0` stays a real override and is what the final-dawn freeze uses.
 4. **`phase_changed(phase)` has no `day` argument.** Adding one would break the existing one-argument listener in `day_night_visual.gd`. Use `day_started`/`night_started`/`day_changed`, or add a separate signal if the day is required.
 5. **`get_time_scale()` changed at final dawn.** It now returns 0 while `rescue_triggered`; this is required for the final-dawn freeze but is a semantic change to an existing getter. No other module currently calls it, but future survival systems must use it consistently.
-6. **Audio playback and save/load do not exist yet.** Combat, fauna, crafting + station UI, the chest panel, death/respawn, endgame and the menus do exist (see §3-§4); a new feature must still not assume `AudioManager`, `SaveManager` or `EventBus`. `NeedsComponent`/`NeedsHUD`, `InventoryComponent`/`HotbarHUD`, all item data, drops and equipment slots exist (see §3), and so does gathering: the `Interactable`/`InteractorComponent` framework, 8 `ResourceNodeDefinition` .tres, `ResourceNode`, `island.tscn`, and the suitcase/river edges are implemented. Crafting logic (13 recipes + `CraftingComponent`), structure data/scenes (`CampStructure`, `BlueprintSlot`, `Campfire`, `Workbench`) and hold-R repair exist and are tested, and a lit Campfire gives the +5/s rest regen. Tent sleep, Night Watch (`NightWatchController`) and the 24-slot `Chest` (drops its contents when destroyed) also exist, and `CampController` keeps the registry plus the 4 blueprint slots. The MVP checklist tracks what is still open.
-7. **Progression is data-only.** `StatsComponent` accepts proficiency levels, but there is no XP gain, level-up flow, or death debuff implementation.
+6. **Audio playback and save/load now exist.** `AudioManager` is an autoload with buses, pools and 103/104 cues; `SaveService` is a static class with a partial save. Do not assume `EventBus` or `GameManager`; they still do not exist. Everything else listed in §3-§4 is implemented, including gathering, crafting/station UI, camp structures, repair, tent sleep, Night Watch, the chest panel, death/respawn, endgame, weather and daily goals. See `AI_CONTEXT.md` §7 for the save's exact coverage.
+7. **Progression lives in two places.** `StatsComponent` owns the four levels and their per-level stat effects; `ProficiencyComponent` owns XP, carry-over, `max_reached_level`, passives and the death debuff.
 8. **`SafeZone` is practice-only.** It is a useful reference for modifier-based effects, not a production camp system.
 9. **No `EventBus`.** The generic “decouple with EventBus” advice remains a future option, not current architecture.
-10. **Runtime verification is limited.** Godot 4.7.2 and GUT 9.7.1 are available: the suite passes, and **both** `main_menu.tscn` (main scene) and `src/levels/island/island.tscn` boot headless for 120 frames without errors. Playtest, balancing, the feel of the menu -> island transition and export are still unverified.
+10. **Runtime verification is limited.** Godot 4.7.2 and GUT 9.7.1 are available. The suite is large (123 unit scripts + 12 integration scripts); the project runner kills it after 120 s, so a full green run must be measured with direct GUT and a longer timeout. Boot `splash_screen.tscn`, `main_menu_animated.tscn` and `scenes/main/main.tscn` with `--quit-after 3000` for a smoke check. Playtest, balancing, the feel of the transitions and export are still unverified.
 
 ---
 

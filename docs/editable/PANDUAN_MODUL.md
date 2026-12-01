@@ -1,8 +1,16 @@
 # Panduan Modul — Gimersia 2026
 
-> Semua modul di bawah ini **sudah jadi dan sudah jalan** di `island.tscn` (dunia
-> bermain; `main_menu.tscn` adalah `run/main_scene`). `practice1.tscn` tinggal
-> sandbox lama.
+> Semua modul di bawah ini **sudah jadi dan sudah jalan** di scene permainan
+> `scenes/main/main.tscn` (root `Main` + skrip `island.gd`; dunia AUTHORED).
+> Alur masuknya: `splash_screen.tscn` (`run/main_scene`) →
+> `main_menu_animated.tscn` → (prolog) `prologue_cutscene.tscn` →
+> `scenes/main/main.tscn`.
+> `src/levels/island/island.tscn` dan `main_menu.tscn` adalah scene lama yang
+> masih dipakai tes/debug; `practice1.tscn` tinggal sandbox lama.
+>
+> Saat bagian di bawah menyebut `island.tscn` sebagai "scene dunia", yang
+> dimaksud adalah `scenes/main/main.tscn`; wiring-nya ada di `island.gd`.
+> Penyebutan `island.tscn` yang tersisa hanya untuk scene tes integrasi.
 > Panduan ini bukan tutorial merancang sistem, tapi cara memasang dan memakainya.
 > Kalau dokumen ini berbeda dengan kode, **kode yang menang**.
 
@@ -424,7 +432,7 @@ tertahan pagar.
 - input buffer: `CombatComponent.swing_buffer_time` (dari
   `JuiceConfig.manual_swing_buffer`, 0.15 s) menyimpan ayunan yang ditekan saat cooldown.
 
-### Susunan node baru di `island.tscn`
+### Susunan node baru di scene permainan (`scenes/main/main.tscn`)
 
 ```text
 Island
@@ -572,7 +580,7 @@ D:\Programming\Gamedev\Godot_v4.7.2-stable_win64_console.exe --headless -s addon
 
 Tes ada di `tests/unit/`: clock, stats, needs (termasuk override rest), inventory/item, bag panel, crafting panel, item slot store, interaction, resource node, island, resep, crafting, struktur camp, blueprint slot, campfire, repair, peti, tenda, jaga malam, camp controller, health, player damage receiver, knockback, combat, fauna base, wild boar, island deer, night scaling, fauna quota, night spawner, ember snuff, proficiency, death controller, loot bag, signal beacon, endgame, restart clock, serta seam hit modifier/idle-regen. Saat ini **386/386 tes unit lulus** (2178 assert); dengan integrasi total **393/393** (2327 assert). Tambah tes baru di folder yang sama dengan `extends GutTest`.
 
-**Tes integrasi (scene `island.tscn`):**
+**Tes integrasi (scene legacy `src/levels/island/island.tscn`; harness memang memakai scene ini, bukan `main.tscn`):**
 
 ```bash
 D:\Programming\Gamedev\Godot_v4.7.2-stable_win64_console.exe --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit,res://tests/integration -gexit
@@ -763,10 +771,10 @@ belum dipakai apa pun; hook untuk Proficiency nanti.
 
 ---
 
-## 24. Wiring `island.tscn`
+## 24. Wiring scene permainan (`scenes/main/main.tscn`)
 
 ```text
-Island (Node2D, island.gd: pemain menghadap utara)
+Main (Node2D, island.gd: pemain menghadap utara; dulu bernama Island)
 ├── Ground (Polygon2D per zona: forest, south/east beach, west cliffs, river, camp)
 ├── Coastline (StaticBody2D: 4 CollisionShape2D di ±2450)
 ├── Wreckage (StaticBody2D di (0,-185))
@@ -798,8 +806,11 @@ Island (Node2D, island.gd: pemain menghadap utara)
     F9 heal, F10 senjata)
 ```
 
-`run/main_scene` adalah `main_menu.tscn`; `island.tscn` dimuat setelah MULAI
-(lihat §21 catatan RunController/MainMenu). Clock tidak diurus scene ini —
+`run/main_scene` adalah `splash_screen.tscn`; menu beranimasi
+(`main_menu_animated.tscn`) memuat `scenes/main/main.tscn` setelah MULAI (atau
+lewat prolog), dan tombol Lanjutkan memuat scene yang sama tanpa prolog bila ada
+save (lihat §21 catatan RunController/MainMenu). `src/levels/island/island.tscn`
+hanya dipakai tes integrasi. Clock tidak diurus scene ini —
 `DayNightManager` autoload sudah `auto_start`.
 
 ---
@@ -807,8 +818,8 @@ Island (Node2D, island.gd: pemain menghadap utara)
 ## 25. `RecipeDefinition` + `CraftingComponent` — logika crafting
 
 **Gunanya:** data resep + menjalankan satu craft pada satu waktu. Sudah dipasang
-di `island.tscn` (node `CraftingComponent` di bawah Player) dan ditampilkan di
-tab Crafting `BagPanel`.
+di scene permainan `scenes/main/main.tscn` (node `CraftingComponent` di bawah
+Player) dan ditampilkan di tab Crafting `BagPanel`.
 
 **Data resep:** 13 file `.tres` di `src/data/recipes/`, dibuat lewat generator
 (bukan ditulis tangan, supaya referensi item/uids benar):
@@ -1122,17 +1133,18 @@ ringkasan run yang sama (`EndgameHUD.get_victory_text()`).
 (`set_time_scale(0.0)`), `request_restart()` memanggil `DayNightManager.restart()`.
 Perubahan scene lewat `_change_scene()` yang bisa ditimpa tes.
 
-`main_menu.tscn` adalah `run/main_scene`. Saat menu `_ready`, `MainMenu`
-memanggil `_start_game_preload()` -> `ResourceLoader.load_threaded_request()`
-untuk `island.tscn` (kompilasi ~200 skrip pulau berjalan di latar belakang,
-~20-30 dtk di mesin lambat). MULAI:
+`run/main_scene` adalah `splash_screen.tscn`, yang memuat
+`main_menu_animated.tscn`. Saat menu `_ready`, `MainMenu` memanggil
+`_start_game_preload()` -> `ResourceLoader.load_threaded_request()` untuk
+`scenes/main/main.tscn` (kompilasi ~200 skrip pulau berjalan di latar belakang,
+~20-30 dtk di mesin lambat). MULAI (atau Lanjutkan):
 
 1. fade menu 0.16 dtk (`START_FADE_TIME`), bukan 0.45 dtk;
 2. `_enter_game()` me-restart clock lalu `await _swap_to_game()`: menunggu
    status `THREAD_LOAD_IN_PROGRESS` selesai (biasanya sudah), mengambil
    `load_threaded_get()` dan memakai `change_scene_to_packed()`; bila preload
    gagal, jatuh ke `change_scene_to_file()`;
-3. `island.tscn` fade masuk 0.28 dtk (`INTRO_FADE_TIME`) lalu kamera
+3. `scenes/main/main.tscn` fade masuk 0.28 dtk (`INTRO_FADE_TIME`) lalu kamera
    zoom-out -> zoom-in 0.9 dtk (`CameraFeel._play_intro`).
 
 Preload hanya menghilangkan biaya klik; sisa boot pulau (_ready_ dunia, ~3-8 dtk)

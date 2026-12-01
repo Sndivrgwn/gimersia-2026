@@ -90,7 +90,7 @@ Tabel parameter (dibuat dari `island_layout.tres`, `half_size` = 2400):
 | `camp_ring_min` | Radius dalam cincin starter camp. | Zona 1 mulai di luar angka ini. | 220 |
 | `camp_ring_max` | Radius luar cincin starter camp. | Batas resource awal. | 700 |
 | `max_attempts` | Percobaan penempatan per node. | Lebih besar = lebih rapat, lebih lambat. | 2000 |
-| `markers_min_distance` | Jarak minimum marker spawn malam dari (0,0). | Mencegah spawn di camp. | 1100 |
+| `markers_min_distance` | Jarak minimum marker spawn malam dari (0,0). | Mencegah spawn di camp. | 920 |
 | `camp_starters_last_respawn_day` | Hari terakhir resource starter camp muncul lagi. | Setelah hari ini resource awal habis permanen. | 4 |
 | `camp_twig` | Jumlah ranting di camp. | Sumber kayu awal. | 10 |
 | `camp_small_rock` | Jumlah batu kecil di camp. | Sumber batu awal. | 8 |
@@ -104,7 +104,7 @@ Tabel parameter (dibuat dari `island_layout.tres`, `half_size` = 2400):
 | `forest_tree` | Jumlah pohon di hutan. | Sumber kayu utama. | 30 |
 | `forest_fiber_bush` | Jumlah semak fiber di hutan. | Sumber fiber utama. | 24 |
 | `forest_berry_bush` | Jumlah semak beri di hutan. | Sumber makanan utama. | 18 |
-| `night_spawn_markers` | Jumlah marker spawn malam di FORMULA. | Banyak titik kemunculan hewan malam. | 16 |
+| `night_spawn_markers` | Jumlah marker spawn malam di FORMULA. | Banyak titik kemunculan hewan malam. | 48 |
 <!-- END GENERATED -->
 
 ## Mode AUTHORED: konsepnya

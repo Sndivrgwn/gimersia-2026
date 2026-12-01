@@ -157,11 +157,11 @@ diletakkan tapi belum di-import akan hilang di build ekspor. Jalankan
 func _splash_section() -> String:
 	return """## Layar pembuka (logo)
 
-Layar pembuka (`res://src/ui/menus/splash_screen.tscn`) menampilkan urutan logo studio dan logo game sebelum menu utama sambil memuat `res://src/ui/menus/main_menu.tscn` (dan opsional memanaskan `res://src/levels/island/island.tscn`) di latar belakang dengan progress bar nyata. Layar ini tidak mengubah `DayNightManager` maupun gameplay.
+Layar pembuka (`res://src/ui/menus/splash_screen.tscn`) menampilkan urutan logo studio dan logo game sebelum menu utama sambil memuat `res://src/ui/menus/main_menu_animated.tscn` (dan opsional memanaskan `res://scenes/main/main.tscn`) di latar belakang dengan progress bar nyata. Layar ini tidak mengubah `DayNightManager` maupun gameplay.
 
-### Menjadikannya layar pertama (manual oleh owner)
+### Scene pertama
 
-Agen tidak mengubah `project.godot`. Untuk menjadikan layar pembuka sebagai scene pertama saat game dijalankan:
+Layar pembuka **sudah** menjadi `run/main_scene` di `project.godot`. Kalau scene pertama perlu diubah, lakukan manual oleh owner:
 
 1. Buka Godot Editor.
 2. Pilih **Project > Project Settings > Application > Run > Main Scene**.
@@ -186,7 +186,7 @@ Buka `res://src/data/configs/ui/splash_config.tres` di Inspector Godot (lihat ju
 - **Nama studio & nama game (fallback):** buka `entries[0]` (`ui_splash_studio`) dan `entries[1]` (`ui_logo`), ubah `fallback_text` serta `fallback_font_size`.
 - **Durasi & fade:** ubah `hold_seconds`, `fade_in`, dan `fade_out` pada tiap entri, serta `min_total_seconds` dan `max_wait_seconds`.
 - **Skip pemain:** atur `skip_enabled` dan `skip_min_seconds` (tombol keyboard, klik mouse, tombol gamepad, atau `ui_cancel`).
-- **Preload pulau:** isi atau kosongkan `preload_paths` (`["res://src/levels/island/island.tscn"]` secara default untuk mempercepat masuk ke pulau dari menu utama).
+- **Preload pulau:** isi atau kosongkan `preload_paths` (`["res://scenes/main/main.tscn"]` secara default untuk mempercepat masuk ke pulau dari menu utama).
 
 ### Melewati splash saat development
 
@@ -215,7 +215,7 @@ Field transisi di `res://src/data/configs/ui/splash_config.tres` (bisa diubah la
 | --- | --- | --- |
 | Logo tidak tampil (malah teks fallback) | File PNG belum di-import, salah folder/nama, atau format rusak. | Pastikan path tepat (`assets/ui/splash/studio.png` / `assets/ui/logo.png`), jalankan `--headless --import` atau buka editor sekali, cek dengan `tools/check_assets.gd`. |
 | Kilatan putih / abu-abu di awal | Warna **Application > Boot Splash > BG Color** di Project Settings belum sama dengan `background_color` (`Color.BLACK`). | Samakan warna Boot Splash di Project Settings ke hitam (`#000000`). |
-| Macet di loading | `next_scene_path` salah atau gagal dimuat; setelah `max_wait_seconds` (15 s) splash otomatis mencoba pindah langsung. | Periksa `next_scene_path` di `splash_config.tres` (`res://src/ui/menus/main_menu.tscn`) dan cek konsol Godot untuk pesan `SplashScreen: ...`. |
+| Macet di loading | `next_scene_path` salah atau gagal dimuat; setelah `max_wait_seconds` (15 s) splash otomatis mencoba pindah langsung. | Periksa `next_scene_path` di `splash_config.tres` (`res://src/ui/menus/main_menu_animated.tscn`) dan cek konsol Godot untuk pesan `SplashScreen: ...`. |
 | Langsung lompat ke menu utama | `enabled = false`, `entries` kosong, `dev_skip = true`, env `GIMERSIA_SKIP_SPLASH=1`, atau `skip_if_already_shown = true` saat splash dibuka ulang di sesi yang sama. | Cek field `enabled`, `dev_skip`, `entries` di `splash_config.tres` dan pastikan `GIMERSIA_SKIP_SPLASH` tidak bernilai `1`. |
 | Layar hitam lama sebelum menu | `transition_hold_before` terlalu besar atau `min_total_seconds` menahan layar terlalu lama setelah skip. | Kecilkan `transition_hold_before` (mis. `0.05`–`0.15`) dan `min_total_seconds` di `splash_config.tres`. |
 | Lingkaran tidak kelihatan | `transition_enabled = false`, jalur `dev_skip` / `GIMERSIA_SKIP_SPLASH=1` aktif, `transition_duration` terlalu kecil, atau shader gagal dimuat. | Pastikan `transition_enabled = true`, `dev_skip = false`, `transition_duration >= 0.4`, dan cek konsol untuk peringatan `IrisOverlay: gagal memuat shader`. |

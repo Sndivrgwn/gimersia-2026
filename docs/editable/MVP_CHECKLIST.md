@@ -13,10 +13,14 @@ Dokumen ini adalah checklist kerja yang bisa dicentang. Sumber scope:
 - `[ ]` — belum ada, belum lengkap, atau belum diverifikasi end-to-end.
 - `[x]` **bukan** berarti sudah lulus playtest atau build final. Godot 4.7.2 dan GUT 9.7.1 tersedia; unit test lulus dan `practice1.tscn` smoke test headless bersih, tetapi playtest dan build final belum diverifikasi.
 
-> **Status saat ini:** loop survival inti dapat dimainkan dari awal sampai akhir — bukti
-> `test_island_survival.gd`, `test_island_night.gd`, `test_island_death.gd`,
-> `test_island_endgame.gd`, `test_island_soak.gd`. Yang belum: build/export, audio,
-> art final (0/67 slot), dan playtest manual owner.
+> **Status saat ini (1 Des 2026):** loop survival inti dapat dimainkan dari awal
+> sampai akhir — bukti `test_island_survival.gd`, `test_island_night.gd`,
+> `test_island_death.gd`, `test_island_endgame.gd`, `test_island_soak.gd`. Sejak
+> bagian-bagian di bawah ditulis, audio playback, splash/menu beranimasi, prolog,
+> cutscene akhir, cuaca, tujuan harian, kompas, dan simpan-lanjut sudah masuk.
+> Ringkasan terbaru ada di **§39**; peta fitur → file ada di `FEATURE_MAP.md`.
+> Yang masih terbuka: build/export, playtest manual owner, save yang belum lengkap,
+> dan satu cue audio opsional.
 
 ---
 
@@ -46,7 +50,7 @@ Dokumen ini adalah checklist kerja yang bisa dicentang. Sumber scope:
 
 - [x] Project Godot 4.7.2 dengan `project.godot` dan renderer GL Compatibility.
 - [x] Struktur folder `src/core`, `src/components`, `src/data`, `src/entities`, `src/levels`, `src/ui`, `src/utils`, `tests`, `docs`.
-- [x] Scene utama: `src/ui/menus/main_menu.tscn` (menu) -> `src/levels/island/island.tscn` (dunia). `scenes/practice/practice1.tscn` tinggal sandbox lama.
+- [x] Scene utama: `src/ui/menus/splash_screen.tscn` -> `src/ui/menus/main_menu_animated.tscn` -> `src/ui/menus/prologue_cutscene.tscn` -> `scenes/main/main.tscn` (dunia AUTHORED). `src/levels/island/island.tscn`, `src/ui/menus/main_menu.tscn`, dan `scenes/practice/practice1.tscn` tinggal scene lama/tes.
 - [x] Autoload `DayNightManager` terdaftar di `project.godot`.
 - [x] Input Map di `project.godot` `[input]` untuk `move_up/down/left/right`, `sprint`, `hotbar_1..5`, dan action `debug_*`; semua kode membaca action, bukan `_unhandled_input`/keycode mentah.
 - [x] Player top-down dengan `CharacterBody2D`, collision, dan `move_and_slide()`.
@@ -657,3 +661,63 @@ Presentasi saja; siklus/fase/durasi tidak berubah.
 - [ ] Uji rasa manual: gambar satu pulau baru di editor dari nol mengikuti panduan 12 langkah, lalu mainkan 10 menit (spawn, koridor, camp, malam).
 - [ ] Uji rasa manual: overlay **O** di pulau AUTHORED tidak menutupi pandangan berlebihan pada 1280x720.
 - [ ] Keputusan terbuka: apakah tile 32 px cukup untuk semua tileset final (belum ada art dunia).
+
+## 39. Status terkini — 1 Des 2026
+
+Ringkasan ini menggantikan angka dan asumsi lama di bagian atas file. Sumber:
+`AI_CONTEXT.md` (alur & kontrak), `FEATURE_MAP.md` (peta file), dan inspeksi
+repo pada commit `e9deffd`.
+
+### Alur yang sudah berjalan
+
+- [x] Splash screen sebagai `run/main_scene`, memuat menu di latar dengan progress
+  bar nyata dan transisi iris — `test_splash_screen.gd`, `test_splash_sequencer.gd`.
+- [x] Menu beranimasi (`main_menu_animated.tscn`) dengan Mulai / Lanjutkan /
+  Kontrol / Kredit / Pengaturan / Keluar — `test_iris_transition.gd`, `test_pause_menu.gd`.
+- [x] Prolog cutscene 5 slide sebelum masuk pulau — `test_prologue_cutscene.gd`.
+- [x] Dunia produksi `scenes/main/main.tscn` (AUTHORED, root `Main` + `island.gd`)
+  dengan tilemap, zona polygon, marker, dan seluruh wiring HUD.
+- [x] Cutscene ending saat Victory dan cutscene game over saat kematian permanen —
+  `test_endgame_controller.gd`, `test_game_over_screen.gd`.
+
+### Sistem yang ditambahkan setelah checklist awal
+
+- [x] Audio playback penuh: autoload `AudioManager`, 5 bus, pool SFX/spasial,
+  loop, musik, sting, ducking, crossfade ambience per zona — `test_audio_manager.gd`;
+  status 103/104 cue di `AUDIO_STATUS.md`, sisa 1 cue opsional di `AUDIO_MISSING.md`.
+- [x] Cuaca dinamis (Cerah/Hujan/Kabut/Badai) dengan pengali drain api & needs —
+  `test_weather_manager.gd`.
+- [x] Simpan-lanjut parsial (`SaveService`, `user://save_run.json`) + tombol
+  Lanjutkan; autosave saat hari berganti, keluar, dan pause → menu —
+  `test_point5_stability_and_save.gd`.
+- [x] Tujuan harian Hari 1–7 + rekap fajar — `test_daily_goals_and_light.gd`,
+  `test_island_goals.gd`.
+- [x] Kompas (panah base, penanda tas, indikator target), kamera look-ahead,
+  cahaya pemain, status effect, AI kejar kelompok — `test_fase2_navigation.gd`,
+  `test_fase3_camera_telegraph.gd`, `test_chase_coordinator.gd`.
+- [x] Lapisan dunia AUTHORED + validator W001-W017 + overlay O — §38.
+
+### Yang masih terbuka (jujur)
+
+- [ ] **Save belum lengkap**: isi peti, segmen pagar, loot bag, item di tanah,
+  fauna/raid, cuaca, progres tujuan harian, dan state hint tidak ikut tersimpan.
+  Lihat `AI_CONTEXT.md` §7 butir 1-2 (termasuk akses field privat yang rapuh).
+- [ ] **Build/export Windows** belum diverifikasi.
+- [ ] **Playtest manual** untuk rasa: transisi menu → prolog → pulau, cuaca,
+  audio mix, tujuan harian di 1280×720, kamera, item di tangan.
+- [ ] **Suite penuh BELUM hijau.** Diukur 1 Des 2026 dengan GUT langsung
+  (`-gdir=res://tests/unit -gdir=res://tests/integration`, 155,49 dtk):
+  **1062 tes, 1006 lulus, 55 gagal** di 27 skrip, 1 pending (`slow_guard`),
+  assert **6407/6539**, exit code 1. Rincian cluster ada di `AI_CONTEXT.md` §3.
+  Penyebabnya drift desain vs tes, bukan dokumen: ukuran stack 20 → 99/25,
+  redesign UI tas + slot alat, damage babi 12 → 5, penanda malam 16 → 48, cap
+  malam 1 = 3, drain needs berubah, dan teks layar akhir berubah. Triage dulu:
+  putuskan mana yang benar (kode atau tes) sebelum mengubah salah satunya.
+- [ ] **Satu cue audio** `ui_splash_sting` belum ada (opsional).
+- [ ] **Teks generated** di `ASSET_GUIDE.md` bagian splash masih menyebut
+  `main_menu.tscn`/`island.tscn`; perbaiki string di
+  `guides_generator._splash_section()` lalu regenerate.
+- [x] **Referensi scene di dokumen** sudah diperbarui (1 Des 2026):
+  `PANDUAN_MODUL.md` dan `architecture.md` memakai alur splash → menu beranimasi
+  → prolog → `scenes/main/main.tscn`. Sisa penyebutan `island.tscn` adalah scene
+  tes integrasi, bukan scene permainan.
